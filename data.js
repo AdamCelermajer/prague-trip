@@ -39,402 +39,99 @@ window.TRIP = {
     {
       "date": "2026-12-18",
       "tab": "Fri 18",
-      "title": "Jewish Quarter & Klementinum",
-      "note": "Everything today is a short walk from the apartment. Buy the Jewish Museum tickets online before you go.",
+      "title": "Castle hill, top to bottom",
+      "note": "Tram to the top, then it's downhill all day: library, castle, lunch, Malá Strana and Charles Bridge at dusk. Too cold? Take a Bolt home from Malostranské náměstí after lunch.",
       "stops": [
         {
-          "id": "fri-oldnew",
+          "id": "fri-strahov",
           "time": "09:30",
-          "name": "Old-New Synagogue",
-          "address": "Červená, 110 00 Praha 1 (Josefov), opposite the Jewish Town Hall",
+          "name": "Strahov Library",
+          "address": "Strahovské nádvoří 132/1, 118 00 Praha 1 – Hradčany",
           "district": "Praha 1",
-          "lat": 50.08997,
-          "lng": 14.41852,
-          "mode": "walk",
-          "summary": "Europe's oldest active synagogue (c. 1270), Golem legend. Fri hours 9:00–15:15.",
-          "todo": [
-            "Look up at the Gothic double nave: six bays with unusual five-ribbed vaults, built around 1270 by masons from the royal workshop.",
-            "Before entering the hall, see the tympanum over the portal: twelve vines and grape clusters, read as the twelve tribes of Israel.",
-            "Find the red banner of Prague's Jews (Star of David, Jewish hat), granted by Ferdinand III for helping defend Prague in the Thirty Years' War.",
-            "Look for the Maharal's (Rabbi Loew's) seat, and the small wall openings through which women followed the service.",
-            "Outside, spot the iron rungs to the attic, where legend says the Golem lies; the attic is closed to visitors."
-          ],
-          "info": [
-            "Open 9:00–15:15 today (closes early for Shabbat). Ticket sales end 30 min before closing.",
-            "One 'Prague Jewish Town' ticket: 600 CZK per adult (1,200 CZK for two), valid 3 opening days, each site once.",
-            "It covers the Old-New, Pinkas + Old Jewish Cemetery, Spanish, Maisel and Klausen synagogues.",
-            "No ticket desk at the Old-New: buy online tonight (jewishmuseum.cz, Tickets, pick 18 Dec) and keep the e-ticket on your phone.",
-            "Or buy on the way at the Visitor Centre, Maiselova 15, corner of Široká (from 9:00, 1 min from the synagogue). CZK, EUR or card.",
-            "Other museum sites Fri 9:00–16:30. Ceremonial Hall closed until 2027; Klausen only partly open.",
-            "Security frame and bag check at entry. No bags over 30 L, no food or drinks, no left-luggage.",
-            "Men cover their heads (kippahs offered); shoulders covered. Nine steps down at the entrance, not step-free.",
-            "Photos for personal use are fine: no flash, tripod or selfie stick.",
-            "Hebrew audio guide 290 CZK, at the Visitor Centre or the Pinkas Synagogue entrance (not at the Old-New)."
-          ],
-          "photos": "Old-New Synagogue Prague",
-          "cat": "Old New Synagogue",
-          "wiki": "Old New Synagogue",
-          "maps": "Old New Synagogue, Červená, 110 00 Josefov, Prague",
-          "getThere": "From the apartment: walk 6 min (about 470 m) west to Široká, then up Pařížská to Červená. Via Maiselova and the Visitor Centre (no. 15): 7 min."
-        },
-        {
-          "id": "fri-pinkas",
-          "time": "10:15",
-          "name": "Pinkas Synagogue",
-          "address": "Široká 23/3, 110 00 Praha 1 (Josefov)",
-          "district": "Praha 1",
-          "lat": 50.08906,
-          "lng": 14.41738,
-          "mode": "walk",
-          "summary": "Shoah memorial: ~80,000 names on the walls; Terezín children's drawings upstairs",
-          "todo": [
-            "Walk the main hall: about 80,000 names of Jews from Bohemia and Moravia, grouped by home town, each with birth and death or deportation dates.",
-            "Look at the sides of the Holy Ark, which list the ghettos and death camps. A digital kiosk lets you search for a name.",
-            "Go up to the first floor for the Terezín children's drawings (1942–1944), from Friedl Dicker-Brandeis's secret art classes. Allow about 20 minutes.",
-            "See both floors before stepping out to the cemetery: each site admits you once per ticket, and the cemetery path doesn't lead back.",
-            "It's a memorial: keep your voice low and don't touch the walls with the names."
-          ],
-          "photos": "Pinkas Synagogue Prague",
-          "cat": "Pinkas Synagogue",
-          "wiki": "Pinkas Synagogue",
-          "maps": "Pinkas Synagogue, Široká 3, Prague",
-          "getThere": "From Old-New Synagogue: walk 3 min, south on Maiselova, then right into Široká; the gate is at Široká 3",
-          "info": [
-            "Fri 18 Dec: 9:00–16:30; ticket sales end 16:00. Closed Sat 19 Dec.",
-            "Adult 600 CZK, one ticket for all Jewish Museum sites. Each site can be entered once.",
-            "Security bag check at the entrance; no bags over 30 L, no food or drinks inside.",
-            "Interior not wheelchair accessible; stairs up to the drawings on the first floor.",
-            "Card or cash at the desk: not stated officially (unverified). Buying online avoids the question.",
-            "Photos are fine for personal use, but no flash, tripod or selfie stick."
-          ]
-        },
-        {
-          "id": "fri-cemetery",
-          "time": "10:45",
-          "name": "Old Jewish Cemetery",
-          "address": "Entry via Pinkas Synagogue, Široká 3, 110 00 Praha 1; exit onto U Starého hřbitova",
-          "district": "Praha 1",
-          "lat": 50.08957,
-          "lng": 14.41678,
-          "mode": "walk",
-          "summary": "Layered gravestones (1439–1787) and Rabbi Loew's tomb; one-way path, about 30 min",
-          "todo": [
-            "Follow the marked one-way path from the Pinkas courtyard, about 30 min. About 12,000 stones from 1439–1787 stand over graves up to 12 layers deep.",
-            "Find the Maharal's (Rabbi Loew's) Renaissance tomb with a lion relief, in the route's northern part near the Ceremonial Hall (no. 8 on the plan).",
-            "Leave a pebble or a folded wish note, as visitors do. Bring the pebble from outside: nothing may be taken from the cemetery.",
-            "Look for Avigdor Kara's stone (1439, the oldest dated) and David Gans's small pointed stone near the Pinkas wall.",
-            "You exit onto U Starého hřbitova by the Klausen Synagogue (on your ticket, partly open). The Ceremonial Hall next to it is closed until 2027."
-          ],
-          "photos": "Old Jewish Cemetery Prague",
-          "wiki": "Old Jewish Cemetery, Prague",
-          "maps": "Old Jewish Cemetery, Široká 3, Prague",
-          "getThere": "From Pinkas Synagogue: walk 1 min; the cemetery gate is at the back of the Pinkas courtyard",
-          "info": [
-            "Fri 18 Dec: 9:00–16:30; the only way in is through the Pinkas Synagogue courtyard.",
-            "Included in the 600 CZK Jewish Museum ticket; one entry per ticket.",
-            "Men must cover their heads: a warm hat is fine, or borrow a kippah at the entrance.",
-            "Designated route only. The paths are narrow and uneven and can be slippery or icy in December, so wear shoes with good grip.",
-            "Not accessible from Pinkas for limited mobility; step-free access only at the exit gate on U Starého hřbitova.",
-            "No food or drinks (not even a takeaway coffee); personal photos are fine without a tripod or selfie stick."
-          ],
-          "cat": "Jewish cemetery Prague-Josefov"
-        },
-        {
-          "id": "fri-spanish",
-          "time": "11:30",
-          "name": "Spanish Synagogue",
-          "address": "Vězeňská 1, 110 00 Praha 1",
-          "district": "Praha 1",
-          "lat": 50.0902,
-          "lng": 14.42099,
-          "mode": "walk",
-          "summary": "Gilded Moorish hall, Czech Jewish history exhibition, Kafka statue outside",
-          "todo": [
-            "Look up at the gilded Moorish-style stucco decoration of the main hall, made in 1882–83.",
-            "See the exhibition 'Jews in the Bohemian Lands, 19th–20th Centuries', from Joseph II's reforms to after the Second World War.",
-            "Go up to the gallery (a lift is available): the exhibition continues there, with a view down into the hall.",
-            "Finish in the 1935 winter prayer room upstairs, where the exhibition ends.",
-            "Outside, find Jaroslav Róna's 2003 Kafka statue at the Dušní/Vězeňská corner, between the synagogue and the Church of the Holy Spirit."
-          ],
-          "info": [
-            "Fri 18 Dec: open 9:00–16:30. Closed Saturdays.",
-            "No extra ticket: show the Jewish Museum ticket (600 CZK adult) bought at the first site.",
-            "Platform lift to the upper floors; ticket office, shop and toilets on site.",
-            "Photos allowed without flash or tripod.",
-            "30 min is enough for the hall and a quick look at the exhibition; allow 45 min to read it properly."
-          ],
-          "photos": "Spanish Synagogue Prague interior",
-          "cat": "Spanish Synagogue in Prague",
-          "wiki": "Spanish Synagogue (Prague)",
-          "maps": "Spanish Synagogue, Vězeňská 1, Prague",
-          "getThere": "From the Old Jewish Cemetery exit (Klausen Synagogue): walk 5 min (about 350 m) east via Červená and Široká to Dušní/Vězeňská"
-        },
-        {
-          "id": "fri-cinolter",
-          "time": "12:00",
-          "name": "Antique Cinolter",
-          "address": "Maiselova 57/9, 110 00 Praha 1 – Josefov",
-          "district": "Praha 1",
-          "lat": 50.08885,
-          "lng": 14.41832,
-          "mode": "walk",
-          "summary": "Antique jewellery and gem specialist: Bohemian garnets, silver, run by a gemologist",
-          "todo": [
-            "Ask to see the traditional Bohemian garnet jewellery and the antique rings and brooches, the shop's speciality.",
-            "Browse the other antiques too: silver sets, glass, porcelain, clocks and watches.",
-            "Use the shop's advice service on buying precious stones: ask about each piece's age, metal and where the stones come from.",
-            "Ask for a receipt that names the stone, metal and approximate age of the piece."
-          ],
-          "info": [
-            "Fri 18 Dec: open 10:00–19:00 (some listings say from 9:30).",
-            "No prices published. It's a specialist fine-jewellery dealer, so set a budget first.",
-            "Card or cash: unverified. Bring a card and some CZK.",
-            "Phone +420 222 319 816; website antiquesprague.cz.",
-            "Czech garnet (pyrope) stones are small, mostly 1–7 mm. New Czech garnet jewellery comes with a certificate and a 'G' mark."
-          ],
-          "photos": "Maiselova Praha",
-          "maps": "Antique Cinolter, Maiselova 9, Prague",
-          "getThere": "From the Spanish Synagogue: walk 4 min (about 280 m) west along Široká, then left into Maiselova"
-        },
-        {
-          "id": "fri-maitrea",
-          "time": "12:30",
-          "name": "Maitrea",
-          "address": "Týnská ulička 1064/6, 110 00 Praha 1",
-          "district": "Praha 1",
-          "lat": 50.08839,
-          "lng": 14.42245,
-          "mode": "walk",
-          "summary": "Vegetarian lunch behind Týn Church; most dishes vegan and marked V on the menu",
-          "todo": [
-            "Friday's daily menu (posted for 18 Dec): teriyaki stir-fry with tempeh and jasmine rice, 175 CZK.",
-            "From the main menu, Thai yellow curry (375 CZK) and udon with peanut-ginger sauce and tempeh (375 CZK) are marked vegan.",
-            "Adam: goulash on dark beer with 'nemaso' (meat substitute) and Karlovy Vary dumplings, 355 CZK.",
-            "Share the vegan dessert: plum-apple chia pudding (175 CZK) or Dubai tart (215 CZK).",
-            "Notice the feng shui interior over two floors; it's the sister restaurant of Lehká hláva."
-          ],
-          "vegan": "The menu marks vegan dishes with 'V'. Good picks: Thai yellow curry (375 CZK, also gluten-free), udon with tempeh (375), Asian wok with seitan (365), poké with baked tofu (325), Tom Yum soup with kimchi (325), hummus (185). Goulash and the Maitrea burger can be made vegan on request. The daily menu isn't V-marked: Friday's corn soup lists milk (allergen 7), so skip it; the teriyaki tempeh stir-fry lists no milk or egg, but confirm. The falafel wrap special has a yogurt dip: ask if it's plant-based.",
-          "photos": "Týnská ulička",
-          "cat": "Týnská ulička",
-          "maps": "Maitrea, Týnská ulička 6, Prague",
-          "getThere": "From Antiques Cinolter: walk 6 min via náměstí Franze Kafky and across Old Town Square into Týnská ulička",
-          "info": [
-            "Fri 18 Dec: 11:30–23:00; limited kitchen 16:00–17:30",
-            "Daily menu main 175 CZK; soup 65 CZK, or +45 CZK with a main",
-            "Booking: online (free, 90-min slot) or +420 221 711 631",
-            "Card payment: unverified",
-            "Closed 24 Dec; open 25–26 Dec 12:00–23:00"
-          ]
-        },
-        {
-          "id": "fri-rest",
-          "time": "13:30",
-          "name": "Rest at the apartment (Residence Masná)",
-          "district": "Praha 1",
-          "home": true,
-          "mode": "walk",
-          "summary": "Warm up and rest at the apartment, 3 min from Maitrea",
-          "todo": [
-            "Warm up, charge phones and drop any shopping.",
-            "If not done yet, call Art Deco Galerie (+420 602 315 729) to confirm a 14:45 visit.",
-            "Leave by 14:35: Art Deco Galerie is an 8-min walk via Old Town Square and Malé náměstí."
-          ],
-          "address": "Masná 1059/5, 110 00 Praha 1 – Staré Město",
-          "getThere": "From Maitrea: walk 3 min (about 230 m) north via Týnská ulička to Masná",
-          "photos": "Staré Město Masná",
-          "cat": "Masná (Prague)",
-          "maps": "Residence Masná, Masná 5, Prague"
-        },
-        {
-          "id": "fri-artdeco",
-          "time": "14:45",
-          "name": "Art Deco Galerie",
-          "address": "Michalská 435/21, 110 00 Praha 1 – Staré Město",
-          "district": "Praha 1",
-          "lat": 50.0858,
-          "lng": 14.41983,
-          "mode": "walk",
-          "summary": "Antique Art Deco jewellery and applied art; visits by appointment, so call ahead",
-          "todo": [
-            "Call ahead: the gallery's site says weekday visits are by phone or email arrangement only.",
-            "See antique jewellery with diamonds and gemstones from the Art Deco era and the 19th–20th centuries, plus Czech garnets.",
-            "Ask what else is in stock: prague.eu lists silver, bronzes, porcelain, clocks, lamps, mirrors and glass.",
-            "Ask about their online auctions on LiveBid.cz; the 26th ran on 26 Nov 2026."
-          ],
-          "photos": "Michalská Praha",
-          "maps": "Art Deco Galerie, Michalská 21, Prague",
-          "getThere": "From the apartment: walk 8 min via Old Town Square, Malé náměstí and Michalská",
-          "info": [
-            "Fri 18 Dec: by appointment (+420 602 315 729 / +420 606 904 604)",
-            "Closed Saturday and Sunday",
-            "Older listing hours: Mon–Fri 11:00–13:00, 14:00–17:00",
-            "Card or cash: unverified"
-          ],
-          "cat": "Michalská (Prague)"
-        },
-        {
-          "id": "fri-antikmucha",
-          "time": "15:05",
-          "name": "Antik Mucha",
-          "address": "Liliová 246/12 (corner of Řetězová), 110 00 Praha 1 – Staré Město",
-          "district": "Praha 1",
-          "lat": 50.08522,
-          "lng": 14.41649,
-          "mode": "walk",
-          "summary": "Small antique shop beside Klementinum: early-20th-century antiques and collectibles",
-          "todo": [
-            "Browse early-20th-century antiques and collectibles: porcelain figures, tableware and small decorative pieces.",
-            "Ask the owner, Petr Mucha, about pieces from the 1900s to 1930s, the shop's focus.",
-            "Short on time? Come back after the Klementinum tour; the shop is 3–4 min away and open until 18:00."
-          ],
-          "info": [
-            "Fri 18 Dec: open until 18:00 (opens 10:00 or 12:00, sources differ)",
-            "Closed Sundays (Yelp)",
-            "Phone +420 222 221 523 or +420 602 316 285",
-            "Card or cash: unverified"
-          ],
-          "photos": "Liliová Praha",
-          "maps": "Antik Mucha, Liliová 12, Prague",
-          "getThere": "From Art Deco Galerie: walk 4 min via Jilská, Husova and Řetězová to Liliová",
-          "cat": "Liliová (Prague)"
-        },
-        {
-          "id": "fri-klementinum",
-          "time": "16:00",
-          "name": "Klementinum: Baroque Library and Astronomical Tower tour",
-          "address": "Mariánské náměstí 190/5, 110 00 Praha 1",
-          "district": "Praha 1",
-          "lat": 50.08702,
-          "lng": 14.4172,
-          "mode": "walk",
-          "summary": "Tours on the hour. Sold out online on 17 Dec: watch for returns or try the box office.",
-          "todo": [
-            "Look into the Baroque Library Hall from the doorway (you can't walk in): frescoed ceiling, about 27,000 old volumes and historic globes.",
-            "In the Meridian Hall, once a giant camera obscura, a taut string marked true noon; two original mural quadrants are set in the walls.",
-            "Climb 172 steps (there's no lift) to the tower's balcony at 52 m for a view over Old Town's roofs.",
-            "Arrive 10–15 minutes early. The meeting point is inside, by the Mirror Chapel, and the courtyards are confusing at first.",
-            "No tickets? Plan B: the Old Town Hall tower on Old Town Square (9:00–20:00, 350 CZK, lift +100 CZK), a 4-min walk, same rooftop view and no stairs."
-          ],
-          "info": [
-            "Fri 18 Dec: complex 8:00–21:00; tours on the hour 10:00–18:00 (none at 14:00 or 15:30).",
-            "All online slots for 18 Dec were sold out when checked on 17 Dec at 22:50. Slots stay sold out through 3 Jan.",
-            "Adult 380 CZK, youth 16–26 300 CZK; the 8:00 English tour is 50% off.",
-            "Prague City Tourism is the only official seller (its ticket offices and ColosseumTicket). Tickets bought elsewhere may not be valid.",
-            "About 45 min, up to 25 people, in Czech or English (the language shows when you click Tickets).",
-            "172 steps and no lift. Enter at Mariánské náměstí 5 or Karlova 1, then go to the Mirror Chapel."
-          ],
-          "photos": "Clementinum baroque library hall",
-          "wiki": "Clementinum",
-          "maps": "Klementinum, Mariánské náměstí 5, Prague",
-          "getThere": "From Art Deco Galerie (Michalská 21): walk 5 min via Jilská and Husova to the Mariánské náměstí gate. From Antik Mucha (Liliová 12): walk 2 min to the Karlova 1 gate.",
-          "cat": "Baroque library hall of Clementinum"
-        },
-        {
-          "id": "fri-market",
-          "time": "17:30",
-          "label": "Evening",
-          "name": "Old Town Square Christmas market",
-          "address": "Staroměstské náměstí, 110 00 Praha 1",
-          "district": "Praha 1",
-          "lat": 50.08745,
-          "lng": 14.42097,
-          "mode": "walk",
-          "summary": "Tree light show on the half hour, Astronomical Clock on the hour, mulled wine and crafts",
-          "todo": [
-            "Watch the tree light show, set to music from the fairy-tale film 'Three Wishes for Cinderella', at 17:30 (repeats 18:30–21:30).",
-            "Walk to the Astronomical Clock on the Old Town Hall for the apostles at 18:00. Get there 10 minutes early for a spot.",
-            "On stage Fri 18 Dec: youth wind orchestra and choir from Hronov until 17:45, then the Milevsko children's choir 18:00–19:00.",
-            "Browse the craft stalls: hand-blown glass ornaments, carved wooden decorations, nativity scenes and beeswax candles. Watch the blacksmith at work.",
-            "Warm up with svařák (mulled wine, 100 CZK). The Prague ham is sold by weight, so ask for the total before they cut it."
-          ],
-          "photos": "Old Town Square Christmas market Prague",
-          "cat": "2023 Christmas market at Staroměstské náměstí in Prague",
-          "wiki": "Old Town Square",
-          "maps": "Old Town Square Christmas Market, Staroměstské náměstí, Prague",
-          "getThere": "From Klementinum (Mariánské náměstí gate): walk 4 min via Linhartská and Malé náměstí, which brings you out at the Astronomical Clock.",
-          "vegan": "Vegan choice here is thin. Best bets: hot apple juice (horký mošt), plain potato spirals if a stall has them (ask what's in the seasoning) and roasted chestnuts if you spot them. Gal can have svařák, though whether the wine itself is vegan can't be checked. Corn: ask for no butter. Avoid trdelník (dough with egg, butter and milk), medovina (honey), hot chocolate, langoš with cheese, lokše (usually spread with butter or goose fat) and bramboráky (usually contain egg). Plan a proper vegan meal elsewhere.",
-          "info": [
-            "Fri 18 Dec: stalls 10:00–22:00; free entry.",
-            "Tree light show: 16:30, 17:30, 18:30, 19:30, 20:30, 21:30.",
-            "Astronomical Clock: the apostles appear every hour from 8:00 to 23:00, so 18:00, 19:00 and later in the evening.",
-            "2026 prices: mulled wine 100 CZK, grilled sausage 180 CZK.",
-            "Most stalls take cards. Carry some CZK cash too; there's an ATM on the square.",
-            "Busiest at show times. Keep bags zipped and in front of you."
-          ]
-        }
-      ]
-    },
-    {
-      "date": "2026-12-19",
-      "tab": "Sat 19",
-      "title": "Castle, the easy way",
-      "note": "The tram does the climb; it's downhill from the castle. Jewish Museum sites are closed today.",
-      "stops": [
-        {
-          "id": "sat-tram",
-          "time": "09:55",
-          "name": "Tram to Pražský hrad (tram 15, then 22)",
-          "address": "Pražský hrad tram stop, Mariánské hradby (corner of U Prašného mostu), 119 00 Praha 1 – Hradčany",
-          "district": "Praha 1",
-          "lat": 50.09333,
-          "lng": 14.39851,
+          "lat": 50.08629,
+          "lng": 14.38871,
           "mode": "tram",
-          "summary": "Tram 15 two stops to Malostranská, change to 22 up to the castle (about 20 min)",
+          "getThere": "From the apartment: walk 5 min to Dlouhá třída (platform B), tram 15 → Malostranská, cross to platform B, tram 22 → Pohořelec (about 25 min in all), then 3 min through the monastery gate",
+          "summary": "Two baroque library halls at the top of the hill, no booking needed. From here the day runs downhill.",
           "todo": [
-            "Buy tickets in the PID Lítačka app (one each) and activate before boarding; a ticket becomes valid 1 minute after activation.",
-            "9:55: walk 5 min along Dlouhá to the Dlouhá třída stop, platform B. Take the 10:03 tram 15 towards Sídliště Barrandov.",
-            "Ride 2 stops (5 min) to Malostranská. Get off and cross about 65 m to platform B, the uphill side.",
-            "Board tram 22 towards Bílá Hora or Vypich, or 23 towards Královka; not 22 to Hostivař. Ride 2 stops (5 min) to Pražský hrad.",
-            "Get off, turn left along U Prašného mostu over the Powder Bridge: 5 min to the North Gate (random bag checks) and Second Courtyard."
+            "Leave about 9:00. Buy a 30-min ticket each (36 CZK) in the PID Lítačka app and activate it before boarding.",
+            "Tram 15 two stops to Malostranská, cross to platform B (uphill side), then tram 22 towards Bílá Hora or Vypich, not Hostivař. Get off at Pohořelec.",
+            "Theological Hall: stucco-framed ceiling paintings over the shelves and a row of old globes. You look in from the doorway.",
+            "Philosophical Hall: two storeys of walnut shelves under Maulbertsch's huge ceiling fresco (1794).",
+            "On the way out, the viewpoint below the monastery looks over Malá Strana and the Old Town."
           ],
-          "photos": "incategory:\"Pražský_hrad_(tram_stop)\"",
-          "cat": "Pražský hrad (tram stop)",
-          "maps": "Pražský hrad tram stop, Mariánské hradby, Prague",
-          "getThere": "From the apartment: walk 5 min to Dlouhá třída (platform B), tram 15 → Malostranská (5 min), cross to platform B, tram 22 → Pražský hrad (5 min); e.g. 10:03 → 10:15",
           "info": [
-            "Example times on Sat 19 Dec: tram 15 at 10:03 from Dlouhá třída, change at 10:08, tram 22 at 10:10, at Pražský hrad 10:15",
-            "Tram 15 every 12–13 min on Saturday morning; trams 22 + 23 up to the castle every 3–4 min combined",
-            "Tickets: 24-hour 140 CZK, 30-min 36 CZK, 90-min 46 CZK (app prices from 1 Jan 2026); show the QR code to inspectors",
-            "App tickets: activate now or set a start time; must be active before boarding; valid 1 minute after activation; can't be cancelled",
-            "Castle grounds open 6:00–22:00; police do random bag checks at the gates; no large luggage",
-            "No planned tram works on lines 15, 22 or 23 at the castle for 19 Dec (PID notices checked 17 Dec)"
-          ]
+            "Daily 9:00–17:00 (closed 24–25 Dec). No timed booking.",
+            "Adult 220 CZK on the official site (some listings say 190 CZK).",
+            "The halls are seen from their doorways; allow 30–40 min.",
+            "Klementinum is sold out, and this is the other great baroque library. You can just walk in."
+          ],
+          "photos": "Strahov Library Philosophical Hall",
+          "cat": "Strahov Library",
+          "wiki": "Strahov Monastery",
+          "maps": "Strahov Library, Strahovské nádvoří 1, Prague"
         },
         {
-          "id": "sat-castle",
-          "time": "10:15",
-          "name": "Prague Castle: St. Vitus Cathedral, Old Royal Palace, St. George's Basilica, Golden Lane",
+          "id": "fri-loreta",
+          "time": "10:20",
+          "optional": true,
+          "name": "Loreta",
+          "address": "Loretánské náměstí 100/7, 118 00 Praha 1 – Hradčany",
+          "district": "Praha 1",
+          "lat": 50.08928,
+          "lng": 14.39155,
+          "mode": "walk",
+          "getThere": "From Strahov: walk 6 min downhill along Pohořelec and Loretánská",
+          "summary": "Baroque pilgrimage church whose carillon plays on the hour. Go in (40 min) or just hear the bells.",
+          "todo": [
+            "Hear the carillon: its bells play a Marian song on the hour. 11:00 is your chance.",
+            "Inside: the Santa Casa, a copy of the Holy House of Loreto, in the middle of the cloister courtyard.",
+            "Upstairs treasury: the 'Prague Sun', a monstrance set with 6,222 diamonds.",
+            "Short on time? Skip the inside; the facade and the bells are free from the square."
+          ],
+          "info": [
+            "Daily 10:00–17:00 (one listing says 9:30–16:00 in winter).",
+            "Adult 280 CZK, family 650 CZK.",
+            "Carillon every hour, 10:00–17:00."
+          ],
+          "photos": "Loreta Prague",
+          "cat": "Loreta (Prague)",
+          "wiki": "Loreto (Prague)",
+          "maps": "Loreta, Loretánské náměstí 7, Prague"
+        },
+        {
+          "id": "fri-vitus",
+          "time": "11:00",
+          "name": "Prague Castle: St. Vitus Cathedral",
           "address": "St. Vitus Cathedral, III. nádvoří 48/2, 119 00 Praha 1 – Hradčany",
           "district": "Praha 1",
           "lat": 50.09081,
           "lng": 14.39963,
           "mode": "walk",
-          "summary": "St. Vitus, Old Royal Palace, St. George's, Golden Lane on one 450 CZK ticket; brisk 90 min",
+          "summary": "Buy the 450 CZK castle ticket, then St Vitus before the noon guard change",
           "todo": [
-            "St. Vitus first (10:25–10:55): Mucha's stained-glass window, third chapel on the left; St. Wenceslas Chapel's jewelled walls from its doorway.",
-            "Walk round the choir past the Royal Mausoleum to the silver tomb of St. John of Nepomuk, then cross the Third Courtyard to the palace.",
-            "Old Royal Palace (10:55–11:10): Vladislav Hall's ribbed vault and the city view from its south gallery; exit down the Riders' Staircase.",
-            "St. George's Basilica (5 min), right where the palace lets you out: austere Romanesque nave with tombs of Přemyslid princes.",
-            "Golden Lane (11:15–11:30): tiny painted houses and Kafka's No. 22. Leave by 11:30: the guard change is a 10-min walk back west."
+            "Buy the Main circuit ticket (450 CZK each, valid 2 days) at the desk in the Second Courtyard, or online to skip the queue.",
+            "Mucha's stained-glass window: third chapel on the left as you walk up the nave.",
+            "St Wenceslas Chapel's walls set with jewels and semi-precious stones, seen from its doorway.",
+            "Walk round the choir past the Royal Mausoleum to the silver tomb of St John of Nepomuk.",
+            "At 11:45 walk back out to the First Courtyard (3 min) for the guard change. Your ticket lets you back in."
           ],
           "info": [
-            "Sat 19 Dec: buildings open from 9:00 (closing 16:00 or 17:00 depending on the source; you're done by 11:30).",
+            "Fri 18 Dec: buildings 9:00–16:00 (some sources say 17:00); castle grounds 6:00–22:00.",
             "Ticket: Main circuit (once called Circuit B) 450 CZK adult, valid 2 days, one entry per building; covers all four sites. Buy online to skip the desk.",
             "Ticket desks: Information Centres in the 2nd and 3rd Courtyards, daily 9:00–17:00.",
             "No walk-through frames since 2023, only random bag checks; knives and pyrotechnics are banned.",
             "You need a ticket even for the cathedral nave: the free zone has been closed for building work since October 2023.",
-            "Daliborka Tower at the end of Golden Lane is temporarily closed.",
-            "Warm-up stop: Lobkowicz Palace café, Jiřská 3, daily 10:00–18:00, next to the Golden Lane exit."
+            "Daliborka Tower at the end of Golden Lane is temporarily closed."
           ],
           "photos": "Prague Castle St Vitus Cathedral",
           "cat": "Prague Castle",
           "wiki": "Prague Castle",
           "maps": "St. Vitus Cathedral, III. nádvoří 48/2, Prague",
-          "getThere": "From tram stop Pražský hrad: walk 7 min over the Powder Bridge, through the north gate to the 2nd Courtyard (ticket desk), then through the passage to the cathedral's west front",
-          "vegan": "Only warm-up spot checked: Lobkowicz Palace café (Jiřská 3). Nothing on its menu is marked vegan and no plant milk is listed, so Gal should stick to espresso/Americano (90 CZK), Dilmah tea (95 CZK) or fresh orange juice (110 CZK). Skip the hot chocolate and cappuccino (milk). Save lunch for Vegan's Prague."
+          "getThere": "From Loreta: walk 7 min along Loretánská to Hradčanské náměstí, through the Gate of Giants and the First and Second Courtyards (ticket desk) to the cathedral"
         },
         {
-          "id": "sat-guard",
+          "id": "fri-guard",
           "time": "12:00",
           "name": "Changing of the guard (noon ceremony), First Courtyard",
           "address": "1. nádvoří (First Courtyard), Pražský hrad, 119 00 Praha 1 – Hradčany",
@@ -448,24 +145,53 @@ window.TRIP = {
             "At 12:00 the Castle Guard band plays a fanfare, the new guard marches in through Matthias Gate and the flag is exchanged.",
             "Look up at Matthias Gate (1614), named after Emperor Matthias, and Plečnik's tall flagpoles beside it.",
             "On the way out, see the Wrestling Titans statues on the Gate of Giants and the sentries in their striped boxes.",
-            "Then leave through the Gate of Giants, turn left across the square and walk down Ke Hradu to Nerudova for lunch."
+            "Then go back in through Matthias Gate for the palace, St George's and Golden Lane."
           ],
           "photos": "changing of the guard Prague Castle",
           "cat": "Prague Castle Guard",
           "maps": "Matthias Gate, Prague Castle, Prague",
-          "getThere": "From Golden Lane: walk about 10 min (600–650 m) west via Jiřská, St George's Square and the Third and Second Courtyards, then through Matthias Gate into the First Courtyard",
+          "getThere": "From St Vitus: walk 3 min back through the Second Courtyard and Matthias Gate into the First Courtyard",
           "info": [
-            "Daily at 12:00, Sat 19 Dec included. hrad.cz lists no cancellation (checked 17 Dec 2026).",
+            "Daily at 12:00, Fri 18 Dec included. hrad.cz lists no cancellation (checked 17 Dec 2026).",
             "Free, no ticket. Lasts about 15 min. Come at 11:40–11:45 for a front spot.",
             "The small hourly sentry swaps (on the hour, Gate of Giants and Powder Bridge gate) take about 2 min and have no music or flag.",
-            "Outdoors on open stone paving with no shelter. Dress for about 30 min of standing in the cold.",
-            "To lunch: about 5 min down Ke Hradu, a short, steep cobbled street with no steps. It is slippery when wet or icy."
+            "Outdoors on open stone paving with no shelter. Dress for about 30 min of standing in the cold."
           ],
           "wiki": "Prague Castle Guard"
         },
         {
-          "id": "sat-lunch",
-          "time": "12:45",
+          "id": "fri-castle",
+          "time": "12:20",
+          "name": "Prague Castle: Old Royal Palace, St. George's Basilica, Golden Lane",
+          "address": "Starý královský palác, III. nádvoří, 119 00 Praha 1 – Hradčany",
+          "district": "Praha 1",
+          "lat": 50.09058,
+          "lng": 14.40157,
+          "mode": "walk",
+          "getThere": "From the First Courtyard: walk 4 min back through Matthias Gate and the Second Courtyard to the palace entrance in the Third Courtyard",
+          "summary": "Second half of the castle ticket: palace, basilica and Golden Lane, out by about 13:30",
+          "todo": [
+            "Old Royal Palace: Vladislav Hall's ribbed vault and the city view from its south gallery; exit down the Riders' Staircase.",
+            "St. George's Basilica, right where the palace lets you out: austere Romanesque nave with tombs of Přemyslid princes.",
+            "Golden Lane: tiny painted houses and Kafka's No. 22.",
+            "Warm up at Lobkowicz Palace café (Jiřská 3) by the Golden Lane exit if you need it.",
+            "Leave about 13:30 for lunch: back west through the courtyards and down Ke Hradu (about 12 min)."
+          ],
+          "info": [
+            "Covered by the same Main circuit ticket, one entry per building.",
+            "Daliborka Tower at the end of Golden Lane is temporarily closed.",
+            "Want more? Lobkowicz Palace (Jiřská 3, 10:00–18:00) is a private museum with Beethoven and Mozart manuscripts and Canaletto's views of London (separate ticket, about 1 h).",
+            "The castle's free Christmas stroll starts at the tree on St George's Square, weekdays 14:00–18:00."
+          ],
+          "vegan": "Only warm-up spot checked: Lobkowicz Palace café (Jiřská 3). Nothing on its menu is marked vegan and no plant milk is listed, so Gal should stick to espresso/Americano (90 CZK), Dilmah tea (95 CZK) or fresh orange juice (110 CZK). Skip the hot chocolate and cappuccino (milk). Save lunch for Vegan's Prague.",
+          "photos": "Vladislav Hall Old Royal Palace Prague",
+          "cat": "Old Royal Palace (Prague Castle)",
+          "wiki": "Prague Castle",
+          "maps": "Old Royal Palace, Prague Castle, Prague"
+        },
+        {
+          "id": "fri-lunch",
+          "time": "13:45",
           "name": "Vegan's Prague",
           "address": "Nerudova 221/36, 118 00 Praha 1 (Malá Strana)",
           "district": "Praha 1",
@@ -484,44 +210,44 @@ window.TRIP = {
           "photos": "Nerudova street Prague",
           "cat": "Nerudova (Prague)",
           "maps": "Vegan's Prague, Nerudova 36, Prague",
-          "getThere": "From the First Courtyard: walk out across Hradčanské náměstí, down the Ke Hradu ramp, then left down Nerudova to No. 36, about 7 min",
+          "getThere": "From Golden Lane: walk about 12 min back west through the castle courtyards, across Hradčanské náměstí and down the Ke Hradu ramp, then left down Nerudova to No. 36",
           "info": [
-            "Sat 19 Dec: open 11:30–21:30.",
-            "Book: vegansprague.cz/menu/booking, +420 735 171 313 or vegansprague@gmail.com.",
+            "Fri 18 Dec: open 11:30–21:30.",
+            "Book a table for 13:45 tonight: vegansprague.cz/menu/booking, +420 735 171 313 or vegansprague@gmail.com.",
             "Mains 358–368 CZK; soup 108 CZK; desserts 168–198 CZK.",
             "Cards and mobile pay accepted; the card terminal may ask for a tip (optional, about 10% is usual).",
             "About 3 flights of narrow, winding stairs to the top floor; no lift."
           ]
         },
         {
-          "id": "sat-home",
-          "time": "14:00",
-          "name": "Home: Residence Masná (rest)",
+          "id": "fri-stnicholas",
+          "time": "15:00",
+          "optional": true,
+          "name": "St. Nicholas Church (Malá Strana)",
+          "address": "Malostranské náměstí, 118 00 Praha 1 – Malá Strana",
           "district": "Praha 1",
-          "home": true,
-          "mode": "tram",
-          "summary": "Tram 15 from Malostranské náměstí to Dlouhá třída, then rest at the apartment",
+          "lat": 50.08798,
+          "lng": 14.40322,
+          "mode": "walk",
+          "getThere": "From Vegan's Prague: walk 5 min down Nerudova to Malostranské náměstí",
+          "summary": "Prague's grandest baroque interior under the green dome. Unheated, so keep coats on.",
           "todo": [
-            "Walk about 6 min down Nerudova to the Malostranské náměstí tram stop; the cobbles are steep and can be slippery.",
-            "Take tram 15 towards Olšanské hřbitovy, 3 stops (Malostranská, Čechův most) to Dlouhá třída, about 7 min, no change.",
-            "From Dlouhá třída walk about 5 min west along Dlouhá, then left into Masná to No. 5.",
-            "Buy a 30-min ticket each (36 CZK) in the PID Lítačka app before you board.",
-            "Rest until about 15:30, then walk to Charles Bridge for the 16:00 sunset."
+            "Look up at the ceiling fresco over the nave, one of the largest in Europe, and into the dome.",
+            "Mozart played the organ here in 1787.",
+            "See the larger-than-life statues of the Church Fathers around the dome's base.",
+            "Optional: the separate bell tower (stairs, separate ticket) looks over the Malá Strana roofs to Charles Bridge."
           ],
-          "address": "Masná 1059/5, 110 00 Praha 1 (Old Town)",
-          "getThere": "From Vegan's Prague: walk 6 min to Malostranské náměstí, then tram 15 (towards Olšanské hřbitovy) to Dlouhá třída, ~7 min, then walk 5 min. Or Bolt/Liftago from Malostranské náměstí, ~12 min, ~130–220 CZK",
           "info": [
-            "Tram 15 runs direct; check the next departure in the PID Lítačka app (Saturday frequency unverified).",
-            "Ticket: 30 min, 36 CZK in the PID Lítačka app (39 CZK paper).",
-            "Taxi: Bolt or Liftago from Malostranské náměstí, about 10–15 min, roughly 130–220 CZK (estimate; the app shows a fixed price first).",
-            "Cars can only leave Nerudova uphill, so meet the taxi at Malostranské náměstí, not at No. 36."
+            "Winter hours about 9:00–16:00; confirm on stnicholas.cz.",
+            "Adult about 150 CZK.",
+            "The church isn't heated."
           ],
-          "photos": "Masná 5 Prague",
-          "cat": "Masná (Prague)",
-          "maps": "Masná 1059/5, Prague"
+          "photos": "St. Nicholas Church Malá Strana interior",
+          "wiki": "St. Nicholas Church (Malá Strana)",
+          "maps": "St. Nicholas Church, Malostranské náměstí, Prague"
         },
         {
-          "id": "sat-bridge",
+          "id": "fri-bridge",
           "time": "15:45",
           "name": "Charles Bridge at dusk",
           "address": "Karlův most, 110 00 Praha 1",
@@ -531,25 +257,242 @@ window.TRIP = {
           "mode": "walk",
           "summary": "Dusk on Charles Bridge: afterglow over Petřín, castle view, St John of Nepomuk",
           "todo": [
-            "Look left (south-west) over the river for the afterglow above Petřín hill. The sun sets at 16:01 but slips behind the hill around 15:10.",
-            "Look right (north-west) for Prague Castle and St Vitus above Malá Strana. The bridge lamps come on around 16:10; blue hour lasts until about 16:40.",
-            "St John of Nepomuk: 8th statue on your right from the Old Town end (bronze, 1683). Rub the shiny reliefs; tradition says you'll return.",
-            "A few steps before it, a small cross with five stars on the right-hand parapet marks where, by legend, he was thrown into the river.",
-            "3rd statue on the right, the Crucifix: its gilded Hebrew inscription was imposed in 1696, paid for by a Jewish leader accused of blasphemy."
+            "Stop halfway and turn to face Malá Strana: the castle and St Vitus are up to the right; the afterglow over Petřín hill is to the left. The sun sets at 16:01 but slips behind the hill around 15:10.",
+            "The bridge lamps come on around 16:10; blue hour lasts until about 16:40.",
+            "St John of Nepomuk, about halfway across on your left (bronze, 1683): rub the shiny reliefs; tradition says you'll return. A small cross with five stars on the parapet nearby marks where, by legend, he was thrown into the river.",
+            "Near the Old Town end on your left, the Crucifix: its gilded Hebrew inscription was imposed in 1696, paid for by a Jewish leader accused of blasphemy.",
+            "Walk home through the Old Town (about 15 min): Karlova, Old Town Square (tree show on the half hour), then Masná."
           ],
           "photos": "Charles Bridge Prague Castle dusk",
           "cat": "Charles Bridge at night",
           "wiki": "Charles Bridge",
           "maps": "Statue of St. John of Nepomuk, Charles Bridge, Prague",
-          "getThere": "From the apartment: walk 16 min (1.2 km) via Dlouhá, Old Town Square, Platnéřská and Křižovnická to the Old Town Bridge Tower, then 240 m onto the bridge. Karlova is the other way, but it's packed in Advent.",
+          "getThere": "From St Nicholas: walk 6 min down Mostecká and through the Malá Strana Bridge Tower onto the bridge",
           "info": [
             "Bridge: open 24 h, free, pedestrians only.",
             "Sunset 16:01 at 233° (south-west), well left of the castle; civil twilight ends 16:39.",
-            "At 15:45 the sun is already behind Petřín (my terrain calculation): expect a glowing sky, not the sun on the horizon.",
+            "At 15:45 the sun is already behind Petřín: expect a glowing sky, not the sun on the horizon.",
             "Lamps come on around 16:10 (estimate from the city's lighting times). Stay until about 16:30 for the blue hour.",
             "Optional: Old Town Bridge Tower, 10:00–19:30, adult 250 CZK, 138 steps, no lift. Best raised view along the bridge to the castle.",
             "Busy and pickpocket-prone at dusk in Advent: zip bags, keep phones in front pockets.",
             "No costumed lamplighter this Advent: it moved to 9–31 Jan 2027."
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "tab": "Sat 19",
+      "title": "Mucha, antiques & the Old Town",
+      "note": "Everything is within 10 minutes of the apartment. The Jewish Museum sites are closed on Saturdays, so they're off the plan.",
+      "stops": [
+        {
+          "id": "sat-mucha",
+          "time": "10:00",
+          "name": "Mucha Museum",
+          "address": "Kaunický palác, Panská 890/7, 110 00 Praha 1 – Nové Město",
+          "district": "Praha 1",
+          "lat": 50.08418,
+          "lng": 14.42772,
+          "mode": "walk",
+          "getThere": "From the apartment: walk 8 min via Celetná, the Powder Tower and Na Příkopě into Panská",
+          "summary": "Alfons Mucha's posters, panels and drawings in the Kaunitz Palace; about 1 h",
+          "todo": [
+            "See the Paris posters that made him famous in the 1890s, among them the Sarah Bernhardt theatre posters.",
+            "Compare them with the decorative panel series: the Seasons, the Arts, the Flowers.",
+            "Look for his studio photographs of models, which he used to compose the posters.",
+            "Then see his work in place: Mucha painted the Lord Mayor's Hall in the Municipal House, 4 min away (next stop)."
+          ],
+          "info": [
+            "Daily 10:00–18:00 (last entry 17:30).",
+            "Adult 300 CZK, reduced 220 CZK (official site; other listings differ)."
+          ],
+          "photos": "Mucha Museum Prague",
+          "cat": "Mucha Museum",
+          "wiki": "Alphonse Mucha",
+          "maps": "Mucha Museum, Panská 7, Prague"
+        },
+        {
+          "id": "sat-obecnidum",
+          "time": "11:15",
+          "name": "Municipal House (Obecní dům)",
+          "address": "náměstí Republiky 1090/5, 110 00 Praha 1",
+          "district": "Praha 1",
+          "lat": 50.08776,
+          "lng": 14.42776,
+          "mode": "walk",
+          "getThere": "From the Mucha Museum: walk 4 min up Panská and across Na Příkopě to náměstí Republiky",
+          "summary": "Art Nouveau landmark: a guided tour of the halls, or at least the café and lobby",
+          "todo": [
+            "Guided tour (about 50 min): Smetana Hall, the Lord Mayor's Hall painted by Mucha, and the salons. English tours run at set times, so check the day's schedule at the box office or on obecnidum.cz.",
+            "No tour slot? The ground-floor café is a 1912 Art Nouveau room; sit in it for a coffee.",
+            "Look up at the 'Homage to Prague' mosaic over the main entrance.",
+            "Right next door is the Powder Tower, the old gate into the Old Town."
+          ],
+          "info": [
+            "Box office daily 10:00–19:00.",
+            "Guided tour about 320 CZK (some listings say 290 CZK)."
+          ],
+          "photos": "Municipal House Prague interior",
+          "cat": "Municipal House (Prague)",
+          "wiki": "Municipal House",
+          "maps": "Obecní dům, náměstí Republiky 5, Prague"
+        },
+        {
+          "id": "sat-maitrea",
+          "time": "12:30",
+          "name": "Maitrea",
+          "address": "Týnská ulička 1064/6, 110 00 Praha 1",
+          "district": "Praha 1",
+          "lat": 50.08839,
+          "lng": 14.42245,
+          "mode": "walk",
+          "summary": "Vegetarian lunch behind Týn Church; most dishes vegan and marked V on the menu",
+          "todo": [
+            "From the main menu, Thai yellow curry (375 CZK) and udon with peanut-ginger sauce and tempeh (375 CZK) are marked vegan.",
+            "Adam: goulash on dark beer with 'nemaso' (meat substitute) and Karlovy Vary dumplings, 355 CZK.",
+            "Share the vegan dessert: plum-apple chia pudding (175 CZK) or Dubai tart (215 CZK).",
+            "Notice the feng shui interior over two floors; it's the sister restaurant of Lehká hláva."
+          ],
+          "vegan": "The menu marks vegan dishes with 'V'. Good picks: Thai yellow curry (375 CZK, also gluten-free), udon with tempeh (375), Asian wok with seitan (365), poké with baked tofu (325), Tom Yum soup with kimchi (325), hummus (185). Goulash and the Maitrea burger can be made vegan on request.",
+          "photos": "Týnská ulička",
+          "cat": "Týnská ulička",
+          "maps": "Maitrea, Týnská ulička 6, Prague",
+          "getThere": "From the Municipal House: walk 6 min along Celetná, then right into Týnská ulička",
+          "info": [
+            "Sat 19 Dec: open from lunchtime (Friday hours were 11:30–23:00; weekend hours not checked).",
+            "Booking: online (free, 90-min slot) or +420 221 711 631",
+            "Card payment: unverified",
+            "Closed 24 Dec; open 25–26 Dec 12:00–23:00"
+          ]
+        },
+        {
+          "id": "sat-rest",
+          "time": "13:30",
+          "name": "Rest at the apartment (Residence Masná)",
+          "district": "Praha 1",
+          "home": true,
+          "mode": "walk",
+          "summary": "Warm up and rest at the apartment, 3 min from Maitrea",
+          "todo": [
+            "Warm up, charge phones and drop any shopping.",
+            "Leave about 14:20 for Antique Cinolter, a 7-min walk."
+          ],
+          "address": "Masná 1059/5, 110 00 Praha 1 – Staré Město",
+          "getThere": "From Maitrea: walk 3 min (about 230 m) north via Týnská ulička to Masná",
+          "photos": "Staré Město Masná",
+          "cat": "Masná (Prague)",
+          "maps": "Residence Masná, Masná 5, Prague"
+        },
+        {
+          "id": "sat-cinolter",
+          "time": "14:30",
+          "name": "Antique Cinolter",
+          "address": "Maiselova 57/9, 110 00 Praha 1 – Josefov",
+          "district": "Praha 1",
+          "lat": 50.08885,
+          "lng": 14.41832,
+          "mode": "walk",
+          "summary": "Antique jewellery and gem specialist: Bohemian garnets, silver, run by a gemologist",
+          "todo": [
+            "Ask to see the traditional Bohemian garnet jewellery and the antique rings and brooches, the shop's speciality.",
+            "Browse the other antiques too: silver sets, glass, porcelain, clocks and watches.",
+            "Use the shop's advice service on buying precious stones: ask about each piece's age, metal and where the stones come from.",
+            "Ask for a receipt that names the stone, metal and approximate age of the piece."
+          ],
+          "info": [
+            "Sat 19 Dec: 10:00–18:00 (prague.eu weekend hours).",
+            "No prices published. It's a specialist fine-jewellery dealer, so set a budget first.",
+            "Card or cash: unverified. Bring a card and some CZK.",
+            "Phone +420 222 319 816; website antiquesprague.cz.",
+            "Czech garnet (pyrope) stones are small, mostly 1–7 mm. New Czech garnet jewellery comes with a certificate and a 'G' mark."
+          ],
+          "photos": "Maiselova Praha",
+          "maps": "Antique Cinolter, Maiselova 9, Prague",
+          "getThere": "From the apartment: walk 7 min via Old Town Square and U Radnice to Maiselova 9"
+        },
+        {
+          "id": "sat-antikmucha",
+          "time": "15:10",
+          "name": "Antik Mucha",
+          "address": "Liliová 246/12 (corner of Řetězová), 110 00 Praha 1 – Staré Město",
+          "district": "Praha 1",
+          "lat": 50.08522,
+          "lng": 14.41649,
+          "mode": "walk",
+          "summary": "Small antique shop beside Klementinum: early-20th-century antiques and collectibles",
+          "todo": [
+            "Browse early-20th-century antiques and collectibles: porcelain figures, tableware and small decorative pieces.",
+            "Ask the owner, Petr Mucha, about pieces from the 1900s to 1930s, the shop's focus."
+          ],
+          "info": [
+            "Sat 19 Dec: open until 18:00 (Mon–Sat 10:00–18:00; some listings say from 12:00).",
+            "Closed Sundays (Yelp)",
+            "Phone +420 222 221 523 or +420 602 316 285",
+            "Card or cash: unverified"
+          ],
+          "photos": "Liliová Praha",
+          "maps": "Antik Mucha, Liliová 12, Prague",
+          "getThere": "From Antique Cinolter: walk about 7 min south via Kaprova and Mariánské náměstí to Liliová (corner of Řetězová)",
+          "cat": "Liliová (Prague)"
+        },
+        {
+          "id": "sat-tower",
+          "time": "16:00",
+          "name": "Old Town Hall tower at dusk",
+          "address": "Staroměstské náměstí 1, 110 00 Praha 1",
+          "district": "Praha 1",
+          "lat": 50.08698,
+          "lng": 14.42029,
+          "mode": "walk",
+          "getThere": "From Antik Mucha: walk 4 min along Karlova and across Malé náměstí to the Astronomical Clock",
+          "summary": "Dusk over the Christmas market from the tower gallery; lift, no stairs needed",
+          "todo": [
+            "Go up at about 16:00: the sun sets at 16:01, and the market lights come on below you.",
+            "Take the lift (extra fee); the gallery runs all the way round the tower.",
+            "Find the Týn Church's twin spires, the castle on its hill to the west and Charles Bridge's towers.",
+            "Come down for the Astronomical Clock's apostles at 17:00, then stay for the market.",
+            "Got Klementinum tickets after all? Go there instead (Mariánské náměstí 5, 4 min away)."
+          ],
+          "info": [
+            "Tower 9:00–20:00; 350 CZK, lift +100 CZK.",
+            "Klementinum tours were sold out online through early January (checked 17 Dec), so this is the rooftop view instead."
+          ],
+          "photos": "Old Town Hall tower Prague view",
+          "cat": "Old Town Hall (Prague)",
+          "wiki": "Old Town Hall (Prague)",
+          "maps": "Old Town Hall Tower, Staroměstské náměstí 1, Prague"
+        },
+        {
+          "id": "sat-market",
+          "time": "17:00",
+          "label": "Evening",
+          "name": "Old Town Square Christmas market",
+          "address": "Staroměstské náměstí, 110 00 Praha 1",
+          "district": "Praha 1",
+          "lat": 50.08745,
+          "lng": 14.42097,
+          "mode": "walk",
+          "summary": "Tree light show on the half hour, Astronomical Clock on the hour, mulled wine and crafts",
+          "todo": [
+            "Watch the tree light show, set to music from the fairy-tale film 'Three Wishes for Cinderella', at 17:30 (repeats 18:30–21:30).",
+            "Walk to the Astronomical Clock on the Old Town Hall for the apostles at 18:00. Get there 10 minutes early for a spot.",
+            "Browse the craft stalls: hand-blown glass ornaments, carved wooden decorations, nativity scenes and beeswax candles. Watch the blacksmith at work.",
+            "Warm up with svařák (mulled wine, 100 CZK). The Prague ham is sold by weight, so ask for the total before they cut it."
+          ],
+          "photos": "Old Town Square Christmas market Prague",
+          "cat": "2023 Christmas market at Staroměstské náměstí in Prague",
+          "wiki": "Old Town Square",
+          "maps": "Old Town Square Christmas Market, Staroměstské náměstí, Prague",
+          "getThere": "From the tower: you're already on the square",
+          "vegan": "Vegan choice here is thin. Best bets: hot apple juice (horký mošt), plain potato spirals if a stall has them (ask what's in the seasoning) and roasted chestnuts if you spot them. Gal can have svařák, though whether the wine itself is vegan can't be checked. Corn: ask for no butter. Avoid trdelník (dough with egg, butter and milk), medovina (honey), hot chocolate, langoš with cheese, lokše (usually spread with butter or goose fat) and bramboráky (usually contain egg). Plan a proper vegan meal elsewhere.",
+          "info": [
+            "Sat 19 Dec: stalls 10:00–22:00; free entry.",
+            "Tree light show: 16:30, 17:30, 18:30, 19:30, 20:30, 21:30.",
+            "Astronomical Clock: the apostles appear every hour from 8:00 to 23:00, so 18:00, 19:00 and later in the evening.",
+            "2026 prices: mulled wine 100 CZK, grilled sausage 180 CZK.",
+            "Most stalls take cards. Carry some CZK cash too; there's an ATM on the square.",
+            "Busiest at show times. Keep bags zipped and in front of you."
           ]
         }
       ]
@@ -994,6 +937,34 @@ window.TRIP = {
           "cat": "Týnská (Prague)"
         },
         {
+          "id": "mon-artdeco",
+          "time": "15:40",
+          "name": "Art Deco Galerie",
+          "address": "Michalská 435/21, 110 00 Praha 1 – Staré Město",
+          "district": "Praha 1",
+          "lat": 50.0858,
+          "lng": 14.41983,
+          "mode": "walk",
+          "summary": "Antique Art Deco jewellery and applied art; visits by appointment, so call ahead",
+          "todo": [
+            "Call ahead: the gallery's site says weekday visits are by phone or email arrangement only.",
+            "See antique jewellery with diamonds and gemstones from the Art Deco era and the 19th–20th centuries, plus Czech garnets.",
+            "Ask what else is in stock: prague.eu lists silver, bronzes, porcelain, clocks, lamps, mirrors and glass.",
+            "Ask about their online auctions on LiveBid.cz; the 26th ran on 26 Nov 2026."
+          ],
+          "photos": "Michalská Praha",
+          "maps": "Art Deco Galerie, Michalská 21, Prague",
+          "getThere": "From Bric a Brac: walk 7 min via Old Town Square and Malé náměstí to Michalská 21",
+          "info": [
+            "Mon 21 Dec: by appointment (+420 602 315 729 / +420 606 904 604)",
+            "Closed Saturday and Sunday",
+            "Older listing hours: Mon–Fri 11:00–13:00, 14:00–17:00",
+            "Card or cash: unverified"
+          ],
+          "cat": "Michalská (Prague)",
+          "optional": true
+        },
+        {
           "id": "mon-palladium",
           "time": "16:30",
           "name": "Palladium shopping centre",
@@ -1014,7 +985,7 @@ window.TRIP = {
           "cat": "Palladium (Prague)",
           "wiki": "Palladium (Prague)",
           "maps": "Palladium, náměstí Republiky 1, Prague",
-          "getThere": "From Bric a Brac or the apartment: walk about 7 min (about 500 m) east via Celetná and the Powder Tower to náměstí Republiky.",
+          "getThere": "From Art Deco Galerie: walk about 13 min east via Old Town Square, Celetná and the Powder Tower. From the apartment: about 7 min.",
           "vegan": "Level +2: Dhaba Beas (11:00–21:00) is a vegetarian and vegan self-service buffet priced by weight. Ask staff which dishes are vegan, and skip paneer, raita and anything creamy. UGO Salaterie (8:00–22:00) has soups and salads; check the labels. For the flight, Albert on level -2 sells bread, fruit, nuts and crisps; 'veganské' on a label means vegan.",
           "info": [
             "Mon 21 Dec: shops 9:00–21:00, Albert 7:00–22:00, Delmart deli 8:00–22:00, Infokiosk 9:00–21:00",
@@ -1105,28 +1076,24 @@ window.TRIP = {
   ],
   "checklist": [
     {
-      "id": "jewish-ticket",
-      "text": "Tonight: buy 2 'Prague Jewish Town' tickets online (jewishmuseum.cz, pick 18 Dec, 600 CZK each). It includes the Old-New Synagogue, which sells no tickets itself."
+      "id": "book-vegans",
+      "text": "Tonight: book Vegan's Prague for tomorrow, Fri 13:45 (vegansprague.cz/menu/booking or +420 735 171 313)"
+    },
+    {
+      "id": "castle-ticket",
+      "text": "Optional: buy the Prague Castle Main circuit ticket online (450 CZK each) to skip the desk on Friday"
     },
     {
       "id": "book-klementinum",
-      "text": "Klementinum: Friday tours were sold out online on 17 Dec. Set a returns alert for the 16:00 tour (ColosseumTicket) or ask at the box office. Plan B: Old Town Hall tower."
+      "text": "Klementinum is sold out online through early January. Saturday has the Old Town Hall tower instead; the box office is the only other chance."
     },
     {
       "id": "call-artdeco",
-      "text": "Call Art Deco Galerie to book Fri 14:45 (visits by appointment): +420 602 315 729"
-    },
-    {
-      "id": "book-vegans",
-      "text": "Book Vegan's Prague for Sat 12:45: vegansprague.cz/menu/booking or +420 735 171 313"
+      "text": "Call Art Deco Galerie to book Mon 15:40 (visits by appointment, weekdays only): +420 602 315 729"
     },
     {
       "id": "vgml",
       "text": "Order Gal's vegan meal (VGML) with the airline, at least 24 h before the flight"
-    },
-    {
-      "id": "pid-24h",
-      "text": "Buy 24-hour PID tickets in the PID Lítačka app on Sat and Sun (140 CZK each); 30-min singles (36 CZK) are cheaper if you ride fewer than 4 times"
     },
     {
       "id": "pid-mon",
@@ -1143,6 +1110,10 @@ window.TRIP = {
     {
       "id": "passport",
       "text": "Passport + tax-free forms for the airport; tax-free goods in the cabin bag"
+    },
+    {
+      "id": "pid-24h",
+      "text": "PID tickets in the Lítačka app: Fri a 30-min ticket each for the tram up (36 CZK); Sun a 24-hour ticket (140 CZK) or 30-min singles if fewer than 4 rides"
     }
   ],
   "tips": [
@@ -1150,7 +1121,7 @@ window.TRIP = {
       "title": "Getting around",
       "items": [
         "PID Lítačka app: 30 min 36 CZK, 90 min 46 CZK, 24 h 140 CZK. Activate before boarding (valid 1 minute after activation) and show the QR code to inspectors.",
-        "Tram 22 = castle. From Dlouhá třída take tram 15 two stops to Malostranská and change to 22 (uphill platform).",
+        "Tram 22 = castle. From Dlouhá třída take tram 15 two stops to Malostranská and change to 22 (uphill platform). Stay on to Pohořelec for Strahov.",
         "Tram 15 also runs direct from Dlouhá třída to Újezd (Petřín) and from Malostranské náměstí back home.",
         "The 24-hour ticket covers the Petřín funicular; 30- and 90-min tickets don't."
       ]

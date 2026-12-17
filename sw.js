@@ -5,7 +5,7 @@
   Bump RUNTIME only to throw away cached map tiles, photos and API answers
   (they survive normal deploys, so a data.js edit doesn't re-download the map).
 */
-const VERSION = "2026-12-17.2";
+const VERSION = "2026-12-17.3";
 const RUNTIME = "r1";
 
 const PREFIX = "prague-trip-"; // the github.io origin is shared with other Pages sites: only touch our own caches
