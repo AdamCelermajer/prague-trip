@@ -1,0 +1,214 @@
+/* map.css: the day map (Leaflet). Owner: A2 (map). Tokens come from base.css. */
+
+#map.leaflet-container {
+  background: var(--surface-2);
+  font-family: var(--font-body);
+}
+#map.leaflet-container:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+/* Tiles (OpenStreetMap standard) are a quiet backdrop: the red plates and walking dots must stay the
+   loudest things on the map, so the busy OSM colours are muted. Street names stay dark and legible. */
+#map {
+  --map-tiles-filter: saturate(.45) contrast(.95);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #map { --map-tiles-filter: brightness(.78) saturate(.45); }
+}
+:root[data-theme="dark"] #map { --map-tiles-filter: brightness(.78) saturate(.45); }
+#map .leaflet-tile-pane { filter: var(--map-tiles-filter); }
+
+/* ── controls ─────────────────────────────────────────────── */
+#map .leaflet-bar {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+#map .leaflet-control-zoom-in,
+#map .leaflet-control-zoom-out,
+#map .map-locate__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font: 500 24px/44px var(--font-body);
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+}
+#map .leaflet-control-zoom-in { border-bottom: 1px solid var(--line); }
+#map .leaflet-control-zoom-in:hover,
+#map .leaflet-control-zoom-out:hover,
+#map .map-locate__btn:hover { background: var(--surface-2); }
+#map .leaflet-control-zoom .leaflet-disabled { color: var(--muted); opacity: .45; background: var(--surface); }
+#map .map-locate__btn .icon { width: 22px; height: 22px; display: block; }
+#map .map-locate__btn.is-active { color: var(--blue); }
+#map .map-locate__btn.is-waiting { color: var(--blue); }
+#map .map-locate__btn.is-off,
+#map .map-locate__btn.is-error { color: var(--muted); }
+#map .map-locate__btn:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+#map .leaflet-control-attribution {
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  color: var(--muted);
+  font: 400 11px/1.5 var(--font-body);
+  padding: 0 6px;
+}
+#map .leaflet-control-attribution a { color: var(--ink); }
+
+.map-legend {
+  display: grid;
+  gap: 1px;
+  padding: 4px 9px 5px;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+  font: 500 13px/1.35 var(--font-body);
+}
+.map-legend__row { display: flex; align-items: center; gap: 7px; }
+.map-legend__swatch { flex: none; overflow: visible; }
+.map-legend__walk { stroke: var(--red); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: .1 7.5; }
+.map-legend__ride { stroke: var(--plate-blue); stroke-width: 3; stroke-dasharray: 7 5; }
+
+.map-note {
+  max-width: 230px;
+  padding: 6px 10px;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+  font: 500 14px/1.3 var(--font-body);
+}
+
+/* ── route lines (Leaflet sets inline stroke attrs; these win) ── */
+#map .map-route--walk { stroke: var(--red); stroke-opacity: .92; }
+#map .map-route--ride { stroke: var(--plate-blue); stroke-opacity: .8; }
+
+/* ── stop tags: [plate] + label, positioned by map.js ───────── */
+#map .map-tag-icon { width: 0; height: 0; background: none; border: 0; }
+#map .map-tag-icon:focus { outline: none; }
+
+.map-tag {
+  --tag-plate: var(--red);
+  --tag-ring: 0 0 0 1.5px var(--surface);
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.map-tag--home { --tag-plate: var(--plate-blue); }
+
+.map-tag__plate,
+.map-tag__label,
+.map-tag__dot,
+.map-tag__leader { position: absolute; left: 0; top: 0; }
+
+.map-tag__plate {
+  transform: translate(-50%, -50%);     /* until map.js places it */
+  font-size: .875rem;                   /* a touch smaller than in lists: ~27px plates */
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px var(--tag-plate), inset 0 0 0 3px #fff, var(--tag-ring), var(--shadow-1);
+}
+.map-tag__plate::before { content: ""; position: absolute; inset: -7px; }   /* ~41px tap target */
+.map-tag__plate .icon { display: block; width: 18px; height: 18px; }
+
+.map-tag__label {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line), var(--shadow-1);
+  font: 600 14px/17px var(--font-display);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.map-tag__label::before { content: ""; position: absolute; inset: -7px -3px; }  /* taller tap target */
+.map-tag__text {
+  display: block;
+  max-width: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.map-tag__label.is-trunc .map-tag__text { max-width: 16ch; }
+.map-tag:not(.is-placed) .map-tag__label { visibility: hidden; }
+
+.map-tag__dot {
+  display: none;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--tag-plate);
+  box-shadow: 0 0 0 2px var(--surface), var(--shadow-1);
+}
+.map-tag.is-displaced .map-tag__dot { display: block; }
+
+.map-tag__leader {
+  top: -1px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: .6;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* optional stops: hollow plate, quieter label */
+.map-tag--optional .map-tag__plate {
+  background: var(--surface);
+  color: var(--red-ink);
+  box-shadow: inset 0 0 0 2px var(--red), var(--tag-ring), var(--shadow-1);
+}
+.map-tag--optional .map-tag__label { color: var(--muted); font-weight: 500; }
+
+/* done: dimmed */
+.map-tag.is-done .map-tag__plate { opacity: .5; filter: grayscale(.6); }
+.map-tag.is-done .map-tag__label,
+.map-tag.is-done .map-tag__dot { opacity: .55; }
+
+/* now / next target: gaslamp ring */
+.map-tag.is-target { --tag-ring: 0 0 0 2.5px var(--surface), 0 0 0 5.5px var(--amber); }
+.map-tag.is-target .map-tag__label { box-shadow: 0 0 0 2px var(--amber), var(--shadow-1); }
+
+/* open in the sheet: strongest */
+.map-tag.is-open { --tag-ring: 0 0 0 2.5px var(--surface), 0 0 0 5.5px var(--ink); }
+.map-tag.is-open .map-tag__label { background: var(--ink); color: var(--surface); box-shadow: var(--shadow-1); }
+.map-tag.is-open .map-tag__plate,
+.map-tag.is-open .map-tag__label,
+.map-tag.is-open .map-tag__dot { opacity: 1; filter: none; }
+
+/* keyboard focus on a tag */
+#map .map-tag-icon:focus-visible .map-tag__plate { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* ── your position ────────────────────────────────────────── */
+#map .map-me { background: none; border: 0; }
+.map-me__dot {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 3px solid #fff;
+  box-shadow: var(--shadow-1);
+}
+#map .map-me-acc { fill: var(--blue); fill-opacity: .12; stroke: var(--blue); stroke-opacity: .4; }
+
+/* ── Leaflet didn't load ──────────────────────────────────── */
+#map.map-fallback {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: center;
+}
+.map-fallback__box { max-width: 32ch; }
+.map-fallback__title { margin: 0 0 .25em; font: 700 1.25rem/1.2 var(--font-display); }
+.map-fallback__text { margin: 0 0 1em; color: var(--muted); }
+.map-fallback__link .icon { width: 1.25em; height: 1.25em; }

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Prague trip</title>
+  <meta name="description" content="Our Prague trip, 18–22 December 2026: the plan for each day, a live map, the checklist and tips.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c1326" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Prague">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <script>
+    /* Apply the saved theme before first paint (shell.js owns it afterwards). */
+    (function () {
+      try {
+        var p = new URLSearchParams(location.search).get("theme");
+        var t = p === "light" || p === "dark" || p === "auto" ? p : JSON.parse(localStorage.getItem("prague26:theme") || '"auto"');
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/now.css">
+  <link rel="stylesheet" href="css/panels.css">
+</head>
+<body>
+  <header id="app-header"><!-- Shell: title, weather, theme toggle --></header>
+
+  <main id="views">
+    <section id="view-plan" data-view="plan">
+      <div id="now-card"><!-- Now: Now / Next card --></div>
+      <nav id="day-tabs" aria-label="Days"><!-- Shell: day tabs --></nav>
+      <div id="day-header"><!-- Shell: day title, note, sunset --></div>
+      <div id="map" role="region" aria-label="Map of the day"><!-- Map --></div>
+      <div id="timeline"><!-- Timeline --></div>
+    </section>
+    <section id="view-checklist" data-view="checklist" hidden>
+      <div id="checklist"><!-- Lists --></div>
+    </section>
+    <section id="view-tips" data-view="tips" hidden>
+      <div id="tips"><!-- Lists --></div>
+    </section>
+  </main>
+
+  <nav id="bottom-nav" aria-label="Sections"><!-- Shell: Plan / Checklist / Tips --></nav>
+  <div id="sheet-root"><!-- Sheet: stop detail bottom sheet --></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="js/core.js"></script>
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/shell.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/now.js"></script>
+  <script defer src="js/timeline.js"></script>
+  <script defer src="js/sheet.js"></script>
+  <script defer src="js/lists.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
