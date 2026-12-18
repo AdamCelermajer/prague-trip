@@ -1,4 +1,4 @@
-/* panels.css: timeline (.tl-*), stop sheet + photo strip (.sheet-*), checklist + tips (.list-*). Owner: A4.
+/* panels.css: timeline (.tl-*), stop sheet + photo strip (.sheet-*), Book / Buy / Budget / Tips (.list-*). Owner: panels (B4).
    Colours come from the tokens in base.css; only the plate numerals and the sheet scrim are literal. */
 
 /* ═══════════════════════════ Timeline ═══════════════════════════ */
@@ -31,11 +31,12 @@
 /* the list: a transit-line diagram */
 .tl-list { list-style: none; margin: 0; padding: 0; }
 .tl-row {
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 56px; align-items: center;
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 56px;
+  grid-template-areas: "open done" "extra ."; align-items: center;
   border-radius: var(--radius-s);
 }
 .tl-open {
-  display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "seg leg" "rail main";
+  grid-area: open; display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "seg leg" "rail main";
   width: 100%; margin: 0; padding: 0; border: 0; border-radius: var(--radius-s);
   background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -74,10 +75,36 @@
 .tl-time { font: 600 1.05rem/1.3 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink); }
 .tl-name { display: block; margin-top: 1px; font: 600 1.3rem/1.2 var(--font-display); color: var(--ink); overflow-wrap: anywhere; }
 .tl-sum { display: block; margin-top: 3px; font-size: 1rem; line-height: 1.4; color: var(--ink); }
+.tl-price { display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; font-size: 1rem; line-height: 1.35; color: var(--muted); }
+.tl-price-icon { display: inline-flex; flex: none; margin-top: .1em; }
+.tl-price-icon .icon { width: 1.1em; height: 1.1em; }
+.tl-row.has-extra .tl-main { padding-bottom: 0; }
+
+/* booking status under the text: its own tap target (the row itself opens the sheet) */
+.tl-extra { grid-area: extra; position: relative; padding: 0 0 6px 48px; }
+.tl-extra::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 24px; width: 2px; margin-left: -1px; background: var(--line);
+}
+.tl-row:last-child .tl-extra::before { display: none; }
+.tl-book {
+  display: inline-flex; align-items: center; min-height: var(--tap); margin: 0; padding: 0; border: 0;
+  background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.tl-book-pill {
+  display: inline-flex; align-items: center; gap: .35em; padding: .3em .8em;
+  border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--red);
+  color: var(--red-ink); font: 600 .9375rem/1.15 var(--font-body); white-space: nowrap;
+}
+.tl-book.is-booked .tl-book-pill { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+.tl-book-icon { display: inline-flex; color: var(--ok); }
+.tl-book-icon .icon { width: 1.1em; height: 1.1em; stroke-width: 2.6; }
+.tl-book:focus-visible { outline: none; }
+.tl-book:focus-visible .tl-book-pill { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .tl-book:hover .tl-book-pill { background: var(--surface-2); } }
 
 /* done toggle */
 .tl-done {
-  width: 56px; height: 56px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  grid-area: done; width: 56px; height: 56px; margin: 0; padding: 0; border: 0; border-radius: 50%;
   display: grid; place-items: center; background: none; color: var(--ink); cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -105,6 +132,62 @@
   display: inline-block; padding: 3px 7px 4px; border-radius: 4px;
   background: var(--amber); color: var(--surface); font: 700 .875rem/1 var(--font-display);
 }
+
+/* ── split hour: one box, a lane per person, each lane its own coloured branch line ── */
+.tl-split { position: relative; padding: 10px 0; }
+.tl-split::before,
+.tl-split::after {
+  content: ""; position: absolute; left: 24px; width: 2px; height: 10px; margin-left: -1px; background: var(--line);
+}
+.tl-split::before { top: 0; }
+.tl-split::after { bottom: 0; }
+.tl-split.is-first::before,
+.tl-split.is-last::after { display: none; }
+.tl-split-box {
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius-m);
+  background: var(--surface); padding: 0 0 4px;
+}
+.tl-split-head { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; padding: 12px 12px 4px 0; }
+.tl-split-icon { display: flex; justify-content: center; padding-top: 1px; color: var(--ink); }
+.tl-split-icon .icon { width: 1.35em; height: 1.35em; }
+.tl-split-title {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0;
+  font: 700 1.3rem/1.2 var(--font-display); color: var(--ink);
+}
+.tl-split-range { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tl-split-meet { margin: 2px 0 0; font-size: 1rem; line-height: 1.35; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.tl-lane { --lane: var(--line-strong); padding-top: 6px; }
+.tl-lane[data-who="adam"] { --lane: var(--who-adam, var(--line-strong)); }
+.tl-lane[data-who="gal"] { --lane: var(--who-gal, var(--line-strong)); }
+.tl-lane + .tl-lane { margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.tl-lane-head { position: relative; display: flex; align-items: center; gap: 8px; min-height: 30px; padding-left: 48px; }
+.tl-lane-node {
+  position: absolute; left: 24px; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; border: 3px solid var(--lane); background: var(--surface);
+}
+.tl-lane-head::after {
+  content: ""; position: absolute; left: 24px; top: calc(50% + 7px); bottom: 0; width: 2px; margin-left: -1px; background: var(--lane);
+}
+.tl-lane-note { color: var(--muted); font-size: .9375rem; }
+.tl-lane .tl-seg::before,
+.tl-lane .tl-rail::before,
+.tl-lane .tl-extra::before { background: var(--lane); width: 3px; margin-left: -1.5px; }
+.tl-lane .tl-row:first-child .tl-seg::before { display: block; }
+.tl-lane .tl-row:first-child .tl-rail::before { top: 0; }
+.tl-lane .tl-row:only-child .tl-rail::before { display: block; top: 0; bottom: auto; height: 14px; }
+.tl-lane .tl-row:last-child .tl-main { padding-bottom: 6px; }
+
+/* the other person's lane when this phone is set to one of you */
+.tl-lane.is-other { --lane: var(--line); }
+.tl-lane.is-other .who-chip { opacity: .75; }
+.tl-row.is-other .tl-leg { display: none; }
+.tl-row.is-other .tl-time,
+.tl-row.is-other .tl-name { color: var(--muted); }
+.tl-row.is-other .tl-name { font-size: 1.12rem; }
+.tl-row.is-other .tl-rail .plate-num { opacity: .45; margin-top: 0; }
+.tl-row.is-other .tl-main { padding-bottom: 4px; }
+.tl-row.is-other .tl-ring { border-color: var(--line-strong); }
 
 /* the tick when a stop is marked done */
 @keyframes tl-tick {
@@ -209,6 +292,27 @@
 .sheet-sec--vegan .sheet-h3 .sheet-glyph { color: var(--ok); }
 .sheet-vegan { margin: 0; line-height: 1.45; }
 
+/* booking block: same quiet panel as "For Gal", red bar until it's booked */
+.sheet-sec--book {
+  padding: 12px 14px 14px; background: var(--surface-2); border-radius: var(--radius-m);
+  box-shadow: inset 4px 0 0 var(--red);
+}
+.sheet-sec--book.is-booked { box-shadow: inset 4px 0 0 var(--ok); }
+.sheet-sec--book.is-booked .sheet-h3 .sheet-glyph { color: var(--ok); }
+.sheet-book-title { margin: 0; font: 600 1.2rem/1.25 var(--font-display); color: var(--ink); }
+.sheet-book-when { margin: 2px 0 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.sheet-book-note { margin: 6px 0 0; color: var(--muted); line-height: 1.45; }
+.sheet-book-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.sheet-book-link { flex: 1 1 200px; }
+.sheet-book-toggle { display: flex; width: 100%; margin-top: 12px; background: var(--surface); }
+.sheet-book-toggle[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.sheet-book-toggle[aria-pressed="true"] .sheet-ring { background: var(--surface); border-color: var(--surface); }
+.sheet-book-toggle[aria-pressed="true"] .sheet-ring::after { opacity: 1; }
+.sheet-book-toggle.is-ticked .sheet-ring { animation: tl-tick .28s ease-out; }
+.sheet-sec--book .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sheet-buys { border-top: 0; }
+.sheet-buys .list-buy:first-child { border-top: 0; }
+
 .sheet-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .sheet-link { flex: 1 1 220px; }
 
@@ -234,57 +338,144 @@
 .sheet-foot .btn:focus-visible,
 .sheet-links .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-/* ═══════════════════════════ Checklist ═══════════════════════════ */
+/* ═══════════════════════════ Lists: shared ═══════════════════════════ */
 
 .list-wrap { max-width: 720px; margin: 0 auto; padding: 8px 0 16px; }
 .list-headrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.list-title { margin: 4px 0 12px; font: 700 1.65rem/1.15 var(--font-display); color: var(--ink); }
-.list-progress { margin: 0 0 12px; color: var(--muted); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.list-title { margin: 4px 0 8px; font: 700 1.65rem/1.15 var(--font-display); color: var(--ink); }
+.list-progress { margin: 0 0 8px; color: var(--muted); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.list-lead { margin: 0 0 14px; color: var(--muted); line-height: 1.45; }
+.list-empty { margin: 16px 0; color: var(--muted); }
+.list-glyph { display: inline-flex; flex: none; }
 
-.list-checks { list-style: none; margin: 0 0 24px; padding: 0; border-top: 1px solid var(--line); }
-.list-check { position: relative; display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
-/* the real checkbox stays in the page (focusable, clickable) under the drawn box */
-.list-check-input { position: absolute; left: 4px; top: 14px; width: 28px; height: 28px; margin: 0; opacity: 0; }
-.list-check-label {
-  flex: 1 1 auto; min-width: 0; min-height: 60px; display: flex; align-items: flex-start; gap: 14px;
-  padding: 14px 8px 14px 4px; cursor: pointer; color: var(--ink); line-height: 1.4;
-  -webkit-tap-highlight-color: transparent;
+.list-group { margin-top: 22px; }
+.list-group-title {
+  display: flex; flex-direction: column; gap: 1px; margin: 0 0 8px;
+  font: 700 1.35rem/1.2 var(--font-display); color: var(--ink);
 }
+.list-group-sub { font: 400 1rem/1.35 var(--font-body); color: var(--muted); }
+
+/* the drawn checkbox (the real one sits on top of it, invisible but focusable and tappable) */
+.list-check-input { position: absolute; width: 28px; height: 28px; margin: 0; opacity: 0; cursor: pointer; }
 .list-box {
-  flex: none; width: 28px; height: 28px; margin-top: -2px; border-radius: 6px;
+  flex: none; width: 28px; height: 28px; border-radius: 6px;
   border: 2px solid var(--muted); background: var(--surface); display: grid; place-items: center;
 }
 .list-box::after {
   content: ""; width: 7px; height: 14px; margin-top: -3px;
   border: solid var(--surface); border-width: 0 3px 3px 0; transform: rotate(45deg); opacity: 0;
 }
-.list-check-text { min-width: 0; overflow-wrap: anywhere; }
-.list-check-input:checked + .list-check-label .list-box { background: var(--ok); border-color: var(--ok); }
-.list-check-input:checked + .list-check-label .list-box::after { opacity: 1; }
-.list-check-input:checked + .list-check-label .list-check-text {
-  color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px;
-}
-.list-check-input:focus-visible + .list-check-label .list-box { outline: 3px solid var(--focus); outline-offset: 2px; }
-.list-del {
-  flex: none; width: 48px; min-height: 48px; align-self: center; margin: 0; padding: 0;
-  display: grid; place-items: center; border: 0; border-radius: var(--radius-s);
-  background: none; color: var(--muted); font: 600 1.4rem/1 var(--font-body); cursor: pointer;
-}
-.list-del:hover { color: var(--red-ink); }
-.list-del:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
-.list-glyph { display: inline-flex; flex: none; }
+.list-check-input:checked + label .list-box { background: var(--ok); border-color: var(--ok); }
+.list-check-input:checked + label .list-box::after { opacity: 1; }
+.list-check-input:focus-visible + label .list-box { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.list-add-label { display: block; margin-bottom: 6px; font: 600 1.15rem/1.3 var(--font-display); color: var(--ink); }
-.list-add-row { display: flex; gap: 8px; }
-.list-add-input {
-  flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0 14px;
-  font: 400 1.0625rem/1.2 var(--font-body); color: var(--ink);
-  background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: var(--radius-s);
+.list-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.list-act { flex: 0 1 auto; padding-inline: .9em; }
+.list-act:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.list-act--stop { padding-inline: .45em; color: var(--ink); }
+.list-book-hint { margin: 10px 0 0 46px; color: var(--muted); font-size: 1rem; line-height: 1.4; }
+
+/* reveal: the row the timeline's "Book now" pointed at */
+@keyframes list-reveal {
+  from { background-color: var(--surface-2); box-shadow: inset 4px 0 0 var(--red); }
+  to { background-color: transparent; box-shadow: inset 4px 0 0 transparent; }
 }
-.list-add-input::placeholder { color: var(--muted); opacity: 1; }
-.list-add-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
-.list-add-btn { flex: none; }
-.list-add-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.list-book.is-revealed,
+.list-buy.is-revealed { animation: list-reveal 1.6s ease-out; }
+
+/* ═══════════════════════════ Book ═══════════════════════════ */
+
+.list-books { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.list-book { padding: 4px 0 16px; border-bottom: 1px solid var(--line); }
+.list-check { position: relative; }
+.list-check .list-check-input { left: 4px; top: 14px; }
+.list-check-label {
+  display: flex; align-items: flex-start; gap: 14px; min-height: 60px;
+  padding: 12px 4px 0; cursor: pointer; color: var(--ink); -webkit-tap-highlight-color: transparent;
+}
+.list-check-label .list-box { margin-top: 2px; }
+.list-check-body { display: grid; gap: 2px; min-width: 0; }
+.list-book-title { font: 600 1.3rem/1.2 var(--font-display); color: var(--ink); overflow-wrap: anywhere; }
+.list-book-when { color: var(--ink); font-variant-numeric: tabular-nums; }
+.list-book-state { color: var(--red-ink); font-weight: 600; font-size: 1rem; }
+.list-book.is-checked .list-book-state { color: var(--ok); }
+.list-book-note { margin: 8px 0 0 46px; color: var(--muted); line-height: 1.45; }
+.list-book .list-actions { margin-left: 46px; }
+
+/* ═══════════════════════════ Buy (also used in the sheet) ═══════════════════════════ */
+
+.list-buys { list-style: none; margin: 0; padding: 0; }
+.list-buy {
+  position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 8px; align-items: start;
+  padding: 4px 0 8px; border-top: 1px solid var(--line);
+}
+.list-buy .list-check-input { left: 8px; top: 14px; }
+.list-buy-box { display: grid; place-items: center; width: 44px; height: 56px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.list-buy-text {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;
+  margin: 0; padding: 10px 0 4px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left;
+}
+button.list-buy-text { cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: var(--tap); }
+button.list-buy-text:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-s); }
+.list-buy-name { font: 600 1.2rem/1.25 var(--font-display); color: var(--ink); overflow-wrap: anywhere; }
+button.list-buy-text .list-buy-name {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--line-strong);
+  text-decoration-color: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.list-buy-price { color: var(--muted); font-size: 1rem; line-height: 1.35; }
+.list-buy-note { color: var(--muted); font-size: 1rem; line-height: 1.35; }
+.list-buy-who { margin-top: 4px; }
+.list-buy-amount { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; padding-top: 11px; text-align: right; }
+.list-buy-total { font: 600 1.2rem/1.2 var(--font-display); color: var(--ink); white-space: nowrap; }
+.list-buy-per { color: var(--muted); font-size: .9375rem; white-space: nowrap; }
+.list-buy-unknown { color: var(--muted); font-size: 1rem; white-space: nowrap; padding-top: 2px; }
+.list-buy.is-bought .list-buy-name { color: var(--muted); text-decoration-line: line-through; text-decoration-color: var(--muted); }
+.list-buy.is-bought .list-buy-total { color: var(--muted); }
+
+/* ═══════════════════════════ Budget ═══════════════════════════ */
+
+.list-grand {
+  margin: 4px 0 0; padding: 16px 18px 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m);
+}
+.list-grand-label { margin: 0; color: var(--muted); }
+.list-grand-total { margin: 2px 0 8px; font: 700 2.6rem/1.05 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.list-grand-total .est { font-weight: 600; }
+.list-grand-note { margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.45; }
+
+.list-bdays { border-top: 1px solid var(--line); }
+.list-bday { border-bottom: 1px solid var(--line); }
+.list-bday-sum {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; align-items: center; gap: 12px;
+  min-height: 64px; padding: 10px 2px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent;
+}
+.list-bday-sum::-webkit-details-marker { display: none; }
+.list-bday-sum::marker { content: ""; }
+.list-bday-sum:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: var(--radius-s); }
+.list-bday-text { display: grid; gap: 1px; min-width: 0; }
+.list-bday-title { font: 600 1.25rem/1.2 var(--font-display); color: var(--ink); }
+.list-bday-sub { color: var(--muted); font-size: 1rem; line-height: 1.35; }
+.list-bday-sub:empty { display: none; }
+.list-bday-total { font: 600 1.3rem/1.2 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list-bday-q { color: var(--muted); font: 500 1rem/1.2 var(--font-body); }
+.list-bday-sum .list-glyph { color: var(--muted); transition: transform .2s ease; }
+.list-bday[open] .list-bday-sum .list-glyph { transform: rotate(180deg); }
+
+.list-bitems { list-style: none; margin: 0 0 12px; padding: 0 0 0 14px; border-left: 3px solid var(--line); }
+.list-bitem { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 2px 8px 0; }
+.list-bitem + .list-bitem { border-top: 1px dashed var(--line); }
+.list-bitem-text { display: grid; gap: 1px; min-width: 0; }
+.list-bitem-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--ink); }
+.list-bitem-sub { color: var(--muted); font-size: .9375rem; line-height: 1.35; }
+.list-bitem-amount { flex: none; font: 600 1.1rem/1.2 var(--font-display); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list-bitem-q { color: var(--muted); font: 500 .9375rem/1.2 var(--font-body); }
+
+.list-unknowns { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.list-unknown { display: grid; gap: 1px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.list-unknown-name { font: 600 1.15rem/1.25 var(--font-display); color: var(--ink); }
+.list-unknown-price { color: var(--muted); font-size: 1rem; line-height: 1.35; }
+
+.list-budget-foot { margin: 20px 0 0; color: var(--muted); line-height: 1.45; }
 
 /* ═══════════════════════════ Tips ═══════════════════════════ */
 
@@ -326,5 +517,9 @@
   .sheet-backdrop { transition: none; }
   .tl-done.is-ticked .tl-ring,
   .sheet-done.is-ticked .sheet-ring,
-  .sheet-shot.is-loading .sheet-shot-frame { animation: none; }
+  .sheet-book-toggle.is-ticked .sheet-ring,
+  .sheet-shot.is-loading .sheet-shot-frame,
+  .list-book.is-revealed,
+  .list-buy.is-revealed { animation: none; }
+  .list-bday-sum .list-glyph { transition: none; }
 }

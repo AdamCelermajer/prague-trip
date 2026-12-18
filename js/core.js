@@ -17,7 +17,7 @@
     params,
     state: {
       date: null,            // selected day "YYYY-MM-DD"
-      view: "plan",          // "plan" | "checklist" | "tips"
+      view: "plan",          // "plan" | "book" | "buy" | "budget" | "tips"
       position: null,        // {lat, lng, accuracy, ts} or null
       positionStatus: "idle" // "idle" | "prompt" | "watching" | "denied" | "unavailable" | "error"
     },
@@ -71,6 +71,28 @@
     },
     customItems() { return read("checklist-custom", []); },          // [{id, text}]
     setCustomItems(items) { write("checklist-custom", items); Trip.emit("checklist:change", {}); },
+
+    /* Book tab: reservation ticked off as booked */
+    isBooked(id) { return !!read("booked", {})[id]; },
+    setBooked(id, booked) {
+      const c = read("booked", {});
+      if (booked) c[id] = Date.now(); else delete c[id];
+      write("booked", c);
+      Trip.emit("booking:change", { id, booked: !!booked });
+    },
+
+    /* Buy tab: item ticked off as bought / paid */
+    isBought(id) { return !!read("bought", {})[id]; },
+    setBought(id, bought) {
+      const c = read("bought", {});
+      if (bought) c[id] = Date.now(); else delete c[id];
+      write("bought", c);
+      Trip.emit("buy:change", { id, bought: !!bought });
+    },
+
+    /* whose phone this is: "both" | "adam" | "gal" (filters stops that have `who`) */
+    me() { return read("me", "both"); },
+    setMe(v) { write("me", v); Trip.emit("me:change", { me: v }); },
 
     flightTime() { return read("flight", null); },                   // "HH:MM" or null
     setFlightTime(hm) {
@@ -155,7 +177,38 @@
   Trip.stopTimeLabel = (stop) => {
     if (stop.label) return stop.label;
     const t = Trip.stopTime(stop);
-    return t == null ? `${Trip.leaveBefore(stop) / 60} h before flight` : t;
+    if (t == null) return `${Trip.leaveBefore(stop) / 60} h before flight`;
+    return stop.end ? `${t}–${stop.end}` : t;
+  };
+  /** end of a stop in minutes (stop.end), or null */
+  Trip.stopEndMinutes = (stop) => Trip.time.toMinutes(stop.end);
+
+  /* ── who: stops for only one of you ("Adam" / "Gal") ────────── */
+  /** true if this stop is for whoever uses this phone (Trip.store.me()) */
+  Trip.forMe = (stop) => {
+    const me = Trip.store.me();
+    return !stop.who || me === "both" || String(stop.who).toLowerCase() === me;
+  };
+
+  /* ── money: Buy items -> Budget (all CZK) ───────────────────── */
+  Trip.budget = {
+    /** total for the two of you for one buy item, or null if the price is unknown */
+    itemTotal(b) {
+      if (typeof b.total === "number") return b.total;
+      if (typeof b.czk !== "number") return null;
+      return b.per === "group" ? b.czk : b.czk * (b.people == null ? 2 : b.people);
+    },
+    /** {date, total, estimate, unknown, items:[{item, total}]} for a date (null date = whole trip items) */
+    day(date) {
+      const items = (DATA.buy || []).filter((b) => (b.date || null) === (date || null));
+      let total = 0, estimate = false, unknown = 0;
+      const rows = items.map((b) => {
+        const t = Trip.budget.itemTotal(b);
+        if (t == null) unknown++; else { total += t; if (b.estimate) estimate = true; }
+        return { item: b, total: t };
+      });
+      return { date: date || null, total, estimate, unknown, items: rows };
+    },
   };
   /** sort key used for "what's next": falls back to the stop's nominal time */
   Trip.stopSortMinutes = (stop) => {

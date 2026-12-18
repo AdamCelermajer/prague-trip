@@ -1,5 +1,5 @@
 /*
-  sheet.js: stop detail bottom sheet (Trip.Sheet) and the Commons photo strip (Trip.Photos). Owner: A4 (panels).
+  sheet.js: stop detail bottom sheet (Trip.Sheet) and the Commons photo strip (Trip.Photos). Owner: panels (B4).
   Opens on stop:open, closes via the close button, backdrop, Escape, swipe down or Android Back,
   then calls Trip.closeStop().
 */
@@ -251,11 +251,69 @@
     return svg ? h("span", { class: "sheet-glyph", html: svg }) : (fallback ? h("span", { class: "sheet-glyph" }, fallback) : null);
   }
 
+  /* ── money, dates, who (same rules as the Buy and Budget tabs) ── */
+
+  const NBSP = "\u00a0";
+  /** 1240 -> "1 240 CZK" (no-break spaces) */
+  function czk(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + NBSP + "CZK";
+  }
+  /** "≈ 1 240 CZK" / "Free" / null when the price is unknown */
+  function amount(n, estimate) {
+    if (n == null) return null;
+    if (n === 0) return h("span", { class: "price" }, "Free");
+    return h("span", { class: "price" },
+      estimate && h("span", { class: "est", title: "Estimate", "aria-hidden": "true" }, "\u2248"),
+      estimate && h("span", { class: "sr-only" }, "about "),
+      czk(n));
+  }
+  function perText(b) {
+    if (typeof b.total === "number" || typeof b.czk !== "number" || b.czk === 0) return null;
+    if (b.per === "group") return "for both";
+    const n = b.people == null ? 2 : b.people;
+    return n === 1 ? "one person" : `${czk(b.czk)} each`;
+  }
+  const shortDateFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  function shortDate(date) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || "");
+    return m ? shortDateFmt.format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))) : "";
+  }
+  function telHref(phone) {
+    const digits = String(phone || "").replace(/[^\d+]/g, "");
+    return digits.replace(/\D/g, "").length >= 6 ? "tel:" + digits : null;
+  }
+  function whoChip(who) {
+    const key = String(who).toLowerCase().replace(/[^a-z]/g, "");
+    return h("span", { class: "who-chip" + (key ? " who-chip--" + key : "") }, String(who));
+  }
+  function bookingOf(stop) {
+    if (!stop || !stop.booking) return null;
+    return (Trip.data.bookings || []).find((b) => b && b.id === stop.booking) || null;
+  }
+  function buyItemsOf(stop) {
+    return (Trip.data.buy || []).filter((b) => b && b.stop === stop.id);
+  }
+  const domId = (prefix, id) => prefix + String(id).replace(/[^\w-]/g, "_");
+
+  /** the stop before this one on the same person's path (skips the other person's branch) */
+  function prevStopOf(stop, day) {
+    const key = (s) => (s && s.who ? String(s.who).toLowerCase() : "");
+    const i = day.stops.indexOf(stop);
+    const w = key(stop);
+    for (let j = i - 1; j >= 0; j--) {
+      const p = day.stops[j];
+      const pw = key(p);
+      if (pw && w && pw !== w) continue;
+      if (pw && !w && !Trip.forMe(p)) continue;
+      return p;
+    }
+    return null;
+  }
+
   function legLine(stop, day) {
     if (stop.getThere) return stop.getThere;
     const label = MODE[stop.mode] || "Walk";
-    const i = day.stops.indexOf(stop);
-    const prevStop = i > 0 ? day.stops[i - 1] : null;
+    const prevStop = prevStopOf(stop, day);
     const from = !prevStop || prevStop.home ? "the apartment" : prevStop.name;
     if (stop.home && (!prevStop || prevStop.home)) return `${label} to the apartment`;
     if (stop.mode && stop.mode !== "walk") return `${label} from ${from}`;
@@ -285,6 +343,62 @@
       h("h3", { class: "sheet-h3" }, glyph(iconName), h("span", null, title)), ...content);
   }
 
+  /* ── booking block (synced with the Book tab) ────────────── */
+
+  function bookingBlock(b, stop) {
+    const booked = Trip.store.isBooked(b.id);
+    const time = b.time || (stop.flight ? Trip.stopTimeLabel(stop) : null);
+    const when = [shortDate(b.date), time].filter(Boolean).join(", ");
+    const url = b.url ? Trip.safeUrl(b.url) : null;
+    const tel = telHref(b.phone);
+    return section(booked ? "Booked" : "Not booked yet", booked ? "check-circle" : "book",
+      "sheet-sec--book" + (booked ? " is-booked" : ""),
+      h("p", { class: "sheet-book-title" }, b.title),
+      when && h("p", { class: "sheet-book-when" }, when),
+      b.note && h("p", { class: "sheet-book-note" }, b.note),
+      (url || tel) && h("div", { class: "sheet-book-links" },
+        url && extLink("btn btn--secondary sheet-book-link", url, "external", "Open booking page"),
+        tel && h("a", { class: "btn btn--secondary sheet-book-link", href: tel }, glyph("phone"), h("span", null, `Call ${b.phone}`))),
+      h("button", {
+        class: "btn sheet-book-toggle", type: "button", "aria-pressed": booked ? "true" : "false", "data-book": b.id,
+        onclick: () => Trip.store.setBooked(b.id, !Trip.store.isBooked(b.id)),
+      }, h("span", { class: "sheet-ring", "aria-hidden": "true" }), h("span", null, booked ? "Booked" : "Mark as booked"))
+    );
+  }
+
+  /* ── things to pay for here (synced with the Buy tab) ────── */
+
+  function buyRow(b) {
+    const id = domId("sheet-buy-", b.id);
+    const bought = Trip.store.isBought(b.id);
+    const total = Trip.budget.itemTotal(b);
+    const per = perText(b);
+    return h("li", { class: "list-buy sheet-buy" + (bought ? " is-bought" : "") },
+      h("input", {
+        class: "list-check-input", type: "checkbox", id, "data-buy": b.id, checked: bought,
+        onchange: (e) => Trip.store.setBought(b.id, e.target.checked),
+      }),
+      h("label", { class: "list-buy-box", for: id },
+        h("span", { class: "list-box", "aria-hidden": "true" }),
+        h("span", { class: "sr-only" }, `Bought: ${b.title}`)),
+      h("div", { class: "list-buy-text" },
+        h("span", { class: "list-buy-name" }, b.title),
+        b.price && h("span", { class: "list-buy-price price" }, b.price),
+        b.note && h("span", { class: "list-buy-note" }, b.note)),
+      h("div", { class: "list-buy-amount" },
+        total == null
+          ? h("span", { class: "list-buy-unknown" }, "Not priced")
+          : h("span", { class: "list-buy-total" }, amount(total, b.estimate)),
+        per && h("span", { class: "list-buy-per price" }, per)));
+  }
+
+  function buyBlock(items) {
+    return section("Tickets & costs", "ticket", "sheet-sec--buy",
+      h("ul", { class: "list-buys sheet-buys" }, items.map(buyRow)));
+  }
+
+  /* ── the sheet ───────────────────────────────────────────── */
+
   function content(stop, day) {
     const num = String(Trip.stopNumber(stop));
     const homeSvg = Trip.icon("home");
@@ -303,6 +417,7 @@
         h("div", { class: "sheet-meta" },
           plate,
           h("span", { class: "sheet-time" }, Trip.stopTimeLabel(stop)),
+          stop.who && whoChip(stop.who),
           stop.optional && h("span", { class: "tag" }, "Optional")),
         h("button", { class: "sheet-close", type: "button", "aria-label": "Close", onclick: () => close() },
           glyph("close", "\u00d7"))
@@ -311,19 +426,25 @@
 
     const todo = Array.isArray(stop.todo) ? stop.todo.filter(Boolean) : [];
     const info = Array.isArray(stop.info) ? stop.info.filter(Boolean) : (stop.info ? [stop.info] : []);
+    const booking = bookingOf(stop);
+    const buys = buyItemsOf(stop);
 
     const body = h("div", { class: "sheet-body" },
       h("h2", { class: "sheet-title", id: "sheet-title", tabindex: "-1" }, stop.name),
       h("ul", { class: "sheet-facts" },
         address && h("li", { class: "sheet-fact" }, glyph(stop.home ? "home" : Trip.icon("pin") ? "pin" : "location"), h("span", null, address)),
-        h("li", { class: "sheet-fact" }, glyph(MODE[stop.mode] ? stop.mode : "walk"), h("span", null, legLine(stop, day)))
+        h("li", { class: "sheet-fact" }, glyph(MODE[stop.mode] ? stop.mode : "walk"), h("span", null, legLine(stop, day))),
+        stop.hours && h("li", { class: "sheet-fact" }, glyph("clock"), h("span", null, stop.hours)),
+        stop.price && h("li", { class: "sheet-fact" }, glyph("ticket"), h("span", { class: "price" }, stop.price))
       ),
       Photos.strip(stop),
+      booking ? bookingBlock(booking, stop) : null,
       todo.length ? section("Things to do", "list", null,
         h("ul", { class: "sheet-todo" }, todo.map((t) => h("li", null, t)))) : null,
       stop.vegan ? section("For Gal", "leaf", "sheet-sec--vegan",
         h("p", { class: "sheet-vegan" }, stop.vegan)) : null,
-      info.length ? section("Hours & prices", "clock", null,
+      buys.length ? buyBlock(buys) : null,
+      info.length ? section("Good to know", "info", null,
         h("ul", { class: "sheet-info" }, info.map((t) => h("li", null, t)))) : null,
       h("div", { class: "sheet-links" },
         extLink("btn btn--secondary sheet-link", Trip.links.maps(stop), "map", "Open in Google Maps"),
@@ -499,6 +620,34 @@
     setTimeout(() => btn.classList.remove("is-ticked"), 400);
   }
 
+  /** the Book tab (or this sheet) ticked a booking: redraw the block, keep focus on its toggle */
+  function onBooking(d) {
+    if (!isOpen || !d) return;
+    const found = Trip.getStop(openId);
+    const b = found && bookingOf(found.stop);
+    const old = panel.querySelector(".sheet-sec--book");
+    if (!b || !old || (d.id && d.id !== b.id)) return;
+    const hadFocus = old.contains(document.activeElement);
+    const fresh = bookingBlock(b, found.stop);
+    old.replaceWith(fresh);
+    const btn = fresh.querySelector(".sheet-book-toggle");
+    if (btn) {
+      if (hadFocus) btn.focus({ preventScroll: true });
+      btn.classList.add("is-ticked");
+      setTimeout(() => btn.classList.remove("is-ticked"), 400);
+    }
+  }
+
+  function onBought(d) {
+    if (!isOpen) return;
+    panel.querySelectorAll(".sheet-buy .list-check-input").forEach((input) => {
+      if (d && d.id && input.dataset.buy !== d.id) return;
+      const bought = Trip.store.isBought(input.dataset.buy);
+      input.checked = bought;
+      input.closest(".sheet-buy").classList.toggle("is-bought", bought);
+    });
+  }
+
   Trip.Sheet = {
     init() {
       const root = document.getElementById("sheet-root");
@@ -512,6 +661,9 @@
       Trip.on("stop:open", (d) => d && d.id && open(d.id));
       Trip.on("stop:close", () => { if (isOpen) close(); });
       Trip.on("done:change", onDone);
+      Trip.on("booking:change", onBooking);
+      Trip.on("buy:change", onBought);
+      Trip.on("flight:change", () => onBooking({}));
       window.addEventListener("popstate", onPop);
     },
   };

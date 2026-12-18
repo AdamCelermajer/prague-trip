@@ -48,6 +48,12 @@
   font: 600 1rem/1.15 var(--font-display);
   color: var(--muted);
 }
+.now-time__end {                     /* "15:00–17:00": the end is the smaller half */
+  font-size: .62em;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0;
+}
 .now-time--small .now-time__main { font-size: 1.25rem; color: var(--muted); padding-top: 2px; }
 .now-time--icon .now-ico .icon { width: 1.75rem; height: 1.75rem; color: var(--muted); }
 
@@ -118,6 +124,95 @@
 }
 .now-plate--next .now-state__key::before { background: transparent; box-shadow: inset 0 0 0 2.5px var(--amber); }
 .now-tag { margin-left: 2px; }
+.now-state .now-chip { margin-left: 2px; }
+
+/* "Not booked yet": a small link to the Book view */
+.now-book { margin: 0; }
+.now-book__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  margin: -4px 0 -6px;                 /* the tap area may overlap neighbours; the text sits tight */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red-ink);
+  font: 600 1.0625rem/1.2 var(--font-body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.now-book__btn .now-ico .icon { width: 1.15em; height: 1.15em; }
+.now-book__chev .icon { width: 1em; height: 1em; stroke-width: 2.4; }
+
+/* a compact second stop: the other person's during a split hour, or "Then" (what follows soon) */
+.now-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  margin-top: 10px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.now-side + .now-side { margin-top: 8px; }
+.now-side__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.now-side__meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font: 600 1rem/1.2 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.now-side__meta .now-chip { font-size: .875rem; }
+.now-side__stop {
+  font: 700 1.1875rem/1.15 var(--font-display);
+  text-wrap: pretty;
+}
+.now-side__name:active .now-side__stop { color: var(--red-ink); }
+.now-side__name:focus-visible { outline-offset: 2px; border-radius: 4px; }
+.now-side__nav { min-height: var(--tap); padding: 0 14px; font-size: 1rem; border-radius: 8px; }
+.now-side .now-book { grid-column: 1 / -1; margin-top: -6px; }
+.now-side--split { display: block; padding: 8px 12px 4px; }
+.now-side__people { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.now-side__person { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.now-side__person .now-chip { font-size: .875rem; }
+.now-side__link {
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 1.125rem/1.15 var(--font-display);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .18em;
+  cursor: pointer;
+}
+.now-side__link:focus-visible { outline-offset: 2px; border-radius: 4px; }
 
 .now-note {
   margin: 4px 0 0;
@@ -182,6 +277,67 @@
   font-size: 1rem;
 }
 .now-loc__text + .now-loc__btn { margin-left: auto; flex: none; }
+
+/* "Who's using this phone? Both / Adam / Gal": small segmented switch in the footer */
+.now-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 6px;
+  padding: 6px 0 4px;
+  border-top: 1px solid var(--line);
+}
+.now-loc + .now-who { margin-top: 0; padding-top: 0; border-top: 0; }
+.now-who__label {
+  flex: 1 1 6.5em;
+  font: 400 1rem/1.25 var(--font-body);
+  color: var(--muted);
+}
+.now-who__seg {
+  display: inline-flex;
+  flex: none;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.now-who__opt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.4em;
+  min-height: var(--tap);
+  padding: 0 11px;
+  color: var(--muted);
+  font: 600 1rem/1 var(--font-body);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.now-who__opt::before {               /* the selected pill sits inside the 48 px tap area */
+  content: "";
+  position: absolute;
+  inset: 5px 3px;
+  border-radius: 7px;
+}
+.now-who__opt.is-on { color: var(--surface); }
+.now-who__opt.is-on::before { background: var(--ink); }
+.now-who__opt--adam.is-on { color: var(--who-adam-soft, var(--surface)); }
+.now-who__opt--adam.is-on::before { background: var(--who-adam, var(--ink)); }
+.now-who__opt--gal.is-on { color: var(--who-gal-soft, var(--surface)); }
+.now-who__opt--gal.is-on::before { background: var(--who-gal, var(--ink)); }
+.now-who__txt { position: relative; }
+.now-who__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.now-who__opt:has(.now-who__input:focus-visible)::before { outline: 3px solid var(--focus); outline-offset: 1px; }
 
 /* flight stop */
 .now-flight { margin-top: 10px; }

@@ -1,124 +1,296 @@
 /*
-  lists.js: the checklist (#checklist) and tips (#tips) views. Owner: A4 (panels).
+  lists.js: the Book (#book), Buy (#buy), Budget (#budget) and Tips (#tips) views. Owner: panels (B4).
+  Book: TRIP.bookings with a "booked" checkbox (Trip.store.isBooked). Buy: TRIP.buy by day with a
+  "bought" checkbox. Budget: Trip.budget.day(date) per day, the whole-trip items and a grand total.
+  Trip.Lists.reveal(view, id) switches view and scrolls to one booking / item (used by the timeline).
 */
 (function () {
   "use strict";
   const Trip = window.Trip;
   const h = Trip.h;
 
-  const domId = (id) => "list-ck-" + String(id).replace(/[^\w-]/g, "_");
+  const domId = (prefix, id) => prefix + String(id).replace(/[^\w-]/g, "_");
 
   function glyph(name, fallback) {
     const svg = Trip.icon(name);
     return svg ? h("span", { class: "list-glyph", html: svg }) : (fallback ? h("span", { class: "list-glyph" }, fallback) : null);
   }
 
-  /* ═══════════════════════════ Checklist ═══════════════════════════ */
+  /* ── money, dates, who ───────────────────────────────────── */
 
-  let ckRoot = null, ckProgress = null, ckList = null;
-
-  function allItems() {
-    const base = (Trip.data.checklist || []).map((it) => ({ id: it.id, text: it.text, custom: false }));
-    const custom = (Trip.store.customItems() || [])
-      .filter((it) => it && it.id && it.text)
-      .map((it) => ({ id: String(it.id), text: String(it.text), custom: true }));
-    return base.concat(custom);
+  const NBSP = "\u00a0";
+  /** 1240 -> "1 240 CZK" (no-break spaces) */
+  function czk(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP) + NBSP + "CZK";
+  }
+  /** <span class="price">≈ 1 240 CZK</span>; "Free" for 0; null when unknown */
+  function amount(n, estimate, cls) {
+    if (n == null) return null;
+    return h("span", { class: "price" + (cls ? " " + cls : "") },
+      n > 0 && estimate && h("span", { class: "est", title: "Estimate", "aria-hidden": "true" }, "\u2248"),
+      n > 0 && estimate && h("span", { class: "sr-only" }, "about "),
+      n === 0 ? "Free" : czk(n));
+  }
+  /** "620 CZK each" / "one person" / "for both" under an item's total */
+  function perText(b) {
+    if (typeof b.total === "number" || typeof b.czk !== "number" || b.czk === 0) return null;
+    if (b.per === "group") return "for both";
+    const n = b.people == null ? 2 : b.people;
+    return n === 1 ? "one person" : `${czk(b.czk)} each`;
   }
 
-  function removeCustom(item) {
-    const items = Trip.store.customItems() || [];
-    const at = items.findIndex((it) => it.id === item.id);
-    if (at < 0) return;
-    const wasChecked = Trip.store.isChecked(item.id);
-    const removed = items[at];
-    Trip.store.setCustomItems(items.filter((_, i) => i !== at));
-    if (wasChecked) Trip.store.setChecked(item.id, false);
-    Trip.toast(`Removed “${item.text}”`, {
-      action: "Undo",
-      onAction: () => {
-        const now = Trip.store.customItems() || [];
-        now.splice(Math.min(at, now.length), 0, removed);
-        Trip.store.setCustomItems(now);
-        if (wasChecked) Trip.store.setChecked(item.id, true);
-      },
-    });
-    // keep keyboard focus in the list
-    const next = ckRoot.querySelector(".list-add-input");
-    if (next) next.focus({ preventScroll: true });
+  const shortDateFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  /** "2026-12-20" -> "Sun 20 Dec" */
+  function shortDate(date) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || "");
+    return m ? shortDateFmt.format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))) : "";
   }
 
-  function checkRow(item) {
-    const id = domId(item.id);
-    const checked = Trip.store.isChecked(item.id);
-    return h("li", { class: "list-check" + (checked ? " is-checked" : "") },
-      h("input", {
-        class: "list-check-input", type: "checkbox", id, "data-id": item.id, checked,
-        onchange: (e) => Trip.store.setChecked(item.id, e.target.checked),
-      }),
-      h("label", { class: "list-check-label", for: id },
-        h("span", { class: "list-box", "aria-hidden": "true" }),
-        h("span", { class: "list-check-text" }, item.text)),
-      item.custom && h("button", {
-        class: "list-del", type: "button", "data-id": item.id, "aria-label": `Delete “${item.text}”`,
-        onclick: () => removeCustom(item),
-      }, glyph("trash", "\u00d7"))
-    );
+  function telHref(phone) {
+    const digits = String(phone || "").replace(/[^\d+]/g, "");
+    return digits.replace(/\D/g, "").length >= 6 ? "tel:" + digits : null;
   }
 
-  function renderChecklist() {
-    if (!ckList) return;
-    const active = document.activeElement;
-    const refocus = active && ckList.contains(active) && active.dataset.id ? active.dataset.id : null;
+  function whoChip(who) {
+    const key = String(who).toLowerCase().replace(/[^a-z]/g, "");
+    return h("span", { class: "who-chip" + (key ? " who-chip--" + key : "") }, String(who));
+  }
 
-    const items = allItems();
-    const done = items.filter((it) => Trip.store.isChecked(it.id)).length;
-    ckProgress.textContent = items.length && done === items.length ? `All ${items.length} done` : `${done} of ${items.length} done`;
-    ckList.replaceChildren(...items.map(checkRow));
+  const stopOf = (id) => (id ? Trip.getStop(id) : null);
 
-    if (refocus) {
-      const el = ckList.querySelector(`.list-check-input[data-id="${CSS.escape(refocus)}"]`);
+  /** the days in the data plus any dates only the buy list mentions, in order */
+  function buyDates() {
+    const dates = Trip.days.map((d) => d.date);
+    for (const b of Trip.data.buy || []) if (b && b.date && !dates.includes(b.date)) dates.push(b.date);
+    return dates.sort();
+  }
+
+  /** keep keyboard focus on the same checkbox across a re-render */
+  function rerender(container, fn) {
+    if (!container) return;
+    const a = document.activeElement;
+    const key = a && container.contains(a) && a.id ? a.id : null;
+    fn();
+    if (key) {
+      const el = document.getElementById(key);
       if (el) el.focus({ preventScroll: true });
     }
   }
 
-  function buildChecklist(root) {
-    ckRoot = root;
-    ckProgress = h("p", { class: "list-progress", "aria-live": "polite" });
-    ckList = h("ul", { class: "list-checks", "aria-labelledby": "list-check-title" });
+  function headRow(title, id, progress) {
+    return h("div", { class: "list-headrow" },
+      h("h2", { class: "list-title", id }, title),
+      progress);
+  }
 
-    const input = h("input", {
-      class: "list-add-input", id: "list-add-input", type: "text", autocomplete: "off",
-      maxlength: "140", enterkeyhint: "done", placeholder: "e.g. Charge the power bank",
+  /* ═══════════════════════════ Book ═══════════════════════════ */
+
+  let bookRoot = null;
+
+  function bookWhen(b) {
+    const found = stopOf(b.stop);
+    const time = b.time || (found ? Trip.stopTimeLabel(found.stop) : null);
+    return [shortDate(b.date), time].filter(Boolean).join(", ");
+  }
+
+  function bookCard(b) {
+    const id = domId("list-book-", b.id);
+    const booked = Trip.store.isBooked(b.id);
+    const found = stopOf(b.stop);
+    const url = b.url ? Trip.safeUrl(b.url) : null;
+    const tel = telHref(b.phone);
+    const when = bookWhen(b);
+    const mapsOnly = !url && !tel && found && !found.stop.flight;
+
+    const actions = [
+      url && h("a", { class: "btn btn--primary list-act", href: url, target: "_blank", rel: "noopener" },
+        glyph("external"), h("span", null, "Open booking page")),
+      tel && h("a", { class: "btn btn--secondary list-act", href: tel },
+        glyph("phone"), h("span", null, `Call ${b.phone}`)),
+      // nothing to book with yet: the Google Maps place card has the phone number and website
+      mapsOnly && h("a", {
+        class: "btn btn--secondary list-act", href: Trip.links.maps(found.stop), target: "_blank", rel: "noopener",
+      }, glyph("map"), h("span", null, "Google Maps")),
+      found && h("button", {
+        class: "btn btn--ghost list-act list-act--stop", type: "button", onclick: () => Trip.openStop(found.stop.id),
+      }, h("span", null, "See the stop"), glyph("chevron-right")),
+    ].filter(Boolean);
+
+    return h("li", { class: "list-book" + (booked ? " is-checked" : ""), "data-book": b.id },
+      h("div", { class: "list-check" },
+        h("input", {
+          class: "list-check-input", type: "checkbox", id, "data-id": b.id, checked: booked,
+          onchange: (e) => Trip.store.setBooked(b.id, e.target.checked),
+        }),
+        h("label", { class: "list-check-label", for: id },
+          h("span", { class: "list-box", "aria-hidden": "true" }),
+          h("span", { class: "list-check-body" },
+            h("span", { class: "list-check-text list-book-title" }, b.title),
+            when && h("span", { class: "list-book-when" }, when),
+            h("span", { class: "list-book-state" }, booked ? "Booked" : "Not booked yet")))),
+      b.note && h("p", { class: "list-book-note" }, b.note),
+      mapsOnly && !booked && h("p", { class: "list-book-hint" }, "No booking link yet. Google Maps has their phone number and website."),
+      actions.length ? h("div", { class: "list-actions" }, actions) : null);
+  }
+
+  function renderBook() {
+    if (!bookRoot) return;
+    rerender(bookRoot, () => {
+      const items = (Trip.data.bookings || []).filter((b) => b && b.id && b.title);
+      const done = items.filter((b) => Trip.store.isBooked(b.id)).length;
+      const progress = h("p", { class: "list-progress", "aria-live": "polite" },
+        items.length && done === items.length ? `All ${items.length} booked` : `${done} of ${items.length} booked`);
+      bookRoot.replaceChildren(h("div", { class: "list-wrap" },
+        headRow("Bookings", "list-book-title", progress),
+        h("p", { class: "list-lead" }, "Tick each one off once it's booked."),
+        items.length
+          ? h("ul", { class: "list-books", "aria-labelledby": "list-book-title" }, items.map(bookCard))
+          : h("p", { class: "list-empty" }, "Nothing to book.")));
     });
-    const form = h("form", {
-      class: "list-add",
-      onsubmit: (e) => {
-        e.preventDefault();
-        const text = input.value.replace(/\s+/g, " ").trim();
-        if (!text) {
-          input.focus();
-          return;
-        }
-        const items = Trip.store.customItems() || [];
-        items.push({ id: "custom-" + Date.now(), text });
-        Trip.store.setCustomItems(items);
-        input.value = "";
-        input.focus();
-      },
-    },
-      h("label", { class: "list-add-label", for: "list-add-input" }, "Add your own"),
-      h("div", { class: "list-add-row" },
-        input,
-        h("button", { class: "btn btn--primary list-add-btn", type: "submit" }, glyph("plus"), h("span", null, "Add")))
-    );
+  }
 
-    root.replaceChildren(h("div", { class: "list-wrap" },
-      h("div", { class: "list-headrow" },
-        h("h2", { class: "list-title", id: "list-check-title" }, "Checklist"),
-        ckProgress),
-      ckList,
-      form));
-    renderChecklist();
+  /* ═══════════════════════════ Buy ═══════════════════════════ */
+
+  let buyRoot = null;
+
+  function buyRow(b) {
+    const id = domId("list-buy-", b.id);
+    const bought = Trip.store.isBought(b.id);
+    const total = Trip.budget.itemTotal(b);
+    const per = perText(b);
+    const found = stopOf(b.stop);
+    const who = found && found.stop.who;
+
+    return h("li", { class: "list-buy" + (bought ? " is-bought" : ""), "data-buy": b.id },
+      h("input", {
+        class: "list-check-input", type: "checkbox", id, "data-id": b.id, checked: bought,
+        onchange: (e) => Trip.store.setBought(b.id, e.target.checked),
+      }),
+      h("label", { class: "list-buy-box", for: id },
+        h("span", { class: "list-box", "aria-hidden": "true" }),
+        h("span", { class: "sr-only" }, `Bought: ${b.title}`)),
+      // the title (with its price lines) opens the stop's sheet
+      h(found ? "button" : "div", {
+        class: "list-buy-text", type: found ? "button" : null,
+        onclick: found ? () => Trip.openStop(found.stop.id) : null,
+      },
+        h("span", { class: "list-buy-name" }, b.title),
+        b.price && h("span", { class: "list-buy-price price" }, b.price),
+        b.note && h("span", { class: "list-buy-note" }, b.note),
+        who && h("span", { class: "list-buy-who" }, whoChip(who))),
+      h("div", { class: "list-buy-amount" },
+        total == null
+          ? h("span", { class: "list-buy-unknown" }, "Not priced")
+          : amount(total, b.estimate, "list-buy-total"),
+        per && h("span", { class: "list-buy-per price" }, per)));
+  }
+
+  function renderBuy() {
+    if (!buyRoot) return;
+    rerender(buyRoot, () => {
+      const all = (Trip.data.buy || []).filter((b) => b && b.id && b.title);
+      const done = all.filter((b) => Trip.store.isBought(b.id)).length;
+      const progress = h("p", { class: "list-progress", "aria-live": "polite" },
+        all.length && done === all.length ? `All ${all.length} bought` : `${done} of ${all.length} bought`);
+
+      const groups = buyDates().map((date) => {
+        const day = Trip.getDay(date);
+        return { key: date, title: shortDate(date), sub: day ? day.title : null, items: all.filter((b) => b.date === date) };
+      });
+      groups.push({ key: "any", title: "Any day", sub: "Whenever you need it", items: all.filter((b) => !b.date) });
+
+      buyRoot.replaceChildren(h("div", { class: "list-wrap" },
+        headRow("To buy", "list-buy-title", progress),
+        h("p", { class: "list-lead" }, "Tickets and things to pay for, with totals for the two of you. Tick each one once it's bought."),
+        groups.filter((g) => g.items.length).map((g) => {
+          const hid = "list-buy-day-" + g.key;
+          return h("section", { class: "list-group", "aria-labelledby": hid },
+            h("h3", { class: "list-group-title", id: hid },
+              h("span", null, g.title),
+              g.sub && h("span", { class: "list-group-sub" }, g.sub)),
+            h("ul", { class: "list-buys" }, g.items.map(buyRow)));
+        }),
+        all.length ? null : h("p", { class: "list-empty" }, "Nothing to buy.")));
+    });
+  }
+
+  /* ═══════════════════════════ Budget ═══════════════════════════ */
+
+  let budgetRoot = null;
+  const openDays = new Set(); // which day rows are expanded (kept across re-renders)
+
+  function budgetItem(row) {
+    const b = row.item;
+    const found = stopOf(b.stop);
+    const who = found && found.stop.who;
+    return h("li", { class: "list-bitem" + (row.total == null ? " is-unknown" : "") },
+      h("span", { class: "list-bitem-text" },
+        h("span", { class: "list-bitem-name" }, b.title, who ? h("span", { class: "list-bitem-who" }, whoChip(who)) : null),
+        row.total == null
+          ? h("span", { class: "list-bitem-sub" }, b.price ? `Price unknown: ${b.price}` : "Price unknown")
+          : perText(b) && h("span", { class: "list-bitem-sub price" }, perText(b))),
+      row.total == null
+        ? h("span", { class: "list-bitem-amount list-bitem-q" }, "Not priced")
+        : amount(row.total, b.estimate, "list-bitem-amount"));
+  }
+
+  function budgetDay(key, title, d) {
+    const id = "list-budget-" + key;
+    const det = h("details", { class: "list-bday", id, "data-day": key, open: openDays.has(key) || null },
+      h("summary", { class: "list-bday-sum" },
+        h("span", { class: "list-bday-text" },
+          h("span", { class: "list-bday-title" }, title),
+          h("span", { class: "list-bday-sub" },
+            [d.items.length === 1 ? "1 item" : `${d.items.length} items`, d.unknown ? `${d.unknown} not priced yet` : null]
+              .filter(Boolean).join(", "))),
+        h("span", { class: "list-bday-total" },
+          d.items.length && d.unknown === d.items.length
+            ? h("span", { class: "list-bday-q" }, "Not priced")
+            : amount(d.total, d.estimate)),
+        glyph("chevron-down", "\u25be")),
+      h("ul", { class: "list-bitems" }, d.items.map(budgetItem)));
+    det.addEventListener("toggle", () => {
+      if (det.open) openDays.add(key); else openDays.delete(key);
+    });
+    return det;
+  }
+
+  function renderBudget() {
+    if (!budgetRoot) return;
+    const days = buyDates().map((date) => ({ date, d: Trip.budget.day(date) }))
+      .filter((x) => x.d.items.length);
+    const trip = Trip.budget.day(null);
+
+    let grand = 0, est = false, unknown = 0;
+    for (const x of days.map((x) => x.d).concat(trip)) {
+      grand += x.total;
+      est = est || x.estimate;
+      unknown += x.unknown;
+    }
+    const unknownItems = days.map((x) => x.d).concat(trip)
+      .flatMap((x) => x.items.filter((r) => r.total == null).map((r) => r.item));
+
+    budgetRoot.replaceChildren(h("div", { class: "list-wrap" },
+      h("h2", { class: "list-title" }, "Budget"),
+      h("div", { class: "list-grand" },
+        h("p", { class: "list-grand-label" }, "Whole trip, for the two of you"),
+        h("p", { class: "list-grand-total" }, amount(grand, est)),
+        h("p", { class: "list-grand-note" },
+          est ? [h("span", { class: "est", "aria-hidden": "true" }, "\u2248"), " means the total includes estimated prices."] : "Every price here is confirmed.",
+          unknown ? ` ${unknown} ${unknown === 1 ? "item has" : "items have"} no price yet and ${unknown === 1 ? "isn't" : "aren't"} counted.` : null)),
+      h("section", { class: "list-group", "aria-labelledby": "list-budget-days" },
+        h("h3", { class: "list-group-title", id: "list-budget-days" }, h("span", null, "By day")),
+        h("div", { class: "list-bdays" },
+          days.map((x) => budgetDay(x.date, shortDate(x.date), x.d)),
+          trip.items.length ? budgetDay("trip", "Any day", trip) : null)),
+      unknownItems.length ? h("section", { class: "list-group", "aria-labelledby": "list-budget-unknown" },
+        h("h3", { class: "list-group-title", id: "list-budget-unknown" }, h("span", null, "Not priced yet")),
+        h("ul", { class: "list-unknowns" }, unknownItems.map((b) =>
+          h("li", { class: "list-unknown" },
+            h("span", { class: "list-unknown-name" }, b.title),
+            h("span", { class: "list-unknown-price" }, b.price || "Price at the door"))))) : null,
+      h("p", { class: "list-budget-foot" },
+        "Covers only the tickets and items in the To buy list. Meals, drinks, taxis and shopping aren't counted unless they're listed there.")));
   }
 
   /* ═══════════════════════════ Tips ═══════════════════════════ */
@@ -158,15 +330,50 @@
       sections));
   }
 
+  /* ═══════════════════════════ reveal ═══════════════════════════ */
+
+  const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /** switch to a view and bring one booking / buy item into view, briefly marked */
+  function reveal(view, id) {
+    Trip.setView(view);
+    const root = view === "book" ? bookRoot : view === "buy" ? buyRoot : null;
+    if (!root || !id) return;
+    requestAnimationFrame(() => {
+      const el = root.querySelector(`[data-${view}="${CSS.escape(id)}"]`);
+      if (!el) return;
+      el.scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" });
+      el.classList.remove("is-revealed");
+      void el.offsetWidth;
+      el.classList.add("is-revealed");
+      setTimeout(() => el.classList.remove("is-revealed"), 1600);
+      const input = el.querySelector(".list-check-input");
+      if (input) input.focus({ preventScroll: true });
+    });
+  }
+
   Trip.Lists = {
+    reveal,
     init() {
-      const ck = document.getElementById("checklist");
-      if (ck) {
-        buildChecklist(ck);
-        Trip.on("checklist:change", renderChecklist);
-      }
+      const safely = (name, fn) => {
+        try { fn(); } catch (err) { console.error(`[Lists] ${name} failed`, err); }
+      };
+      bookRoot = document.getElementById("book");
+      buyRoot = document.getElementById("buy");
+      budgetRoot = document.getElementById("budget");
+      safely("book", renderBook);
+      safely("buy", renderBuy);
+      safely("budget", renderBudget);
       const tips = document.getElementById("tips");
-      if (tips) buildTips(tips);
+      if (tips) safely("tips", () => buildTips(tips));
+
+      Trip.on("booking:change", () => safely("book", renderBook));
+      Trip.on("flight:change", () => safely("book", renderBook));
+      Trip.on("buy:change", () => safely("buy", renderBuy));
+      window.addEventListener("storage", (e) => {
+        if (e.key == null || e.key === "prague26:booked" || e.key === "prague26:flight") safely("book", renderBook);
+        if (e.key == null || e.key === "prague26:bought") safely("buy", renderBuy);
+      });
     },
   };
 })();

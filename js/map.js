@@ -1,10 +1,17 @@
 /*
-  map.js: the day map (Leaflet 1.9, global L). Owner: A2 (map).
+  map.js: the day map (Leaflet 1.9, global L). Owner: A2/B2 (map).
   Trip.Map = { init }. Does nothing at load time; init() subscribes to Trip events and renders into #map.
 
-  - day:select  -> numbered stop tags, the home tag, the day's route, fit to bounds
+  - day:select  -> numbered stop tags, the home tag, the day's route, then the first view:
+                   all stops if they fit without crowding, else the stops around the next one
+                   (now/next target, or the first stop), with a "Show all stops" button
+  - tags        -> stops at the same place share one tag ("5–6 Infinit Step"); a stop for one
+                   person only carries a who chip ("Adam" / "Gal")
   - labels      -> greedy collision-free placement in pixel space (re-run on zoom / resize / font load)
-  - routes      -> straight lines first, then FOSSGIS walking geometry (cached 30 days in Trip.store)
+  - routes      -> walk legs: straight lines first, then FOSSGIS walking geometry (cached 30 days in
+                   Trip.store); tram / taxi legs: dashed straight lines. During a split hour each person's
+                   branch is its own line: shared stop -> branch -> next shared stop.
+  - me:change   -> the other person's stops and legs are dimmed (no label)
   - stop:open / stop:close / target:change / done:change -> marker states
   - position / position:status -> blue dot, accuracy circle, "Show my location" button
 */
@@ -35,6 +42,12 @@
   const FIT_PAD_TL = [34, 34];               // [left, top] px
   const FIT_PAD_BR = [62, 34];               // [right, bottom] px (right: the control column)
   const FIT_MAX_ZOOM = 17;
+  const CROWD_OK = 1;                        // show all stops at first if at most this many plates must move aside
+  const FOCUS_AHEAD = 3;                     // the close-up view: the focus stop and the next 3 stops...
+  const FOCUS_MAX = 7;                       // ...(more to finish a split hour), never more than 7...
+  const FOCUS_RADIUS = 1200;                 // ...and only stops within 1.2 km of the focus stop
+  const SINGLE_ZOOM = 15.5;                  // close-up of a single place
+  const SAME_PLACE = 12;                     // m: stops closer than this share one tag
   const LABEL_GAP = 3;                       // px between plate and label
   const PLATE_GAP = 2;                       // px plates must keep from each other to stay on their point
   const DEBUG = Trip.params.has("mapdebug");
@@ -53,6 +66,21 @@
   const icon = (name) => Trip.icon(name) || FALLBACK_ICONS[name] || "";
   const h = Trip.h;
 
+  /* who: "adam" / "gal" for a stop only one of you goes to, null for both */
+  const whoOf = (s) => (s && s.who ? String(s.who).trim().toLowerCase() : null);
+  const whoClass = (w) => String(w).replace(/[^a-z0-9-]/g, "");
+  const meNow = () => { try { return Trip.store.me ? Trip.store.me() || "both" : "both"; } catch (_) { return "both"; } };
+  const forMe = (s) => (Trip.forMe ? Trip.forMe(s) : true);
+  const forMeWho = (w) => { const me = meNow(); return !w || me === "both" || w === me; };
+  /** everyone named in a `who` anywhere in the trip: lower-case key -> name as written */
+  let PEOPLE = null;
+  function people() {
+    if (PEOPLE) return PEOPLE;
+    PEOPLE = new Map();
+    Trip.days.forEach((d) => d.stops.forEach((s) => { const w = whoOf(s); if (w && !PEOPLE.has(w)) PEOPLE.set(w, String(s.who).trim()); }));
+    return PEOPLE;
+  }
+
   /* ── state ─────────────────────────────────────────────────── */
   const S = {
     el: null,          // #map
@@ -61,17 +89,26 @@
     routeLayer: null,
     legend: null,
     locateBtn: null,
+    fitBtn: null,      // "Show all stops" / "Show the next stops"
     note: null,        // offline tiles note
     me: null,          // position marker
     meAcc: null,       // accuracy circle
     entries: [],       // markers of the current day
     legs: [],
+    legLines: [],      // [{leg, line}]
     date: null,
     gen: 0,            // bumps on every day redraw (stale router answers are ignored)
     openId: null,
     targetId: null,
     locatePending: false,
-    needsFit: false,
+    needsFit: false,   // false, or the fit mode to run once the map has a size
+    viewMode: "all",   // "all" | "focus" (stops around the next one) | "free" (moved by hand)
+    fitMode: "auto",   // what the last fit asked for: "auto" | "all" | "focus"
+    focusWin: null,    // the close-up ({entries, key, first}) or null
+    winKey: null,
+    crowdedAll: false, // all stops at once would crowd the plates
+    programmatic: 0,   // >0 while this module moves the map
+    userMoved: false,
     layoutQueued: false,
     noLeaflet: false,
     tiles: { ok: 0, err: 0 },
@@ -93,8 +130,13 @@
     Trip.on("view:change", safe((d) => { if (d.view === "plan") requestAnimationFrame(safe(refreshSize)); }));
     Trip.on("stop:open", safe((d) => openStop(d.id)));
     Trip.on("stop:close", safe(() => { S.openId = null; applyStates(); }));
-    Trip.on("target:change", safe((d) => { S.targetId = d.id || null; S.targetState = d.state || null; applyStates(); }));
+    Trip.on("target:change", safe((d) => {
+      S.targetId = d.id || null; S.targetState = d.state || null;
+      applyStates();
+      followPlan();
+    }));
     Trip.on("done:change", safe(() => applyStates()));
+    Trip.on("me:change", safe(() => { applyStates(); applyLegStates(); followPlan(); }));
     Trip.on("position", safe(onPosition));
     Trip.on("position:status", safe((d) => updateLocateButton(d.status)));
 
@@ -153,7 +195,10 @@
       inertia: !reducedMotion,
     }));
     map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    S.programmatic++;
     map.setView([Trip.home.lat, Trip.home.lng], 15);
+    S.programmatic--;
+    if (DEBUG) window.__tripMap = map;
 
     const tiles = L.tileLayer(TILES.url, {
       maxZoom: TILES.maxZoom,
@@ -175,10 +220,15 @@
     addLocateControl();
     addLegendControl();
     addNoteControl();
+    addFitControl();
 
     // Desktop: wheel zoom only once the map has been clicked, so the page keeps scrolling.
     map.on("click", () => map.scrollWheelZoom.enable());
     S.el.addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
+
+    // Once you move the map yourself it stays put (no following the plan) and offers "Show all stops".
+    map.on("dragstart", markMoved);
+    map.on("zoomstart", () => { if (!S.programmatic) markMoved(); });
 
     map.on("zoomend resize", scheduleLayout);
     if (document.fonts) {
@@ -197,11 +247,19 @@
 
   function refreshSize() {
     if (!S.map) return;
-    S.map.invalidateSize({ pan: false });
+    S.programmatic++;
+    try { S.map.invalidateSize({ pan: false }); } finally { S.programmatic--; }
     const size = S.map.getSize();
     if (!size.x || !size.y) return;
-    if (S.needsFit) fitDay();
+    if (S.needsFit) fitDay(S.needsFit);
     scheduleLayout();
+  }
+
+  function markMoved() {
+    if (S.userMoved) return;
+    S.userMoved = true;
+    S.viewMode = "free";
+    updateFitControl();
   }
 
   function addLocateControl() {
@@ -228,18 +286,38 @@
     const Legend = L.Control.extend({
       options: { position: "bottomleft" },
       onAdd() {
-        const swatch = (cls) =>
-          '<svg class="map-legend__swatch" viewBox="0 0 30 10" width="30" height="10" aria-hidden="true">' +
-          '<line class="' + cls + '" x1="3" y1="5" x2="27" y2="5"/></svg>';
-        const el = h("div", { class: "map-legend", hidden: true },
-          h("span", { class: "map-legend__row", html: swatch("map-legend__walk") }, "Walk"),
-          h("span", { class: "map-legend__row", html: swatch("map-legend__ride") }, "Tram or taxi"));
+        const el = h("div", { class: "map-legend", hidden: true });
         L.DomEvent.disableClickPropagation(el);
         S.legend = el;
         return el;
       },
     });
     new Legend().addTo(S.map);
+  }
+
+  /** legend rows for the day's legs: walk / tram or taxi, and each person's own branch */
+  function updateLegend(legs) {
+    const el = S.legend;
+    if (!el) return;
+    const swatch = (cls) =>
+      '<svg class="map-legend__swatch" viewBox="0 0 30 10" width="30" height="10" aria-hidden="true">' +
+      '<line class="' + cls + '" x1="3" y1="5" x2="27" y2="5"/></svg>';
+    const walk = legs.some((l) => l.walk && !l.who), ride = legs.some((l) => !l.walk);
+    const whos = [...people().keys()].filter((w) => legs.some((l) => l.who === w));
+    const show = (walk && ride) || whos.length > 0;
+    el.textContent = "";
+    if (show) {
+      if (walk || whos.length) el.append(h("span", { class: "map-legend__row", html: swatch("map-legend__walk") }, "Walk"));
+      if (ride) el.append(h("span", { class: "map-legend__row", html: swatch("map-legend__ride") }, "Tram or taxi"));
+      if (whos.length) {
+        el.append(h("span", { class: "map-legend__row map-legend__row--who" },
+          whos.map((w) => h("span", { class: "map-legend__who", html: swatch("map-legend__walk map-legend__walk--" + whoClass(w)) },
+            people().get(w)))));
+      }
+    }
+    if (el.hidden === show) el.hidden = !show;
+    liftLegend();
+    scheduleLayout();
   }
 
   function addNoteControl() {
@@ -261,8 +339,37 @@
     scheduleLayout();
   }
 
+  /* "Show all stops" <-> "Show the next stops": a small text button, top left */
+  function addFitControl() {
+    const Fit = L.Control.extend({
+      options: { position: "topleft" },
+      onAdd() {
+        const btn = h("button", { type: "button", class: "map-fit", hidden: true });
+        btn.addEventListener("click", safe(() => fitDay(S.viewMode === "all" ? "focus" : "all")));
+        L.DomEvent.disableClickPropagation(btn);
+        L.DomEvent.disableScrollPropagation(btn);
+        S.fitBtn = btn;
+        return btn;
+      },
+    });
+    new Fit().addTo(S.map);
+  }
+
+  function updateFitControl() {
+    const btn = S.fitBtn;
+    if (!btn) return;
+    let text = null;
+    if (S.viewMode === "all") {
+      if (S.crowdedAll && S.focusWin) text = S.focusWin.first ? "Show the first stops" : "Show the next stops";
+    } else if (S.entries.length > 1) {
+      text = "Show all stops";
+    }
+    if (text && btn.textContent !== text) btn.textContent = text;
+    if (btn.hidden !== !text) { btn.hidden = !text; scheduleLayout(); }
+  }
+
   /* ══════════════════════════════════════════════════════════════
-     the day: markers, route, fit
+     the day: markers, route, first view
      ══════════════════════════════════════════════════════════════ */
   function showDay(date) {
     if (S.noLeaflet) { renderFallback(date); return; }
@@ -280,7 +387,36 @@
     if (S.openId && !entryFor(S.openId)) S.openId = null;
     applyStates();
     drawRoute(day);
-    fitDay();
+    fitDay("auto");
+  }
+
+  /** "5–6" for [5, 6]; "2, 5" for [2, 5] */
+  function numText(nums) {
+    const n = nums.slice().sort((a, b) => a - b), out = [];
+    for (let i = 0; i < n.length; i++) {
+      let j = i;
+      while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++;
+      out.push(j > i ? n[i] + "–" + n[j] : String(n[i]));
+      i = j;
+    }
+    return out.join(", ");
+  }
+
+  /** one name for stops at the same place: their shared Google Maps place ("Infinit Step, ..."),
+      else the longest run of words all their names share, else the first name */
+  function placeName(stops) {
+    const heads = stops.map((s) => String(s.maps || "").split(",")[0].trim());
+    if (heads[0] && heads[0].length <= 30 && heads.every((x) => x === heads[0])) return heads[0];
+    const names = stops.map((s) => String(s.name || ""));
+    const words = names[0].split(/\s+/);
+    let best = "";
+    for (let i = 0; i < words.length; i++) {
+      for (let j = words.length; j > i; j--) {
+        const run = words.slice(i, j).join(" ").replace(/[\s:;,.–-]+$/, "");
+        if (run.length > best.length && names.every((n) => n.includes(run))) best = run;
+      }
+    }
+    return best.length >= 4 ? best : names[0];
   }
 
   function buildEntries(day) {
@@ -290,22 +426,35 @@
     list.push({
       key: "home", home: true, ids: homeStops.map((s) => s.id), stops: homeStops,
       latlng: L.latLng(Trip.home.lat, Trip.home.lng),
-      num: null, order: 0,
+      num: null, order: 0, who: null,
       name: "Home" + (nums.length ? " " + nums.join(", ") : ""),
       aria: "Home, " + Trip.home.name + (nums.length ? ", stop " + nums.join(" and ") : ""),
     });
+    // stops at (almost) the same point share one tag
+    const groups = [];
     day.stops.forEach((s) => {
       if (s.home) return;
       const p = Trip.point(s);
       if (!finite(p)) return;
-      const n = Trip.stopNumber(s);
-      list.push({
-        key: s.id, home: false, ids: [s.id], stops: [s],
-        latlng: L.latLng(p.lat, p.lng), num: n, order: n,
-        name: String(s.name || ""), optional: !!s.optional,
-        aria: "Stop " + n + ", " + s.name + (s.optional ? ", optional" : ""),
-      });
+      const g = groups.find((x) => Trip.geo.distance(x.p, p) < SAME_PLACE);
+      if (g) g.stops.push(s); else groups.push({ p, stops: [s] });
     });
+    for (const g of groups) {
+      const stops = g.stops, s0 = stops[0];
+      const nums = stops.map((s) => Trip.stopNumber(s));
+      const whos = [...new Set(stops.map(whoOf))];
+      const who = whos.length === 1 ? whos[0] : null;
+      const name = stops.length > 1 ? placeName(stops) : String(s0.name || "");
+      const optional = stops.every((s) => s.optional);
+      list.push({
+        key: s0.id, home: false, ids: stops.map((s) => s.id), stops,
+        latlng: L.latLng(g.p.lat, g.p.lng), num: numText(nums), order: Math.min(...nums),
+        name, who, whoName: who ? String(s0.who).trim() : null, optional,
+        aria: (stops.length > 1 ? "Stops " + nums.join(" and ") : "Stop " + nums[0]) + ", " + name +
+          (stops.length > 1 ? ": " + stops.map((s) => s.name).join("; ") : "") +
+          (who ? ", " + s0.who + " only" : "") + (optional ? ", optional" : ""),
+      });
+    }
     return list;
   }
 
@@ -314,7 +463,9 @@
       class: "plate-num map-tag__plate" + (e.home ? " plate-num--home" : ""),
       html: e.home ? icon("home") : null,
     }, e.home ? null : String(e.num));
-    const label = h("span", { class: "map-tag__label", title: e.name }, h("span", { class: "map-tag__text" }, e.name));
+    const who = e.who ? h("span", { class: "who-chip who-chip--" + whoClass(e.who) + " map-tag__who" },
+      h("span", null, e.whoName.slice(0, 1), h("span", { class: "map-tag__who-rest" }, e.whoName.slice(1)))) : null;
+    const label = h("span", { class: "map-tag__label", title: e.name }, who, h("span", { class: "map-tag__text" }, e.name));
     const dot = h("span", { class: "map-tag__dot" });
     const leader = h("span", { class: "map-tag__leader" });
     const root = h("div", {
@@ -339,93 +490,278 @@
     Object.assign(e, { marker, root, plate, label, dot, leader });
   }
 
+  /** a tag with several stops opens the now/next one, else the first one not done (yours first) */
   function tapEntry(e) {
-    if (!e.home) { Trip.openStop(e.key); return; }
-    if (e.stops.length) {
-      const next = e.stops.find((s) => !Trip.store.isDone(s.id)) || e.stops[0];
-      Trip.openStop(next.id);
-    } else {
-      Trip.toast(Trip.home.name + ", " + Trip.home.address);
-    }
+    if (!e.stops.length) { Trip.toast(Trip.home.name + ", " + Trip.home.address); return; }
+    const pick = e.stops.find((s) => s.id === S.targetId) ||
+      e.stops.find((s) => forMe(s) && !Trip.store.isDone(s.id)) ||
+      e.stops.find((s) => !Trip.store.isDone(s.id)) || e.stops[0];
+    Trip.openStop(pick.id);
   }
 
   const entryFor = (id) => S.entries.find((e) => e.ids.includes(id)) || null;
 
-  /** classes + stacking for done / open / target */
+  /** classes + stacking for done / open / target / the other person's stop */
   function applyStates() {
+    let relayout = false;
     for (const e of S.entries) {
       if (!e.root) continue;
       const done = e.ids.length > 0 && e.ids.every((id) => Trip.store.isDone(id));
       const open = !!S.openId && e.ids.includes(S.openId);
       const target = !!S.targetId && e.ids.includes(S.targetId);
+      const other = e.stops.length > 0 && e.stops.every((s) => !forMe(s));
+      if (!!e.other !== other) relayout = true;
+      e.other = other;
       e.root.classList.toggle("is-done", done);
       e.root.classList.toggle("is-open", open);
       e.root.classList.toggle("is-target", target);
+      e.root.classList.toggle("is-other", other);
       setZ(e);
       const el = e.marker.getElement();
-      if (el) el.setAttribute("aria-label", e.aria + (done ? ", done" : "") + (target ? ", " + (S.targetState || "next") : ""));
+      if (el) {
+        el.setAttribute("aria-label", e.aria + (done ? ", done" : "") + (target ? ", " + (S.targetState || "next") : "") +
+          (other ? ", not on your plan" : ""));
+      }
+    }
+    if (relayout) scheduleLayout();
+  }
+
+  /** open > target > normal > callouts (a callout's dot must never sit on top of another plate) > the other person's */
+  function setZ(e) {
+    const c = e.root.classList;
+    e.marker.setZIndexOffset(c.contains("is-open") ? 2000 : c.contains("is-target") ? 1000 :
+      c.contains("is-other") ? -2000 : c.contains("is-displaced") ? -1000 : 0);
+  }
+
+  /* ── the first view ────────────────────────────────────────────
+     All stops, unless that crowds the plates (Saturday's far cluster, the Old Town on a busy day).
+     Then a close-up of the focus stop (now/next, else the first stop not done) and the stops after it,
+     with a button to show all. The view follows the plan until you move the map yourself. */
+
+  /** the stop the close-up is about */
+  function focusStop(day, mine) {
+    if (S.targetId) {
+      const t = mine.find((s) => s.id === S.targetId);
+      if (t) return t;
+    }
+    const open = mine.filter((s) => !Trip.store.isDone(s.id));
+    const now = Trip.time.now();
+    if (now.date === day.date) {
+      const ahead = open.find((s) => {
+        const end = Trip.stopEndMinutes ? Trip.stopEndMinutes(s) : null;
+        const m = end != null ? end : Trip.stopSortMinutes(s);
+        return m == null || m >= now.minutes;
+      });
+      return ahead || open[open.length - 1] || mine[mine.length - 1];
+    }
+    return open[0] || mine[0];
+  }
+
+  /** {entries, key, first} for the close-up, or null */
+  function focusWindow() {
+    const day = Trip.getDay(S.date);
+    if (!day || !S.entries.length) return null;
+    const mine = day.stops.filter((s) => forMe(s) && finite(Trip.point(s)));
+    if (!mine.length) return null;
+    const f = focusStop(day, mine);
+    const i = mine.indexOf(f);
+    const fp = Trip.point(f);
+    const near = (s) => Trip.geo.distance(fp, Trip.point(s)) <= FOCUS_RADIUS;
+    // a split hour is shown whole: start at its first stop
+    let start = i;
+    if (whoOf(f)) while (start > 0 && whoOf(mine[start - 1]) && near(mine[start - 1])) start--;
+    const picked = mine.slice(start, i + 1);
+    let ahead = 0;
+    for (let j = i + 1; j < mine.length && picked.length < FOCUS_MAX; j++) {
+      if (ahead >= FOCUS_AHEAD && !whoOf(picked[picked.length - 1])) break;   // enough, and not mid-split
+      if (!near(mine[j])) break;
+      picked.push(mine[j]);
+      ahead++;
+    }
+    const entries = [];
+    const add = (e) => { if (e && !entries.includes(e)) entries.push(e); };
+    if (start === 0 && Trip.geo.distance(fp, Trip.home) <= FOCUS_RADIUS) add(S.entries.find((e) => e.home));
+    picked.forEach((s) => add(entryFor(s.id)));
+    if (!entries.length) return null;
+    return { entries, first: start === 0, key: f.id + "|" + entries.map((e) => e.key).join(",") };
+  }
+
+  /** how many plates would have to move aside at zoom z (the same rule as the label layout) */
+  function crowdAt(z) {
+    const anchored = [];
+    let n = 0;
+    S.entries.filter((e) => !e.other).sort((a, b) => a.order - b.order).forEach((e) => {
+      const p = S.map.project(e.latlng, z), w = e.pw || 28, hh = e.ph || 28;
+      const r = R(p.x - w / 2, p.y - hh / 2, w, hh);
+      if (anchored.some((o) => overlap(r, o, PLATE_GAP) > 0)) n++;
+      else anchored.push(r);
+    });
+    return n;
+  }
+
+  /** fit; if a plate would sit under a control (the top-left button, the legend, the zoom column),
+      fit again with more room on that side */
+  function fitTo(bounds, maxZoom) {
+    const map = S.map;
+    const mr = S.el.getBoundingClientRect();
+    const W = mr.width, H = mr.height;
+    const boxes = [];
+    S.el.querySelectorAll(".leaflet-control").forEach((el) => {
+      if (el.hidden || !el.offsetWidth || el.classList.contains("leaflet-control-attribution")) return;
+      const r = el.getBoundingClientRect();
+      boxes.push({ l: r.left - mr.left, t: r.top - mr.top, r: r.right - mr.left, b: r.bottom - mr.top });
+    });
+    let pad = { t: FIT_PAD_TL[1], b: FIT_PAD_BR[1], l: FIT_PAD_TL[0], r: FIT_PAD_BR[0] };
+    for (let pass = 0; pass < 4; pass++) {
+      map.fitBounds(bounds, {
+        paddingTopLeft: [pad.l, pad.t], paddingBottomRight: [pad.r, pad.b], maxZoom, animate: false,
+      });
+      const need = Object.assign({}, pad);
+      for (const e of S.entries) {
+        if (!bounds.contains(e.latlng)) continue;
+        const p = map.latLngToContainerPoint(e.latlng);
+        const mx = (e.pw || 28) / 2 + 4, my = (e.ph || 28) / 2 + 4;
+        for (const c of boxes) {
+          if (!(p.x > c.l - mx && p.x < c.r + mx && p.y > c.t - my && p.y < c.b + my)) continue;
+          // move the plate out the cheapest way: below/above the control, or beside it
+          const top = c.t < H / 2, left = c.l < W / 2;
+          const v = top ? c.b + my : H - c.t + my, hz = left ? c.r + mx : W - c.l + mx;
+          if (v <= hz) { if (top) need.t = Math.max(need.t, v); else need.b = Math.max(need.b, v); }
+          else if (left) need.l = Math.max(need.l, hz); else need.r = Math.max(need.r, hz);
+        }
+      }
+      if (need.t === pad.t && need.b === pad.b && need.l === pad.l && need.r === pad.r) break;
+      pad = need;                                   // paddings only grow, so this settles
     }
   }
 
-  /** open > target > normal > callouts (a callout's dot must never sit on top of another plate) */
-  function setZ(e) {
-    const c = e.root.classList;
-    e.marker.setZIndexOffset(c.contains("is-open") ? 2000 : c.contains("is-target") ? 1000 : c.contains("is-displaced") ? -1000 : 0);
+  /** the close-up, unless it would show (nearly) everything anyway */
+  function usableWindow() {
+    const win = focusWindow();
+    return win && win.entries.length < S.entries.filter((e) => !e.other).length ? win : null;
   }
 
-  function fitDay() {
+  /** mode: "auto" (all stops unless that crowds them), "all", or "focus" (the close-up) */
+  function fitDay(mode) {
     const map = S.map;
     if (!map || !S.entries.length) return;
+    mode = mode || "auto";
     const size = map.getSize();
-    if (!size.x || !size.y) { S.needsFit = true; return; }
+    if (!size.x || !size.y) { S.needsFit = mode; return; }
     S.needsFit = false;
-    const bounds = L.latLngBounds(S.entries.map((e) => e.latlng));
-    // the legend sits bottom-left: keep plates clear of it
-    const legendH = S.legend && !S.legend.hidden ? S.legend.offsetHeight + 8 : 0;
-    map.fitBounds(bounds, {
-      paddingTopLeft: FIT_PAD_TL,
-      paddingBottomRight: [FIT_PAD_BR[0], FIT_PAD_BR[1] + legendH],
-      maxZoom: FIT_MAX_ZOOM, animate: false,
-    });
+
+    const all = L.latLngBounds(S.entries.map((e) => e.latlng));
+    const pad = L.point(FIT_PAD_TL).add(L.point(FIT_PAD_BR));
+    const zAll = Math.min(map.getBoundsZoom(all, false, pad), FIT_MAX_ZOOM);
+    S.crowdedAll = crowdAt(zAll) > CROWD_OK;
+    const win = (S.focusWin = usableWindow());
+    const focus = !!win && (mode === "focus" || (mode === "auto" && S.crowdedAll));
+
+    S.fitMode = mode;
+    S.viewMode = focus ? "focus" : "all";
+    S.winKey = win ? win.key : null;
+    S.userMoved = false;
+    updateFitControl();               // before fitting: the button takes room
+
+    S.programmatic++;
+    try {
+      if (focus) {
+        const b = L.latLngBounds(win.entries.map((e) => e.latlng));
+        const single = win.entries.length === 1 || b.getNorthEast().distanceTo(b.getSouthWest()) < SAME_PLACE;
+        fitTo(b, single ? SINGLE_ZOOM : FIT_MAX_ZOOM);
+      } else {
+        fitTo(all, FIT_MAX_ZOOM);
+      }
+    } finally {
+      S.programmatic--;
+    }
     scheduleLayout();
+  }
+
+  /** the target or "who" changed: move the view along with the plan, unless you've moved the map */
+  function followPlan() {
+    if (!S.map || !S.entries.length || S.needsFit || S.userMoved) return;
+    const win = usableWindow();
+    if (S.fitMode === "all") {        // you asked for all stops: stay, just keep the button right
+      S.focusWin = win;
+      updateFitControl();
+      return;
+    }
+    if ((win ? win.key : null) !== S.winKey) fitDay(S.fitMode);
   }
 
   /* ══════════════════════════════════════════════════════════════
      route: straight lines now, router geometry when it arrives
      ══════════════════════════════════════════════════════════════ */
-  function drawRoute(day) {
+
+  /** legs between consecutive stops. During a split hour (stops with `who`) each person walks their own
+      branch: last shared stop -> their stops -> next shared stop. Legs carry `who` (null = together). */
+  function buildLegs(day) {
     const legs = [];
-    let prev = { lat: Trip.home.lat, lng: Trip.home.lng };
+    const push = (from, to, s, who) => {
+      if (Trip.geo.distance(from, to) >= 5) legs.push({ from, to, walk: !s.mode || s.mode === "walk", who });
+    };
+    let shared = { lat: Trip.home.lat, lng: Trip.home.lng };
+    let branch = new Map();            // who -> where their branch is now
     for (const s of day.stops) {
       const p = Trip.point(s);
       if (!finite(p)) continue;
-      if (Trip.geo.distance(prev, p) >= 5) {
-        legs.push({ from: prev, to: p, walk: !s.mode || s.mode === "walk" });
+      const who = whoOf(s);
+      if (who) {
+        push(branch.get(who) || shared, p, s, who);
+        branch.set(who, p);
+        continue;
       }
-      prev = p;
+      if (branch.size) {
+        // the split ends here: everyone comes from the end of their own branch (or the last shared stop)
+        const from = new Map();
+        for (const w of new Set([...people().keys(), ...branch.keys()])) {
+          const q = branch.get(w) || shared, k = q.lat + "," + q.lng;
+          if (!from.has(k)) from.set(k, { q, whos: [] });
+          from.get(k).whos.push(w);
+        }
+        for (const { q, whos } of from.values()) push(q, p, s, whos.length === 1 ? whos[0] : null);
+        branch = new Map();
+      } else {
+        push(shared, p, s, null);
+      }
+      shared = p;
     }
-    S.legs = legs;
+    return legs;
+  }
 
-    // quieter tram/taxi lines first, so walking dots sit on top
+  function drawRoute(day) {
+    const legs = (S.legs = buildLegs(day));
+    S.legLines = [];
+    const cls = (l, kind) => "map-route map-route--" + kind + (l.who ? " map-route--who map-route--" + whoClass(l.who) : "");
+
+    // quieter tram/taxi lines first, so walking dots sit on top; then shared walks, then each person's
     const gen = S.gen;
     legs.filter((l) => !l.walk).forEach((l) => {
-      L.polyline([l.from, l.to], {
-        className: "map-route map-route--ride", weight: 3, dashArray: "9 8", lineCap: "butt", interactive: false,
+      const line = L.polyline([l.from, l.to], {
+        className: cls(l, "ride"), weight: 3, dashArray: "9 8", lineCap: "butt", interactive: false,
       }).addTo(S.routeLayer);
+      S.legLines.push({ leg: l, line });
     });
-    legs.filter((l) => l.walk).forEach((l) => {
+    legs.filter((l) => l.walk).sort((a, b) => (a.who ? 1 : 0) - (b.who ? 1 : 0)).forEach((l) => {
       const cached = cachedRoute(l.from, l.to);
       const line = L.polyline(cached || [l.from, l.to], {
-        className: "map-route map-route--walk", weight: 5, dashArray: "0.1 9", lineCap: "round", interactive: false,
+        className: cls(l, "walk"), weight: 5, dashArray: "0.1 9", lineCap: "round", interactive: false,
       }).addTo(S.routeLayer);
+      S.legLines.push({ leg: l, line });
       if (!cached) {
         queueRoute(l.from, l.to, gen, (latlngs) => { if (gen === S.gen) line.setLatLngs(latlngs); });
       }
     });
+    applyLegStates();
+    updateLegend(legs);
+  }
 
-    if (S.legend) {
-      const both = legs.some((l) => l.walk) && legs.some((l) => !l.walk);
-      if (S.legend.hidden === both) { S.legend.hidden = !both; scheduleLayout(); }
+  /** the other person's branch is dimmed */
+  function applyLegStates() {
+    for (const { leg, line } of S.legLines) {
+      const el = line.getElement && line.getElement();
+      if (el) el.classList.toggle("map-route--other", !forMeWho(leg.who));
     }
   }
 
@@ -442,12 +778,15 @@
   const withEnds = (c, a, b) => [[a.lat, a.lng], ...c, [b.lat, b.lng]];
 
   const routeQueue = [];
+  const inflight = new Map();        // key -> callbacks waiting for a request already on its way
   let routeActive = 0, routeLastStart = 0, routePausedUntil = 0, routeTimer = null;
 
   function queueRoute(a, b, gen, done) {
     const key = routeKey(a, b);
+    if (inflight.has(key)) { inflight.get(key).push(done); return; }
     if (failedAt.has(key) && Date.now() - failedAt.get(key) < ROUTE_RETRY_AFTER) return;
     if (navigator.onLine === false || Date.now() < routePausedUntil) return;
+    if (routeQueue.some((j) => j.key === key)) return;   // the same leg twice in one day
     routeQueue.push({ a, b, gen, done, key });
     pumpRoutes();
   }
@@ -465,15 +804,18 @@
       if (job.gen !== S.gen) continue;
       const cached = cachedRoute(job.a, job.b);   // another day may have fetched it meanwhile
       if (cached) { job.done(cached); continue; }
+      if (inflight.has(job.key)) { inflight.get(job.key).push(job.done); continue; }
+      const waiting = [job.done];
+      inflight.set(job.key, waiting);
       routeActive++;
       routeLastStart = Date.now();
       fetchRoute(job)
-        .then((c) => job.done(withEnds(c, job.a, job.b)))
+        .then((c) => { const ll = withEnds(c, job.a, job.b); waiting.forEach((fn) => safe(fn)(ll)); })
         .catch((err) => {                            // keep the straight dotted line
           failedAt.set(job.key, Date.now());
           if (err && err.pause) { routePausedUntil = Date.now() + err.pause; routeQueue.length = 0; }
         })
-        .finally(() => { routeActive--; pumpRoutes(); });
+        .finally(() => { inflight.delete(job.key); routeActive--; pumpRoutes(); });
     }
   }
 
@@ -540,16 +882,12 @@
     if (!W || !H) return;
     const entries = S.entries.filter((e) => e.root && e.root.isConnected);
     if (!entries.length) return;
+    liftLegend();
 
-    // measure (two reflows in total)
-    for (const e of entries) e.label.classList.remove("is-trunc");
-    for (const e of entries) {
-      e.wF = e.label.offsetWidth; e.lh = e.label.offsetHeight;
-      e.pw = e.plate.offsetWidth; e.ph = e.plate.offsetHeight;
-    }
-    for (const e of entries) e.label.classList.add("is-trunc");
-    for (const e of entries) e.wT = Math.min(e.label.offsetWidth, e.wF);
-    if (!entries.some((e) => e.wF && e.pw)) return;
+    // measure (two reflows in total), with full who chips ("Adam") first
+    S.el.classList.remove("map--who-short");
+    measureLabels(entries);
+    if (!entries.some((e) => !e.other && e.wF && e.pw)) return;
 
     const mapRect = S.el.getBoundingClientRect();
     const obstacles = [];
@@ -565,25 +903,34 @@
       e.onScreen = e.cx >= 0 && e.cx <= W && e.cy >= 0 && e.cy <= H;
     }
 
-    // phase 1: who keeps its plate on its point
+    // phase 1: who keeps its plate on its point. The other person's stops (no label) come last and
+    // shrink to a dot where they would cover a plate. Stops off the map get no label.
+    const active = entries.filter((e) => !e.other && e.onScreen), ghosts = entries.filter((e) => e.other);
+    for (const e of entries) if (!e.other && !e.onScreen) { e.displaced = false; e.dotOnly = false; }
     const anchored = [];
-    const byOrder = entries.slice().sort((a, b) => a.order - b.order);   // home (0) first
+    const byOrder = active.slice().sort((a, b) => a.order - b.order);   // home (0) first
     for (const e of byOrder) {
       const r = plateRect(e);
       e.displaced = anchored.some((o) => overlap(r, o, PLATE_GAP) > 0);
+      e.dotOnly = false;
       if (!e.displaced) anchored.push(r);
     }
-    const fixed = obstacles.slice();
-    for (const e of entries) {
-      fixed.push({ r: e.displaced ? R(e.cx - 6, e.cy - 6, 12, 12) : plateRect(e), owner: e });
+    for (const e of ghosts.sort((a, b) => a.order - b.order)) {
+      const r = plateRect(e);
+      e.displaced = false;
+      e.dotOnly = anchored.some((o) => overlap(r, o, PLATE_GAP) > 0);
+      if (!e.dotOnly) anchored.push(r);
     }
+    const spot = (e) => (e.dotOnly ? R(e.cx - 5, e.cy - 5, 10, 10) : e.displaced ? R(e.cx - 6, e.cy - 6, 12, 12) : plateRect(e));
+    const fixed = obstacles.slice();
+    for (const e of entries) fixed.push({ r: spot(e), owner: e });
 
     // plates a label must not sit closer to than to its own (keeps labels unambiguous)
-    const plates = entries.map((e) => ({ r: e.displaced ? R(e.cx - 6, e.cy - 6, 12, 12) : plateRect(e), owner: e }));
+    const plates = entries.map((e) => ({ r: spot(e), owner: e }));
 
     // orders to try: stop order, most-crowded first, reversed, and a few fixed shuffles
-    for (const e of entries) {
-      e.crowd = entries.filter((o) => o !== e && Math.abs(o.cx - e.cx) < 140 && Math.abs(o.cy - e.cy) < 60).length;
+    for (const e of active) {
+      e.crowd = active.filter((o) => o !== e && Math.abs(o.cx - e.cx) < 140 && Math.abs(o.cy - e.cy) < 60).length;
     }
     const orders = [
       byOrder,
@@ -594,14 +941,30 @@
     const rnd = mulberry32(7);
     for (let i = 0; i < 5; i++) orders.push(shuffle(byOrder.slice(), rnd));
 
-    let best = null;
-    for (const order of orders) {
-      for (const trunc of [false, true]) {
-        const run = placeAll(order, trunc, fixed, plates, W, H);
-        if (!best || run.score < best.score) best = run;
-        if (best.score < 1) break;               // perfect: full names, no leaders, nothing hit
+    const solve = () => {
+      let best = null;
+      for (const order of orders) {
+        for (const trunc of [false, true]) {
+          const run = placeAll(order, trunc, fixed, plates, W, H);
+          if (!best || run.score < best.score) best = run;
+          if (best.score < 1) break;             // perfect: full names, no leaders, nothing hit
+        }
+        if (best.score < 1) break;
       }
-      if (best.score < 1) break;
+      return best;
+    };
+    let best = solve();
+    // still something overlapping? Try initials in the who chips ("A", "G"): shorter labels
+    if (best.score >= 1000 && active.some((e) => e.who)) {
+      const saved = entries.map((e) => [e.wF, e.wT]);
+      S.el.classList.add("map--who-short");
+      measureLabels(entries);
+      const alt = solve();
+      if (alt.score < best.score) best = alt;
+      else {
+        S.el.classList.remove("map--who-short");
+        entries.forEach((e, i) => { [e.wF, e.wT] = saved[i]; });
+      }
     }
     applyLayout(entries, best);
     if (DEBUG) {
@@ -613,6 +976,28 @@
         }),
         obstacles: fixed.filter((o) => !o.owner).map((o) => o.r),
       };
+    }
+  }
+
+  function measureLabels(entries) {
+    for (const e of entries) e.label.classList.remove("is-trunc");
+    for (const e of entries) {
+      e.wF = e.label.offsetWidth; e.lh = e.label.offsetHeight;
+      e.pw = e.plate.offsetWidth; e.ph = e.plate.offsetHeight;
+    }
+    for (const e of entries) e.label.classList.add("is-trunc");
+    for (const e of entries) e.wT = Math.min(e.label.offsetWidth, e.wF);
+  }
+
+  /** on a narrow map the legend can run into the attribution: lift it above */
+  function liftLegend() {
+    const lg = S.legend, at = S.map && S.map.attributionControl && S.map.attributionControl.getContainer();
+    if (!lg || !at) return;
+    lg.style.marginBottom = "";
+    if (lg.hidden || !lg.offsetWidth || !at.offsetWidth) return;
+    const a = at.getBoundingClientRect(), b = lg.getBoundingClientRect();
+    if (b.right > a.left - 4 && b.bottom > a.top - 2) {
+      lg.style.marginBottom = Math.ceil(parseFloat(getComputedStyle(lg).marginBottom || "0") + b.bottom - a.top + 4) + "px";
     }
   }
 
@@ -792,6 +1177,17 @@
 
   function applyLayout(entries, run) {
     for (const e of entries) {
+      e.root.classList.toggle("is-offscreen", !e.other && !e.onScreen);
+      if (e.other || !e.onScreen) {        // plate (or dot) on its point, no label
+        e.plate.style.transform = "";
+        e.root.classList.toggle("is-dotonly", !!e.dotOnly);
+        e.root.classList.remove("is-displaced");
+        e.root.classList.add("is-placed");
+        e.leader.hidden = true;
+        setZ(e);
+        continue;
+      }
+      e.root.classList.remove("is-dotonly");
       const c = run && run.result.get(e);
       if (!c) continue;
       const px = (v, o) => Math.round(v - o) + "px";
@@ -829,9 +1225,15 @@
     const rect = S.el.getBoundingClientRect();
     const vh = window.innerHeight || document.documentElement.clientHeight;
     let coverTop = vh * (1 - SHEET_COVER);
+    // where the sheet's panel will rest once it has slid up (its layout box ignores the slide transform)
+    const panel = document.querySelector("#sheet-root .sheet-panel");
+    if (panel && panel.offsetHeight && panel.offsetParent) {
+      const restTop = panel.offsetParent.getBoundingClientRect().top + panel.offsetTop;
+      if (restTop > 0 && restTop < vh) coverTop = restTop;
+    }
     if (window.innerWidth >= 900) {
       // wide layouts may put the sheet beside the map: only count it if it overlaps horizontally
-      const sheet = document.querySelector("#sheet-root > *");
+      const sheet = panel || document.querySelector("#sheet-root > *");
       const sr = sheet && sheet.getBoundingClientRect();
       if (sr && sr.width && (sr.right <= rect.left || sr.left >= rect.right)) coverTop = vh;
     }
@@ -846,7 +1248,7 @@
 
     // zoom in only when the marker is lost in a crowd (its plate would overlap another)
     let z = map.getZoom();
-    const others = S.entries.filter((o) => o !== e);
+    const others = S.entries.filter((o) => o !== e && !o.other);
     const crowded = (zz) => {
       const p = map.project(e.latlng, zz);
       return others.some((o) => {
@@ -870,6 +1272,7 @@
       if (inBand && p.x >= 40 && p.x <= size.x - 70) return;   // already in view: don't move the map
     }
     const centre = map.unproject(map.project(e.latlng, z).subtract(target.subtract(size.divideBy(2))), z);
+    markMoved();                         // you asked for this stop: the view stops following the plan
     map.setView(centre, z, { animate: !reducedMotion });
   }
 
@@ -903,6 +1306,7 @@
   function panToMe() {
     const p = Trip.state.position;
     if (!p || !S.map) return;
+    markMoved();
     S.map.setView([p.lat, p.lng], Math.max(S.map.getZoom(), 16), { animate: !reducedMotion });
   }
 

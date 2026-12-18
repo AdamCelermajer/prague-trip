@@ -1,4 +1,4 @@
-/* map.css: the day map (Leaflet). Owner: A2 (map). Tokens come from base.css. */
+/* map.css: the day map (Leaflet). Owner: A2/B2 (map). Tokens come from base.css. */
 
 #map.leaflet-container {
   background: var(--surface-2);
@@ -16,6 +16,10 @@
 }
 :root[data-theme="dark"] #map { --map-tiles-filter: brightness(.78) saturate(.45); }
 #map .leaflet-tile-pane { filter: var(--map-tiles-filter); }
+/* Seams: Leaflet's plus-lighter blending (its fix for hairline gaps between tiles) draws bright lines
+   here, and plain blending leaves dark hairlines on the night map. Plain blending, with each tile drawn
+   1px larger so neighbours overlap, shows neither. */
+#map img.leaflet-tile { mix-blend-mode: normal; width: 257px !important; height: 257px !important; }
 
 /* ── controls ─────────────────────────────────────────────── */
 #map .leaflet-bar {
@@ -73,9 +77,34 @@
   font: 500 13px/1.35 var(--font-body);
 }
 .map-legend__row { display: flex; align-items: center; gap: 7px; }
+.map-legend__row--who { gap: 12px; }
+.map-legend__who { display: flex; align-items: center; gap: 5px; }
+.map-legend__row--who .map-legend__swatch { width: 22px; }
 .map-legend__swatch { flex: none; overflow: visible; }
 .map-legend__walk { stroke: var(--red); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: .1 7.5; }
 .map-legend__ride { stroke: var(--plate-blue); stroke-width: 3; stroke-dasharray: 7 5; }
+.map-legend__walk--adam { stroke: var(--who-adam, var(--red)); }
+.map-legend__walk--gal { stroke: var(--who-gal, var(--red)); }
+
+/* "Show all stops" / "Show the next stops" */
+#map .map-fit {
+  position: relative;
+  display: block;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+  font: 600 15px/38px var(--font-display);
+  white-space: nowrap;
+  cursor: pointer;
+}
+#map .map-fit[hidden] { display: none; }
+#map .map-fit::before { content: ""; position: absolute; inset: -4px -2px; }   /* 48px tap target */
+#map .map-fit:hover { background: var(--surface-2); }
+#map .map-fit:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .map-note {
   max-width: 230px;
@@ -90,6 +119,10 @@
 /* ── route lines (Leaflet sets inline stroke attrs; these win) ── */
 #map .map-route--walk { stroke: var(--red); stroke-opacity: .92; }
 #map .map-route--ride { stroke: var(--plate-blue); stroke-opacity: .8; }
+/* split hour: each person's branch in their own quiet colour (matches the who chips) */
+#map .map-route--who.map-route--adam { stroke: var(--who-adam, var(--red)); }
+#map .map-route--who.map-route--gal { stroke: var(--who-gal, var(--red)); }
+#map .map-route--other { stroke-opacity: .28; }
 
 /* ── stop tags: [plate] + label, positioned by map.js ───────── */
 #map .map-tag-icon { width: 0; height: 0; background: none; border: 0; }
@@ -112,6 +145,7 @@
 .map-tag__plate {
   transform: translate(-50%, -50%);     /* until map.js places it */
   font-size: .875rem;                   /* a touch smaller than in lists: ~27px plates */
+  white-space: nowrap;                  /* "5–6" for two stops at one place */
   cursor: pointer;
   box-shadow: inset 0 0 0 2px var(--tag-plate), inset 0 0 0 3px #fff, var(--tag-ring), var(--shadow-1);
 }
@@ -119,6 +153,9 @@
 .map-tag__plate .icon { display: block; width: 18px; height: 18px; }
 
 .map-tag__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   padding: 1px 6px;
   border-radius: 5px;
   background: var(--surface);
@@ -131,12 +168,27 @@
 .map-tag__label::before { content: ""; position: absolute; inset: -7px -3px; }  /* taller tap target */
 .map-tag__text {
   display: block;
+  min-width: 0;
   max-width: 26ch;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* who chip (shared .who-chip from base.css), map size */
+.map-tag .map-tag__who {
+  flex: none;
+  gap: 3px;
+  margin-left: -3px;
+  padding: 0 5px 0 4px;
+  font-size: 12px;
+  line-height: 15px;
+}
+/* crowded map: initials only ("A", "G"); map.js switches this on when full chips would overlap */
+.map--who-short .map-tag__who-rest { display: none; }
+.map--who-short .map-tag .map-tag__who { gap: 0; padding: 0 5px; }
+.map--who-short .map-tag .map-tag__who::before { content: none; }
 .map-tag__label.is-trunc .map-tag__text { max-width: 16ch; }
-.map-tag:not(.is-placed) .map-tag__label { visibility: hidden; }
+.map-tag:not(.is-placed) .map-tag__label,
+.map-tag.is-offscreen .map-tag__label { visibility: hidden; }   /* stop off the map: no stray half label */
 
 .map-tag__dot {
   display: none;
@@ -166,6 +218,13 @@
   box-shadow: inset 0 0 0 2px var(--red), var(--tag-ring), var(--shadow-1);
 }
 .map-tag--optional .map-tag__label { color: var(--muted); font-weight: 500; }
+
+/* the other person's stop (Trip.store.me() is "adam" or "gal"): a small faded plate, no label */
+.map-tag.is-other .map-tag__label,
+.map-tag.is-other .map-tag__leader { display: none; }
+.map-tag.is-other .map-tag__plate { font-size: .75rem; opacity: .5; filter: grayscale(.4); }
+.map-tag.is-other.is-dotonly .map-tag__plate { display: none; }
+.map-tag.is-other.is-dotonly .map-tag__dot { display: block; width: 10px; height: 10px; margin: -5px 0 0 -5px; opacity: .5; }
 
 /* done: dimmed */
 .map-tag.is-done .map-tag__plate { opacity: .5; filter: grayscale(.6); }

@@ -22,9 +22,12 @@
 
   const VIEWS = [
     { view: "plan", label: "Plan", icon: "plan" },
-    { view: "checklist", label: "Checklist", icon: "list" },
+    { view: "book", label: "Book", icon: "book" },
+    { view: "buy", label: "Buy", icon: "buy" },
+    { view: "budget", label: "Budget", icon: "budget" },
     { view: "tips", label: "Tips", icon: "tips" },
   ];
+  const BADGE_VIEW = "book";            // the badge counts bookings not ticked yet
 
   const els = { tabs: [], navItems: [] };
   let themeOverride = null;     // ?theme=… (testing): applied but never saved
@@ -336,8 +339,8 @@
             else Trip.setView(v.view);
           },
         },
-        h("span", { class: "shell-nav__icon", html: Trip.icon(v.icon) }, v.view === "checklist" ? els.badge : null),
-        h("span", { class: "shell-nav__label" }, v.label, v.view === "checklist" ? els.badgeSr : null)
+        h("span", { class: "shell-nav__icon", html: Trip.icon(v.icon) }, v.view === BADGE_VIEW ? els.badge : null),
+        h("span", { class: "shell-nav__label" }, v.label, v.view === BADGE_VIEW ? els.badgeSr : null)
       )
     );
     nav.textContent = "";
@@ -347,21 +350,19 @@
   function updateBadge() {
     const badge = els.badge;
     if (!badge) return;
-    const base = (Trip.data.checklist || []).map((i) => i && i.id);
-    const custom = (Trip.store.customItems() || []).map((i) => i && i.id);
-    const ids = [...new Set(base.concat(custom).filter(Boolean))];
+    const ids = [...new Set((Trip.data.bookings || []).map((b) => b && b.id).filter(Boolean))];
     const total = ids.length;
-    const done = ids.filter((id) => Trip.store.isChecked(id)).length;
+    const open = ids.filter((id) => !Trip.store.isBooked(id)).length;
     if (!total) {
       badge.hidden = true;
       els.badgeSr.textContent = "";
       return;
     }
-    const complete = done === total;
+    const complete = open === 0;
     badge.classList.toggle("is-complete", complete);
     if (complete && Trip.icon("check")) badge.innerHTML = Trip.icon("check");
-    else badge.textContent = `${done}/${total}`;
-    els.badgeSr.textContent = complete ? ", all done" : `, ${done} of ${total} done`;
+    else badge.textContent = complete ? "\u2713" : String(open);
+    els.badgeSr.textContent = complete ? ", all booked" : `, ${open} not booked yet`;
     badge.hidden = false;
   }
 
@@ -401,13 +402,13 @@
         safely("day header", () => renderDayHeader(date));
       });
       Trip.on("view:change", ({ view }) => safely("view", () => showView(view)));
-      Trip.on("checklist:change", () => safely("badge", updateBadge));
+      Trip.on("booking:change", () => safely("badge", updateBadge));
       Trip.on("theme:change", ({ theme }) => {
         themeOverride = null;
         safely("theme", () => applyTheme(THEMES.includes(theme) ? theme : "auto"));
       });
       window.addEventListener("storage", (e) => {
-        if (e.key && e.key.indexOf("checklist") !== -1) safely("badge", updateBadge);
+        if (e.key == null || e.key === "prague26:booked") safely("badge", updateBadge);
       });
 
       safely("weather", loadWeather);

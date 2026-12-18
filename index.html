@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>Prague trip</title>
-  <meta name="description" content="Our Prague trip, 18–22 December 2026: the plan for each day, a live map, the checklist and tips.">
+  <meta name="description" content="Our Prague trip, 19–22 December 2026: the plan for each day, a live map, bookings, tickets, budget and tips.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c1326" media="(prefers-color-scheme: dark)">
@@ -47,15 +47,21 @@
       <div id="map" role="region" aria-label="Map of the day"><!-- Map --></div>
       <div id="timeline"><!-- Timeline --></div>
     </section>
-    <section id="view-checklist" data-view="checklist" hidden>
-      <div id="checklist"><!-- Lists --></div>
+    <section id="view-book" data-view="book" hidden>
+      <div id="book"><!-- Lists: reservations with checkboxes + booking links --></div>
+    </section>
+    <section id="view-buy" data-view="buy" hidden>
+      <div id="buy"><!-- Lists: tickets and items to buy, by day, with prices --></div>
+    </section>
+    <section id="view-budget" data-view="budget" hidden>
+      <div id="budget"><!-- Lists: per-day estimated totals for two --></div>
     </section>
     <section id="view-tips" data-view="tips" hidden>
       <div id="tips"><!-- Lists --></div>
     </section>
   </main>
 
-  <nav id="bottom-nav" aria-label="Sections"><!-- Shell: Plan / Checklist / Tips --></nav>
+  <nav id="bottom-nav" aria-label="Sections"><!-- Shell: Plan / Book / Buy / Budget / Tips --></nav>
   <div id="sheet-root"><!-- Sheet: stop detail bottom sheet --></div>
   <div id="toast-root" aria-live="polite"></div>
 

@@ -2,6 +2,15 @@
   now.js: the "Now / Next" card, drawn as a Prague enamel street-name plate,
   and the ONLY owner of navigator.geolocation (emits Trip.setPosition / Trip.setPositionStatus).
   Always about TODAY in Prague time (Trip.time.now()), never the selected day tab.
+
+  - Before the trip: the first stop ("First stop, tomorrow at 10:30"); after it: a goodbye.
+  - Who: "Who's using this phone? Both / Adam / Gal" (Trip.store.setMe) skips the other person's
+    stops. On "both" during a split hour the card shows one person's stop and, below it, the
+    other's ("Gal, 13:45 / Lucerna passage") with its own Navigate.
+  - Time ranges: "Now, until 17:00"; a range is over once its end passes.
+  - "Then" row: what follows the current stop, 15 min ahead (30 for a tram or taxi ride).
+  - "Not booked yet" (stop.booking not ticked) opens the Book view.
+  - Emits target:change {id, state, also: [ids]} (also = the other person's stop during a split).
 */
 (function () {
   "use strict";
@@ -39,24 +48,89 @@
     return m == null ? 1e6 : m;
   };
   const ordered = (day) => day.stops.slice().sort((a, b) => sortKey(a) - sortKey(b));
-  const firstOpen = (day) => ordered(day).find((s) => !Trip.store.isDone(s.id)) || null;
-  /**
-   * First not-done stop of the day, starting from the current time slot: once a later stop's time
-   * has come, earlier stops nobody marked done count as passed, so a forgotten "Done" never pins
-   * the card to the morning. Before the first stop's time this is simply the first not-done stop.
-   */
-  function openFromSlot(day, minutes) {
-    const list = ordered(day);
-    let from = 0;
-    list.forEach((s, i) => { if (sortKey(s) <= minutes) from = i; });
-    return list.slice(from).find((s) => !Trip.store.isDone(s.id)) || null;
-  }
+  /** end of a time range in minutes ("15:00–17:00" -> 1020), or null */
+  const endMinutes = (s) => {
+    const e = Trip.stopEndMinutes ? Trip.stopEndMinutes(s) : Trip.time.toMinutes(s.end);
+    return e != null && e > sortKey(s) ? e : null;
+  };
   const weekday = (date) => Trip.fmt.longDate(date).split(" ")[0];
   function dayDiff(a, b) {
     const [y1, m1, d1] = a.split("-").map(Number);
     const [y2, m2, d2] = b.split("-").map(Number);
     return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 864e5);
   }
+
+  /* ── who: whose phone this is, and the split hour ──────────── */
+  const ME_OPTIONS = [["both", "Both"], ["adam", "Adam"], ["gal", "Gal"]];
+  const PEOPLE = ["adam", "gal"];
+  const whoKey = (s) => (s && s.who ? String(s.who).trim().toLowerCase() : "");
+  const whoName = (key) => (key ? key.charAt(0).toUpperCase() + key.slice(1) : "");
+  function me() {
+    let m = "both";
+    try { m = Trip.store.me ? Trip.store.me() : "both"; } catch (_) { /* old core: everyone */ }
+    return ME_OPTIONS.some((o) => o[0] === m) ? m : "both";
+  }
+  /** is this stop on this person's plan? ("both" = everything) */
+  const forPerson = (s, person) => !s.who || person === "both" || whoKey(s) === person;
+  const dayHasWho = (day) => !!(day && day.stops.some((s) => s.who));
+
+  /**
+   * The plans to follow on a day. One list normally (filtered to this phone's person); while the
+   * phone is set to "both" and the day splits up, one list per person, so a split hour isn't read
+   * as one long chain of stops (Gal's 14:10 must not make Adam's 13:45 count as passed).
+   */
+  function tracks(day) {
+    const list = ordered(day);
+    const m = me();
+    if (m !== "both") return [{ person: m, stops: list.filter((s) => forPerson(s, m)) }];
+    if (!list.some((s) => s.who)) return [{ person: "", stops: list }];
+    return PEOPLE.map((p) => ({ person: p, stops: list.filter((s) => forPerson(s, p)) }));
+  }
+
+  /**
+   * First open stop of a plan, starting from the current time slot: once a later stop's time has
+   * come, earlier stops nobody marked done count as passed, so a forgotten "Done" never pins the
+   * card to the morning. A stop with an end time ("15:00–17:00") is over once that time passes.
+   * Before the first stop's time (or minutes = -1) this is simply the first not-done stop.
+   */
+  function openFrom(list, minutes) {
+    let from = 0;
+    list.forEach((s, i) => { if (sortKey(s) <= minutes) from = i; });
+    return list.slice(from).find((s) => {
+      if (Trip.store.isDone(s.id)) return false;
+      const e = endMinutes(s);
+      return e == null || minutes < e;
+    }) || null;
+  }
+
+  /**
+   * {main, also, then}, each {stop, person}: the target; the other person's stop during a split hour
+   * (phone set to "both"); and the stop(s) right after the target, for the "Then" heads-up.
+   */
+  function pick(day, minutes) {
+    const per = tracks(day).map((t) => ({ t, s: openFrom(t.stops, minutes) }));
+    const found = new Map();
+    for (const { t, s } of per) {
+      if (s && !found.has(s.id)) found.set(s.id, { stop: s, person: whoKey(s) || t.person });
+    }
+    const pos = (s) => day.stops.indexOf(s);
+    const list = [...found.values()].sort((a, b) => sortKey(a.stop) - sortKey(b.stop) || pos(a.stop) - pos(b.stop));
+    const main = list[0] || null;
+
+    const then = new Map();
+    if (main) {
+      for (const { t, s } of per) {
+        if (!s || s.id !== main.stop.id) continue;
+        const n = t.stops.slice(t.stops.indexOf(s) + 1).find((x) => !Trip.store.isDone(x.id));
+        if (n && !then.has(n.id)) then.set(n.id, { stop: n, person: whoKey(n) });
+      }
+    }
+    return { main, also: list.slice(1), then: [...then.values()] };
+  }
+  /** minutes ahead that the following stop gets a "Then" row (more for a tram or taxi ride) */
+  const leadMinutes = (s) => (s.mode === "tram" || s.mode === "taxi" ? 30 : 15);
+  /** a day's first stop for this phone (done or not) */
+  const firstMine = (day) => ordered(day).find((s) => forPerson(s, me())) || null;
 
   /* ── what is the target right now? ─────────────────────────── */
   function compute() {
@@ -67,19 +141,28 @@
     const last = days[days.length - 1];
 
     if (now.date < first.date) {
-      const stop = firstOpen(first) || ordered(first)[0] || null;
-      return { kind: "before", now, day: first, stop, state: stop ? "next" : null };
+      const p = pick(first, -1);
+      const stop = p.main ? p.main.stop : firstMine(first);
+      return { kind: "before", now, day: first, stop, also: p.main ? p.also : [], state: stop ? "next" : null };
     }
     if (now.date > last.date) return { kind: "after", now, state: null };
 
     const day = Trip.getDay(now.date);
-    const stop = day ? openFromSlot(day, now.minutes) : null;
-    if (!stop) {
+    const p = day ? pick(day, now.minutes) : { main: null, also: [] };
+    if (!p.main) {
       const nextDay = days.find((d) => d.date > now.date) || null;
-      return { kind: "done", now, day, nextDay, nextStop: nextDay ? ordered(nextDay)[0] || null : null, state: null };
+      const np = nextDay ? pick(nextDay, -1) : null;
+      const nextStop = np && np.main ? np.main.stop : nextDay ? firstMine(nextDay) : null;
+      return { kind: "done", now, day, nextDay, nextStop, state: null };
     }
+    const stop = p.main.stop;
     const m = sortKey(stop);
-    return { kind: "trip", now, day, stop, state: now.minutes >= m ? "now" : "next", until: m - now.minutes };
+    const state = now.minutes >= m ? "now" : "next";
+    // While at a stop, a heads-up for what follows soon ("Then, 19:00: Dinner at Linh"); not during a split.
+    const then = state === "now" && !p.also.length
+      ? p.then.filter((t) => sortKey(t.stop) - now.minutes <= leadMinutes(t.stop))
+      : [];
+    return { kind: "trip", now, day, stop, also: p.also, then, state, until: m - now.minutes };
   }
 
   /* ── distance line ─────────────────────────────────────────── */
@@ -118,10 +201,114 @@
       corner || h("span", { class: "now-time now-time--empty" }));
   }
 
-  function timeCorner(main, small, quiet) {
+  function timeCorner(main, small, quiet, end) {
     return h("p", { class: "now-time" + (quiet ? " now-time--small" : "") },
       small ? h("span", { class: "now-time__day" }, small) : null,
-      h("span", { class: "now-time__main" }, main));
+      h("span", { class: "now-time__main" }, main, end ? h("span", { class: "now-time__end" }, `–${end}`) : null));
+  }
+
+  /** the stop's time for the corner: "10:30", "15:00–17:00" (end smaller) or "Evening" */
+  function stopCorner(stop, small) {
+    const t = Trip.stopTime(stop);
+    if (stop.label || !t) return timeCorner(stop.label || t || "", small);
+    return timeCorner(t, small, false, endMinutes(stop) != null ? stop.end : null);
+  }
+
+  /** "Adam" / "Gal" chip (shared .who-chip from base.css) */
+  function whoChip(key) {
+    const known = PEOPLE.includes(key);
+    return h("span", { class: "who-chip now-chip" + (known ? ` who-chip--${key}` : "") }, whoName(key));
+  }
+
+  /** small "Not booked yet" link to the Book view, if the stop's booking isn't ticked */
+  function bookingLink(stop, dataKey) {
+    if (!stop.booking || !Trip.store.isBooked || Trip.store.isBooked(stop.booking)) return null;
+    const b = (Trip.data.bookings || []).find((x) => x.id === stop.booking);
+    if (!b) return null;
+    return h("p", { class: "now-book" },
+      h("button", {
+        type: "button", class: "now-book__btn", "data-key": dataKey || "book",
+        "aria-label": `Not booked yet: ${b.title || stop.name}. Open Book`,
+        onclick: () => Trip.setView("book"),
+      }, ico("book"), h("span", null, "Not booked yet"), ico("chevron-right", "now-book__chev")));
+  }
+
+  /**
+   * A compact second stop under the main one, with its own Navigate:
+   *   kind "branch": split hour, phone set to "both": the other person's stop ("Gal, 13:45 / Lucerna passage")
+   *   kind "then":   what follows soon after the current stop ("Then, 19:00 / Dinner at Linh")
+   */
+  function sideRow(kind, t, i) {
+    const s = t.stop;
+    const person = t.person;
+    const when = Trip.stopTimeLabel(s);
+    const meta = kind === "then" ? `Then, ${/^\d/.test(when) ? when : when.toLowerCase()}` : when;
+    const key = `${kind}-${i}`;
+    return h("div", { class: `now-side now-side--${kind}` },
+      h("button", {
+        type: "button", class: "now-side__name", "data-key": key,
+        "aria-label": `${person ? whoName(person) + ", " : ""}${meta}: ${s.name}, show details`,
+        onclick: () => Trip.openStop(s.id),
+      },
+        h("span", { class: "now-side__meta" }, person ? whoChip(person) : null, meta),
+        h("span", { class: "now-side__stop" }, s.name)),
+      h("a", {
+        class: "btn btn--secondary now-side__nav", href: Trip.links.navigate(s),
+        target: "_blank", rel: "noopener", "data-key": `${key}-nav`,
+        "aria-label": `Navigate to ${s.name}`,
+      }, ico("navigate"), "Navigate"),
+      bookingLink(s, `${key}-book`));
+  }
+
+  /** phone set to "both", the split hour starts soon: one quiet note instead of two rows */
+  function splitNote(list) {
+    const t = Trip.stopTime(list[0].stop) || Trip.stopTimeLabel(list[0].stop);
+    return h("div", { class: "now-side now-side--split" },
+      h("p", { class: "now-side__meta" }, `Then, ${t}, you split up`),
+      h("ul", { class: "now-side__people", role: "list" },
+        list.map((x) => h("li", { class: "now-side__person" },
+          x.person ? whoChip(x.person) : null,
+          h("button", {
+            type: "button", class: "now-side__link", "data-key": `split-${x.stop.id}`,
+            "aria-label": `${x.person ? whoName(x.person) + ": " : ""}${x.stop.name}, show details`,
+            onclick: () => Trip.openStop(x.stop.id),
+          }, x.stop.name)))));
+  }
+
+  function thenRows(list) {
+    if (list.length > 1) return splitNote(list);
+    // On Adam's or Gal's own phone every solo stop is theirs: no chip needed.
+    return list.map((t, i) => sideRow("then", me() === "both" ? t : { stop: t.stop, person: "" }, i));
+  }
+
+  /** "Who's using this phone? Both / Adam / Gal": only where it changes something (or once it's set) */
+  function showWho(vm) {
+    if (!Trip.store.setMe) return false;
+    if (me() !== "both") return true;
+    if (vm.kind === "before") return (Trip.days || []).some(dayHasWho);
+    if (vm.kind === "trip") return dayHasWho(vm.day);
+    if (vm.kind === "done") return dayHasWho(vm.day) || dayHasWho(vm.nextDay);
+    return false;
+  }
+
+  function whoRow() {
+    const m = me();
+    return h("div", { class: "now-who", role: "radiogroup", "aria-labelledby": "now-who-label" },
+      h("span", { class: "now-who__label", id: "now-who-label" }, "Who’s using this phone?"),
+      h("div", { class: "now-who__seg" },
+        ME_OPTIONS.map(([value, text]) =>
+          h("label", { class: `now-who__opt now-who__opt--${value}` + (value === m ? " is-on" : "") },
+            h("input", {
+              type: "radio", name: "now-who", value, class: "now-who__input", "data-key": `who-${value}`,
+              checked: value === m,
+              onchange: () => { if (me() !== value) Trip.store.setMe(value); },
+            }),
+            h("span", { class: "now-who__txt" }, text)))));
+  }
+
+  /** the quiet footer: location status, then the who switch */
+  function footer(vm) {
+    return [locationRow(), showWho(vm) ? whoRow() : null];
   }
 
   /** the stop name, big; tapping it opens the sheet */
@@ -138,11 +325,13 @@
         h("span", { class: "now-name__last" }, lastWord, ico("chevron-right", "now-name__chev"))));
   }
 
-  function stateLine(key, rest, optional) {
+  function stateLine(key, rest, stop) {
+    const who = stop ? whoKey(stop) : "";
     return h("p", { class: "now-state" },
       h("span", { class: "now-state__key" }, key),
       rest ? h("span", { class: "now-state__rest" }, rest) : null,
-      optional ? h("span", { class: "tag now-tag" }, "Optional") : null);
+      who ? whoChip(who) : null,
+      stop && stop.optional ? h("span", { class: "tag now-tag" }, "Optional") : null);
   }
 
   function distanceLine(stop) {
@@ -235,7 +424,7 @@
     const flightUnset = stop.flight && Trip.stopMinutes(stop) == null;
     const corner = flightUnset
       ? h("p", { class: "now-time now-time--icon" }, ico("plane"), h("span", { class: "sr-only" }, "Flight day"))
-      : timeCorner(stop.label || Trip.stopTime(stop) || "");
+      : stopCorner(stop);
 
     let key = vm.state === "now" ? "Now" : "Next";
     let rest = "";
@@ -243,6 +432,9 @@
     if (stop.label && t) {
       rest = vm.state === "now" ? `from about ${t}` : `from about ${t} (in ${Trip.fmt.minutes(vm.until)})`;
       key += ",";
+    } else if (vm.state === "now" && endMinutes(stop) != null) {
+      key += ",";
+      rest = `until ${stop.end}`;
     } else if (vm.state === "next" && !flightUnset) {
       key += ",";
       rest = `in ${Trip.fmt.minutes(vm.until)}`;
@@ -251,11 +443,14 @@
     return [
       top(stop.district, corner),
       nameButton(stop),
-      stateLine(key, rest, stop.optional),
+      stateLine(key, rest, stop),
+      bookingLink(stop),
       stop.flight ? flightBlock(stop) : null,
       distanceLine(stop),
       h("div", { class: "now-actions" }, navigateButton(stop), doneButton(stop)),
-      locationRow(),
+      (vm.also || []).map((t, i) => sideRow("branch", t, i)),
+      thenRows(vm.then || []),
+      footer(vm),
     ];
   }
 
@@ -263,17 +458,19 @@
     const stop = vm.stop;
     const days = dayDiff(vm.now.date, vm.day.date);
     const t = Trip.stopTimeLabel(stop);
-    const when = days === 1 ? "tomorrow" : weekday(vm.day.date);
+    const when = days === 1 ? "tomorrow" : days < 7 ? weekday(vm.day.date) : Trip.fmt.longDate(vm.day.date);
     const rest = /^\d/.test(t) ? `${when} at ${t}` : `${when}, ${t.toLowerCase()}`;
     return [
-      top(stop.district, timeCorner(stop.label || Trip.stopTime(stop) || "", vm.day.tab)),
+      top(stop.district, stopCorner(stop, vm.day.tab)),
       nameButton(stop),
-      stateLine("Next,", rest, stop.optional),
-      h("p", { class: "now-note" }, `Trip starts ${Trip.fmt.longDate(vm.day.date)}`),
+      stateLine("First stop,", rest, stop),
+      days > 1 ? h("p", { class: "now-note" }, `The trip starts in ${days} days.`) : null,
+      bookingLink(stop),
       stop.flight ? flightBlock(stop) : null,
       distanceLine(stop),
       h("div", { class: "now-actions now-actions--single" }, navigateButton(stop)),
-      locationRow(),
+      (vm.also || []).map((t, i) => sideRow("branch", t, i)),
+      footer(vm),
     ];
   }
 
@@ -299,6 +496,7 @@
       parts.push(h("p", { class: "now-note now-note--big" },
         flying ? "Have a good flight home." : "That was the last day of the trip."));
     }
+    if (showWho(vm)) parts.push(whoRow());
     return parts;
   }
 
@@ -333,7 +531,8 @@
     let msg = "";
     if (vm.kind === "trip") {
       msg = vm.state === "now" ? `Now: ${vm.stop.name}` : `Next: ${vm.stop.name}, in ${Trip.fmt.minutes(vm.until)}`;
-    } else if (vm.kind === "before" && vm.stop) msg = `Next: ${vm.stop.name}`;
+      for (const t of vm.also || []) msg += `. ${t.person ? whoName(t.person) + ": " : ""}${t.stop.name}`;
+    } else if (vm.kind === "before" && vm.stop) msg = `First stop: ${vm.stop.name}`;
     else if (vm.kind === "done") msg = "That’s everything for today";
     else msg = "The trip is over";
     if (live && msg) live.textContent = msg;
@@ -352,9 +551,13 @@
       console.error("[Now] compute failed", err);
       return;
     }
-    const target = vm.stop && vm.state ? { stop: vm.stop, state: vm.state } : null;
+    const target = vm.stop && vm.state
+      ? { stop: vm.stop, state: vm.state, also: (vm.also || []).map((t) => t.stop) }
+      : null;
     current = target;
-    const key = target ? `${target.stop.id}|${target.state}` : `|${vm.kind}`;
+    const key = target
+      ? `${target.stop.id}|${target.state}|${target.also.map((s) => s.id).join(",")}`
+      : `|${vm.kind}`;
     const changed = key !== lastKey;
 
     const plate = build(vm);
@@ -376,8 +579,17 @@
       const first = lastKey === null;   // the first render is not announced
       lastKey = key;
       if (!first) announce(vm);
-      Trip.emit("target:change", { id: target ? target.stop.id : null, state: target ? target.state : null });
+      emitTarget();
     }
+  }
+
+  /** target:change {id, state, also: [ids of the other person's stop during a split hour]} */
+  function emitTarget() {
+    Trip.emit("target:change", {
+      id: current ? current.stop.id : null,
+      state: current ? current.state : null,
+      also: current ? current.also.map((s) => s.id) : [],
+    });
   }
 
   function markDone(stop) {
@@ -515,16 +727,20 @@
 
       Trip.on("done:change", () => { animateNext = true; render(); });
       Trip.on("flight:change", () => { editingFlight = false; render(true); });
+      Trip.on("me:change", () => { animateNext = true; render(true); });
+      Trip.on("booking:change", () => render());
       Trip.on("position", () => render());
       Trip.on("position:status", () => render());
       Trip.on("day:select", () => {
         render();
         // Timeline re-renders on day:select after us: hand it the current target again.
-        setTimeout(() => {
-          Trip.emit("target:change", { id: current ? current.stop.id : null, state: current ? current.state : null });
-        }, 0);
+        setTimeout(emitTarget, 0);
       });
       Trip.on("position:request", () => Geo.request(false));
+      // Another tab changed done / booked / me / flight: catch up.
+      window.addEventListener("storage", (e) => {
+        if (!e.key || e.key.startsWith("prague26:")) render();
+      });
 
       render(true);
       setInterval(() => render(), TICK_MS);
@@ -537,9 +753,9 @@
       }
     },
 
-    /** {stop, state: "now" | "next"} or null */
+    /** {stop, state: "now" | "next", also: [the other person's stop during a split hour]} or null */
     target() {
-      return current ? { stop: current.stop, state: current.state } : null;
+      return current ? { stop: current.stop, state: current.state, also: current.also.slice() } : null;
     },
   };
 })();
