@@ -37,7 +37,6 @@
   let lastKey = null;    // "id|state" of the last emitted target
   let current = null;    // {stop, state} or null
   let animateNext = false;
-  let editingFlight = false;
   let lastDoneAt = 0;    // guards against a double tap marking two stops done
 
   /* ── small helpers ─────────────────────────────────────────── */
@@ -251,13 +250,27 @@
         onclick: () => Trip.openStop(s.id),
       },
         h("span", { class: "now-side__meta" }, person ? whoChip(person) : null, meta),
-        h("span", { class: "now-side__stop" }, s.name)),
-      h("a", {
-        class: "btn btn--secondary now-side__nav", href: Trip.links.navigate(s),
-        target: "_blank", rel: "noopener", "data-key": `${key}-nav`,
-        "aria-label": `Navigate to ${s.name}`,
-      }, ico("navigate"), "Navigate"),
+        h("span", { class: "now-side__stop" }, s.name),
+        kind === "branch" ? sideDistance(s) : null),
+      h("div", { class: "now-side__acts" },
+        h("a", {
+          class: "btn btn--secondary now-side__nav", href: Trip.links.navigate(s),
+          target: "_blank", rel: "noopener", "data-key": `${key}-nav`,
+          "aria-label": `Navigate to ${s.name}`,
+        }, ico("navigate"), "Navigate"),
+        kind === "branch" ? h("button", {
+          type: "button", class: "btn btn--secondary now-side__done", "data-key": `${key}-done`,
+          "aria-label": `Done: ${s.name}`, onclick: () => markDone(s),
+        }, ico("check"), h("span", { class: "sr-only" }, "Done")) : null),
       bookingLink(s, `${key}-book`));
+  }
+
+  /** "650 m away" under the other person's stop (only with a live position) */
+  function sideDistance(s) {
+    const o = origin();
+    if (!o.mine) return null;
+    const d = Trip.geo.distance(o, Trip.point(s));
+    return h("span", { class: "now-side__dist" }, d < NEAR_M ? "You’re here" : `${Trip.fmt.distance(d)} away`);
   }
 
   /** phone set to "both", the split hour starts soon: one quiet note instead of two rows */
@@ -286,8 +299,8 @@
     if (!Trip.store.setMe) return false;
     if (me() !== "both") return true;
     if (vm.kind === "before") return (Trip.days || []).some(dayHasWho);
-    if (vm.kind === "trip") return dayHasWho(vm.day);
-    if (vm.kind === "done") return dayHasWho(vm.day) || dayHasWho(vm.nextDay);
+    // set it up any time before the split hour, not only on that day
+    if (vm.kind === "trip" || vm.kind === "done") return (Trip.days || []).some((d) => d.date >= vm.now.date && dayHasWho(d));
     return false;
   }
 
@@ -348,6 +361,21 @@
     }, ico("navigate"), "Navigate");
   }
 
+  /** "Next 4 stops in Google Maps": a walking route through the coming stops, from where you are */
+  function routeLink(vm) {
+    if (!vm.day || !Trip.links.route) return null;
+    const both = me() === "both";
+    const list = ordered(vm.day).filter((s) =>
+      forPerson(s, me()) && (!both || !s.who || s === vm.stop) && !Trip.store.isDone(s.id));
+    const i = list.indexOf(vm.stop);
+    const r = Trip.links.route(i >= 0 ? list.slice(i) : list);
+    if (!r || r.stops.length < 2) return null;
+    return h("a", {
+      class: "now-route", href: r.url, target: "_blank", rel: "noopener", "data-key": "route",
+      "aria-label": `Walking route through the next ${r.stops.length} stops in Google Maps`,
+    }, ico("map"), h("span", null, `Walk the next ${r.stops.length} stops in Google Maps`), ico("external", "now-route__ext"));
+  }
+
   function doneButton(stop) {
     return h("button", {
       type: "button", class: "btn btn--secondary now-btn", "data-key": "done",
@@ -356,41 +384,35 @@
     }, ico("check"), "Done");
   }
 
-  /** flight stop: ask for the flight time, or say when to leave */
+  /** flight stop: say when to leave; the flight time itself is set in the timeline (one control, 24 h) */
   function flightBlock(stop) {
     const flight = Trip.store.flightTime();
-    if (flight && !editingFlight) {
+    const goSet = () => {
+      const day = (Trip.days || []).find((d) => d.stops.includes(stop));
+      if (day && Trip.selectDay) Trip.selectDay(day.date);
+      requestAnimationFrame(() => {
+        const el = document.getElementById("tl-flight-input");
+        if (!el) return;
+        el.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+        el.focus({ preventScroll: true });
+      });
+    };
+    if (flight) {
       return h("div", { class: "now-flight now-flight--set" },
         h("p", { class: "now-flight__text" },
           ico("plane"), `Leave by ${Trip.stopTime(stop)} (${Trip.leaveBefore(stop) / 60} h before your ${flight} flight)`),
         h("button", {
-          type: "button", class: "btn btn--ghost now-flight__change", "data-key": "flight-change",
-          onclick: () => { editingFlight = true; render(true); focusKey("flight-input"); },
+          type: "button", class: "btn btn--ghost now-flight__change", "data-key": "flight-change", onclick: goSet,
         }, "Change flight time"));
     }
-    const input = h("input", {
-      type: "time", class: "now-flight__input", id: "now-flight-time", "data-key": "flight-input",
-      value: flight || "", required: true,
-    });
-    const save = () => {
-      const v = input.value;
-      if (!/^\d{2}:\d{2}$/.test(v)) { input.focus(); return; }
-      editingFlight = false;
-      if (v !== Trip.store.flightTime()) Trip.store.setFlightTime(v);
-      else render(true);
-    };
-    return h("form", {
-      class: "now-flight", novalidate: true,
-      onsubmit: (e) => { e.preventDefault(); save(); },
-    },
-      h("label", { class: "now-flight__label", for: "now-flight-time" }, ico("plane"), "Flight departs at"),
-      h("div", { class: "now-flight__row" },
-        input,
-        h("button", { type: "submit", class: "btn btn--secondary now-flight__save", "data-key": "flight-save" }, "Save")),
-      h("p", { class: "now-flight__hint" }, `We’ll show when to leave: ${Trip.leaveBefore(stop) / 60} hours before.`));
+    return h("div", { class: "now-flight" },
+      h("p", { class: "now-flight__hint" }, ico("plane"),
+        `Add your flight time and we’ll show when to leave (${Trip.leaveBefore(stop) / 60} h before).`),
+      h("button", {
+        type: "button", class: "btn btn--secondary now-flight__change", "data-key": "flight-set", onclick: goSet,
+      }, "Set flight time"));
   }
 
-  /** location status row (reserved height, so nothing jumps) */
   function locationRow() {
     const status = Trip.state.positionStatus;
     const has = !!Trip.state.position;
@@ -448,6 +470,7 @@
       stop.flight ? flightBlock(stop) : null,
       distanceLine(stop),
       h("div", { class: "now-actions" }, navigateButton(stop), doneButton(stop)),
+      routeLink(vm),
       (vm.also || []).map((t, i) => sideRow("branch", t, i)),
       thenRows(vm.then || []),
       footer(vm),
@@ -726,7 +749,7 @@
       }
 
       Trip.on("done:change", () => { animateNext = true; render(); });
-      Trip.on("flight:change", () => { editingFlight = false; render(true); });
+      Trip.on("flight:change", () => render(true));
       Trip.on("me:change", () => { animateNext = true; render(true); });
       Trip.on("booking:change", () => render());
       Trip.on("position", () => render());

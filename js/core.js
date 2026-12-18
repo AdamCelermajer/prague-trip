@@ -217,27 +217,97 @@
   };
 
   /* ── links ─────────────────────────────────────────────────── */
+  const GM = "https://www.google.com/maps";
+  const TRAVEL = { walk: "walking", tram: "transit", taxi: "driving" };
+  const ll = (p) => `${p.lat},${p.lng}`;
+  /** the Google Maps text for a stop: its name + address query (resolves the real venue) */
+  const placeText = (stop) => (stop.home ? DATA.home.maps : stop.maps) || null;
+
   Trip.links = {
-    /** Google Maps directions from the current location: walking for walk stops, transit for tram/taxi */
+    /** Google Maps directions from the current location.
+        walk -> walking, tram -> transit, taxi -> driving. Destination = the venue query (shows its name),
+        falling back to the coordinates. */
     navigate(stop) {
-      const p = Trip.point(stop);
-      const mode = stop.mode === "walk" ? "walking" : "transit";
-      return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=${mode}`;
+      const mode = TRAVEL[stop.mode] || "walking";
+      const dest = placeText(stop) || ll(Trip.point(stop));
+      return `${GM}/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=${mode}`;
     },
     /** Google Maps place search (shows the place card with hours) */
     maps(stop) {
-      const q = stop.home ? DATA.home.maps : stop.maps || `${stop.name}, Prague`;
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+      const q = placeText(stop) || `${stop.name}, Prague`;
+      return `${GM}/search/?api=1&query=${encodeURIComponent(q)}`;
     },
     mapsQuery(q) {
-      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+      return `${GM}/search/?api=1&query=${encodeURIComponent(q)}`;
     },
     /** Google Images search */
     images(stop) {
       const q = stop.home ? "Masná street Prague Old Town" : `${stop.name} Prague`;
       return `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}`;
     },
+    /**
+      Google Maps directions for a list of stops, split so every link works on a phone:
+      - Google ignores waypoints in transit mode, so a tram or taxi leg is its own single-destination link
+        (taxi -> driving, tram -> transit);
+      - walking stops are grouped, at most 3 waypoints + destination per link (the mobile limit);
+      - consecutive stops at the same place (< 60 m, e.g. ping pong then wellness) count once.
+      opts.from: a stop or {lat,lng} where the first link starts; omit to start from the phone's location.
+      Returns [{url, mode: "walking"|"transit"|"driving", stops: [...]}].
+    */
+    routeBlocks(stops, opts) {
+      const o = opts || {};
+      const list = [];
+      for (const s of stops || []) {
+        const prev = list[list.length - 1];
+        if (prev && Trip.geo.distance(Trip.point(prev), Trip.point(s)) < 60) continue;
+        list.push(s);
+      }
+      const dir = (origin, chunk, mode) => {
+        const dest = chunk[chunk.length - 1];
+        const destText = placeText(dest) || ll(Trip.point(dest));
+        let url = `${GM}/dir/?api=1`;
+        if (origin) url += `&origin=${encodeURIComponent(ll(origin.lat != null ? origin : Trip.point(origin)))}`;
+        url += `&destination=${encodeURIComponent(destText)}`;
+        const way = chunk.slice(0, -1).map((s) => ll(Trip.point(s))).join("|");
+        if (way) url += `&waypoints=${encodeURIComponent(way)}`;
+        return `${url}&travelmode=${mode}`;
+      };
+      const blocks = [];
+      let origin = o.from || null;
+      let i = 0;
+      while (i < list.length) {
+        const s = list[i];
+        if (s.mode && s.mode !== "walk") {
+          const mode = TRAVEL[s.mode] || "transit";
+          blocks.push({ url: dir(origin, [s], mode), mode, stops: [s] });
+          origin = s; i++;
+          continue;
+        }
+        const chunk = [s]; i++;
+        while (i < list.length && chunk.length < 4 && !(list[i].mode && list[i].mode !== "walk")) chunk.push(list[i++]);
+        blocks.push({ url: dir(origin, chunk, "walking"), mode: "walking", stops: chunk });
+        origin = chunk[chunk.length - 1];
+      }
+      return blocks;
+    },
+    /** the first routeBlocks link from the phone's location: "next stops in Google Maps" */
+    route(stops) {
+      return Trip.links.routeBlocks(stops)[0] || null;
+    },
   };
+
+  /* Installed iOS home-screen app: a target="_blank" Google Maps link opens a sandboxed in-app browser
+     (consent wall, no location) instead of the Google Maps app. Open such links in the top window
+     so iOS hands them to the app. Android and normal browsers keep the new tab. */
+  Trip.isStandalone = () =>
+    navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  document.addEventListener("click", (e) => {
+    const a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || navigator.standalone !== true) return;
+    if (/^https:\/\/(www\.)?google\.[a-z.]+\/(maps|search)/.test(a.href) && a.target === "_blank") {
+      a.target = "_top";
+    }
+  }, true);
 
   /* ── geo + formatting ──────────────────────────────────────── */
   Trip.geo = {

@@ -230,7 +230,7 @@
           id: `shell-tab-${day.date}`,
           class: "shell-tab",
           "aria-selected": "false",
-          "aria-controls": "day-header",
+          "aria-controls": "day-header map timeline",
           tabindex: "-1",
           dataset: { date: day.date },
           onclick: () => Trip.selectDay(day.date),

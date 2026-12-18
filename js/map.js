@@ -5,14 +5,24 @@
   - day:select  -> numbered stop tags, the home tag, the day's route, then the first view:
                    all stops if they fit without crowding, else the stops around the next one
                    (now/next target, or the first stop), with a "Show all stops" button
-  - tags        -> stops at the same place share one tag ("5–6 Infinit Step"); a stop for one
+  - basemap     -> OpenStreetMap raster tiles at once; then MapLibre GL + OpenFreeMap vector tiles are
+                   loaded in the background and replace them (light "positron" / dark "fiord", switched on
+                   theme:change). No WebGL, CDN down, or no style within 6 s: the raster tiles stay (crisp
+                   whole zooms, dark mode by an inverted filter).
+  - tags        -> stops within 50 m share one tag ("5–6 Infinit Step"); a stop for one
                    person only carries a who chip ("Adam" / "Gal")
-  - labels      -> greedy collision-free placement in pixel space (re-run on zoom / resize / font load)
+  - labels      -> greedy collision-free placement in pixel space (re-run on zoom / resize / font load).
+                   Zoomed out ("Show all stops", or below zoom 15) only the number plates show, plus the
+                   label of the now/next and the opened stop. A label never covers a plate or a map control:
+                   it is left out instead.
+  - Google Maps -> "Route in Google Maps" button (bottom right): the next stops of this day for this
+                   phone, from where you are (Trip.links.route); another day: its first stops from the apartment
   - routes      -> walk legs: straight lines first, then FOSSGIS walking geometry (cached 30 days in
                    Trip.store); tram / taxi legs: dashed straight lines. During a split hour each person's
                    branch is its own line: shared stop -> branch -> next shared stop.
   - me:change   -> the other person's stops and legs are dimmed (no label)
-  - stop:open / stop:close / target:change / done:change -> marker states
+  - stop:open / stop:close / target:change / done:change -> marker states (target:change.also: the
+                   other person's stop during a split hour is highlighted too, in their colour)
   - position / position:status -> blue dot, accuracy circle, "Show my location" button
 */
 (function () {
@@ -31,6 +41,20 @@
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
   };
+  /* Vector basemap: OpenFreeMap (keyless) drawn by MapLibre GL inside Leaflet (maplibre-gl-leaflet), so markers,
+     lines and panes stay Leaflet's. Pinned versions from jsDelivr; styles, tiles, fonts and sprites all come
+     from tiles.openfreemap.org. Loaded lazily after the first paint; never required. */
+  const VECTOR = {
+    css: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css",
+    js: "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js",
+    plugin: "https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js",
+    light: "https://tiles.openfreemap.org/styles/positron",
+    dark: "https://tiles.openfreemap.org/styles/fiord",
+    timeout: 6000,                           // no map drawn by then: keep the raster tiles
+    attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> ' +
+      '&copy; <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> ' +
+      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+  };
   const ROUTER = "https://routing.openstreetmap.de/routed-foot/route/v1/driving/";
   const ROUTE_TTL = 30 * 24 * 3600 * 1000;   // 30 days
   const ROUTE_TIMEOUT = 8000;
@@ -47,7 +71,9 @@
   const FOCUS_MAX = 7;                       // ...(more to finish a split hour), never more than 7...
   const FOCUS_RADIUS = 1200;                 // ...and only stops within 1.2 km of the focus stop
   const SINGLE_ZOOM = 15.5;                  // close-up of a single place
-  const SAME_PLACE = 12;                     // m: stops closer than this share one tag
+  const SAME_PLACE = 50;                     // m: stops closer than this share one tag (Infinit Step: 28 m)
+  const COMPACT_ZOOM = 15;                   // below this (or in "Show all stops"): plates only, few labels
+  const CALLOUT_MAX = 64;                    // px: zoomed out, a crowded plate moves at most this far, else a dot
   const LABEL_GAP = 3;                       // px between plate and label
   const PLATE_GAP = 2;                       // px plates must keep from each other to stay on their point
   const DEBUG = Trip.params.has("mapdebug");
@@ -100,6 +126,14 @@
     gen: 0,            // bumps on every day redraw (stale router answers are ignored)
     openId: null,
     targetId: null,
+    targetAlso: [],    // the other person's now/next stop during a split hour (target:change.also)
+    raster: null,      // the OSM tile layer (first paint, and the fallback)
+    gl: null,          // the MapLibre layer once loading started
+    glStyle: null,
+    vector: "off",     // "off" | "loading" | "on" | "failed"
+    vectorTimer: 0,
+    gmaps: null,       // "Route in Google Maps" link
+    gmapsHint: null,
     locatePending: false,
     needsFit: false,   // false, or the fit mode to run once the map has a size
     viewMode: "all",   // "all" | "focus" (stops around the next one) | "free" (moved by hand)
@@ -131,12 +165,22 @@
     Trip.on("stop:open", safe((d) => openStop(d.id)));
     Trip.on("stop:close", safe(() => { S.openId = null; applyStates(); }));
     Trip.on("target:change", safe((d) => {
+      d = d || {};
       S.targetId = d.id || null; S.targetState = d.state || null;
+      S.targetAlso = Array.isArray(d.also) ? d.also.filter((id) => typeof id === "string" && id !== S.targetId) : [];
       applyStates();
       followPlan();
+      updateRouteButton();
     }));
-    Trip.on("done:change", safe(() => applyStates()));
-    Trip.on("me:change", safe(() => { applyStates(); applyLegStates(); followPlan(); }));
+    Trip.on("done:change", safe(() => { applyStates(); updateRouteButton(); }));
+    Trip.on("me:change", safe(() => { applyStates(); applyLegStates(); updateLegend(S.legs); followPlan(); updateRouteButton(); }));
+    // theme:change: shell.js sets data-theme in its own listener; read it once that has run
+    Trip.on("theme:change", safe(() => setTimeout(safe(applyVectorTheme), 0)));
+    if (window.matchMedia) {
+      const mq = matchMedia("(prefers-color-scheme: dark)");
+      const onScheme = safe(applyVectorTheme);
+      if (mq.addEventListener) mq.addEventListener("change", onScheme); else if (mq.addListener) mq.addListener(onScheme);
+    }
     Trip.on("position", safe(onPosition));
     Trip.on("position:status", safe((d) => updateLocateButton(d.status)));
 
@@ -180,9 +224,11 @@
 
   /* ── map, tiles, controls ──────────────────────────────────── */
   function createMap() {
+    const vectorLikely = vectorWanted();
     const map = (S.map = L.map(S.el, {
       zoomControl: false,
-      zoomSnap: 0.25,
+      // vector tiles are sharp at any zoom; raster tiles only at whole zooms (set to 1 if vector fails)
+      zoomSnap: vectorLikely ? 0.25 : 1,
       zoomDelta: 1,
       minZoom: 10,
       maxZoom: 19,
@@ -200,17 +246,18 @@
     S.programmatic--;
     if (DEBUG) window.__tripMap = map;
 
-    const tiles = L.tileLayer(TILES.url, {
+    const tiles = (S.raster = L.tileLayer(TILES.url, {
       maxZoom: TILES.maxZoom,
       attribution: TILES.attribution,
       crossOrigin: true,
       keepBuffer: 2,
-    }).addTo(map);
+    })).addTo(map);
     tiles.on("tileload", () => { S.tiles.ok++; showTileNote(false); });
-    tiles.on("tileerror", () => { S.tiles.err++; if (S.tiles.err >= 4 && S.tiles.ok === 0) showTileNote(true); });
+    tiles.on("tileerror", () => { S.tiles.err++; if (S.tiles.err >= 4 && S.tiles.ok === 0 && S.vector !== "on") showTileNote(true); });
 
+    // your position: above the route lines, BELOW the stop plates (markerPane is 600), never takes taps
     const mePane = map.createPane("map-me");
-    mePane.style.zIndex = 650;          // above stop tags, but never takes taps
+    mePane.style.zIndex = 550;
     mePane.style.pointerEvents = "none";
 
     S.routeLayer = L.layerGroup().addTo(map);
@@ -221,6 +268,7 @@
     addLegendControl();
     addNoteControl();
     addFitControl();
+    addRouteControl();                  // bottom right, above the attribution
 
     // Desktop: wheel zoom only once the map has been clicked, so the page keeps scrolling.
     map.on("click", () => map.scrollWheelZoom.enable());
@@ -243,6 +291,166 @@
       })).observe(S.el);
     }
     requestAnimationFrame(safe(refreshSize));
+
+    // the vector basemap: after the first paint, in the background
+    if (vectorLikely) {
+      const start = safe(loadVector);
+      if (document.readyState === "complete") setTimeout(start, 300);
+      else window.addEventListener("load", () => setTimeout(start, 300), { once: true });
+    } else {
+      S.vector = "failed";
+    }
+  }
+
+  /* ── vector basemap (MapLibre GL + OpenFreeMap), raster fallback ── */
+  function hasWebGL() {
+    try {
+      const c = document.createElement("canvas");
+      return !!(window.WebGLRenderingContext && (c.getContext("webgl2") || c.getContext("webgl")));
+    } catch (_) {
+      return false;
+    }
+  }
+  function vectorWanted() {
+    if (Trip.params.has("raster")) return false;        // testing: ?raster
+    return hasWebGL();
+  }
+  function isDark() {
+    const t = document.documentElement.getAttribute("data-theme");
+    if (t === "dark" || t === "light") return t === "dark";
+    return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  const vectorStyle = () => (isDark() ? VECTOR.dark : VECTOR.light);
+
+  function loadAsset(tag, url) {
+    return new Promise((resolve, reject) => {
+      const attr = tag === "script" ? "src" : "href";
+      const old = document.querySelector(`${tag}[${attr}="${url}"]`);
+      if (old && old.dataset.loaded) { resolve(); return; }
+      const el = old || document.createElement(tag);
+      el.addEventListener("load", () => { el.dataset.loaded = "1"; resolve(); }, { once: true });
+      el.addEventListener("error", () => reject(new Error("could not load " + url)), { once: true });
+      if (old) return;
+      if (tag === "script") { el.src = url; el.async = true; el.crossOrigin = "anonymous"; }
+      else { el.rel = "stylesheet"; el.href = url; el.crossOrigin = "anonymous"; }
+      document.head.append(el);
+    });
+  }
+
+  /** the style JSON, tuned for a city walk: street names from zoom 14.5 (positron only names small streets
+      from 16, which left the Old Town blank), and no giant "Prague" label in the middle of the streets */
+  const styleCache = new Map();
+  function fetchStyle(url) {
+    if (!styleCache.has(url)) {
+      const p = fetch(url, { credentials: "omit" })
+        .then((r) => { if (!r.ok) throw new Error("style HTTP " + r.status); return r.json(); })
+        .then(tuneStyle);
+      p.catch(() => styleCache.delete(url));
+      styleCache.set(url, p);
+    }
+    return styleCache.get(url);
+  }
+  function tuneStyle(style) {
+    if (!style || !Array.isArray(style.layers)) throw new Error("bad style");
+    for (const l of style.layers) {
+      const id = String(l.id || "");
+      if (l.type !== "symbol") continue;
+      if (/^highway[-_]name[-_](minor|other)$/.test(id)) l.minzoom = Math.min(l.minzoom == null ? 0 : l.minzoom, 13.5);
+      if (/^highway[-_]name[-_]path$/.test(id)) l.minzoom = Math.min(l.minzoom == null ? 0 : l.minzoom, 14.5);
+      if (/^(label|place)_city/.test(id)) l.maxzoom = Math.min(l.maxzoom == null ? 24 : l.maxzoom, 11);
+    }
+    return style;
+  }
+
+  function loadVector() {
+    if (S.vector !== "off" || !S.map) return;
+    if (navigator.onLine === false) { vectorFailed("offline"); return; }
+    S.vector = "loading";
+    S.vectorTimer = setTimeout(() => vectorFailed("timeout"), VECTOR.timeout);
+    const url = vectorStyle();
+    Promise.all([fetchStyle(url), loadAsset("link", VECTOR.css), loadAsset("script", VECTOR.js)])
+      .then(([style]) => loadAsset("script", VECTOR.plugin).then(() => startVector(url, style)))
+      .catch((err) => vectorFailed(err && err.message));
+  }
+
+  function startVector(url, styleJson) {
+    if (S.vector !== "loading") return;
+    const factory = (window.MaplibreGLLeaflet && window.MaplibreGLLeaflet.maplibreGL) || L.maplibreGL;
+    if (!window.maplibregl || typeof factory !== "function") { vectorFailed("no maplibre"); return; }
+    const gl = factory({
+      style: styleJson,
+      interactive: false,
+      attributionControl: { customAttribution: VECTOR.attribution },
+      fadeDuration: reducedMotion ? 0 : 150,
+    });
+    S.gl = gl;
+    S.glStyle = url;
+    gl.addTo(S.map);
+    if (DEBUG) window.__tripGL = gl;
+    const box = gl.getContainer();
+    if (box) box.classList.add("map-gl", "is-loading");   // hidden until it has drawn: the raster tiles show meanwhile
+    const glMap = gl.getMaplibreMap();
+    if (!glMap) { vectorFailed("no gl map"); return; }
+    let warned = false;
+    glMap.on("error", (ev) => {                           // a failed tile: say it once, quietly
+      if (!warned) { warned = true; console.warn("[Map] vector map:", ev && ev.error && ev.error.message); }
+    });
+    glMap.on("webglcontextlost", () => vectorFailed("webgl context lost"));
+    // Swap only once vector tiles have really arrived: MapLibre fires "load" even when its tile source failed
+    // (offline, blocked), and an empty vector map must not replace working raster tiles.
+    let tilesOk = 0, styleLoaded = false;
+    glMap.on("data", (ev) => { if (ev && ev.dataType === "source" && ev.tile) tilesOk++; });
+    const trySwap = safe(() => {
+      if (S.gl !== gl || S.vector !== "loading" || !styleLoaded || !tilesOk) return;
+      clearTimeout(S.vectorTimer);
+      S.vector = "on";
+      if (box) box.classList.remove("is-loading");
+      S.el.classList.add("map--vector");
+      showTileNote(false);
+      applyVectorTheme();                       // the theme may have changed while it loaded
+      // the raster tiles go once the vector map has faded in
+      setTimeout(safe(() => {
+        if (S.vector === "on" && S.raster && S.map.hasLayer(S.raster)) S.map.removeLayer(S.raster);
+      }), reducedMotion ? 0 : 400);
+    });
+    glMap.once("load", () => { styleLoaded = true; trySwap(); });
+    glMap.on("idle", trySwap);
+  }
+
+  function vectorFailed(why) {
+    if (S.vector === "failed") return;
+    const was = S.vector;
+    S.vector = "failed";
+    clearTimeout(S.vectorTimer);
+    if (why) console.warn("[Map] keeping the raster map:", why);
+    S.el.classList.remove("map--vector");
+    if (S.raster && !S.map.hasLayer(S.raster)) S.raster.addTo(S.map);
+    if (S.gl) {
+      const gl = S.gl;
+      S.gl = null;
+      try { S.map.removeLayer(gl); } catch (_) { /* already gone */ }
+    }
+    // raster tiles are only sharp at whole zooms
+    S.map.options.zoomSnap = 1;
+    if (was !== "off" && S.map.getZoom() % 1) {
+      if (S.entries.length && !S.userMoved && !S.openId) fitDay(S.fitMode);
+      else {
+        S.programmatic++;
+        try { S.map.setZoom(Math.round(S.map.getZoom()), { animate: false }); } finally { S.programmatic--; }
+      }
+    }
+  }
+
+  function applyVectorTheme() {
+    if (!S.gl || S.vector === "failed") return;
+    const style = vectorStyle();
+    if (style === S.glStyle) return;
+    const gl = S.gl;
+    S.glStyle = style;
+    fetchStyle(style).then(safe((json) => {
+      const glMap = S.gl === gl && S.glStyle === style && gl.getMaplibreMap();
+      if (glMap) glMap.setStyle(json, { diff: false });
+    }), (err) => console.warn("[Map] map style:", err && err.message));
   }
 
   function refreshSize() {
@@ -295,24 +503,30 @@
     new Legend().addTo(S.map);
   }
 
-  /** legend rows for the day's legs: walk / tram or taxi, and each person's own branch */
+  /** legend: walk / tram or taxi lines, optional stops (hollow plate), and each person's own branch
+      (their line + the chip their stops carry on the map) */
   function updateLegend(legs) {
     const el = S.legend;
     if (!el) return;
+    legs = legs || [];
     const swatch = (cls) =>
       '<svg class="map-legend__swatch" viewBox="0 0 30 10" width="30" height="10" aria-hidden="true">' +
       '<line class="' + cls + '" x1="3" y1="5" x2="27" y2="5"/></svg>';
     const walk = legs.some((l) => l.walk && !l.who), ride = legs.some((l) => !l.walk);
-    const whos = [...people().keys()].filter((w) => legs.some((l) => l.who === w));
-    const show = (walk && ride) || whos.length > 0;
+    const whos = [...people().keys()].filter((w) => legs.some((l) => l.who === w) || S.entries.some((e) => e.who === w));
+    const optional = S.entries.some((e) => e.optional && !e.other);
+    const show = (walk && ride) || whos.length > 0 || optional;
     el.textContent = "";
     if (show) {
       if (walk || whos.length) el.append(h("span", { class: "map-legend__row", html: swatch("map-legend__walk") }, "Walk"));
       if (ride) el.append(h("span", { class: "map-legend__row", html: swatch("map-legend__ride") }, "Tram or taxi"));
+      if (optional) {
+        el.append(h("span", { class: "map-legend__row" },
+          h("span", { class: "map-legend__plate", "aria-hidden": "true" }), "Optional"));
+      }
       if (whos.length) {
-        el.append(h("span", { class: "map-legend__row map-legend__row--who" },
-          whos.map((w) => h("span", { class: "map-legend__who", html: swatch("map-legend__walk map-legend__walk--" + whoClass(w)) },
-            people().get(w)))));
+        whos.forEach((w) => el.append(h("span", { class: "map-legend__row", html: swatch("map-legend__walk map-legend__walk--" + whoClass(w)) },
+          h("span", { class: "who-chip who-chip--" + whoClass(w) + " map-legend__chip" }, people().get(w)))));
       }
     }
     if (el.hidden === show) el.hidden = !show;
@@ -368,6 +582,78 @@
     if (btn.hidden !== !text) { btn.hidden = !text; scheduleLayout(); }
   }
 
+  /* "Route in Google Maps": a link, bottom right (Leaflet stacks it above the attribution) */
+  function addRouteControl() {
+    const Route = L.Control.extend({
+      options: { position: "bottomright" },
+      onAdd() {
+        const hint = h("span", { class: "map-gmaps__hint" });
+        const a = h("a", { class: "map-gmaps", target: "_blank", rel: "noopener", hidden: true },
+          h("span", { class: "map-gmaps__icon", html: icon("navigate") || icon("external") }),
+          h("span", { class: "map-gmaps__text" }, h("span", { class: "map-gmaps__title" }, "Route in Google Maps"), hint));
+        L.DomEvent.disableClickPropagation(a);
+        L.DomEvent.disableScrollPropagation(a);
+        S.gmaps = a;
+        S.gmapsHint = hint;
+        return a;
+      },
+    });
+    new Route().addTo(S.map);
+  }
+
+  const MODE_TEXT = { walk: "walking", tram: "by tram", taxi: "by taxi" };
+
+  /** what the Google Maps button covers: {block, label} or null.
+      Today: the next stops for this phone from where you are (the now/next stop on, not done).
+      Another day, or nothing left today: that day's first stops, from the apartment.
+      With "Both" selected a split hour has no single route, so its stops are left out (the route goes on to
+      where you meet again); pick Adam or Gal to get your own branch. */
+  function routePlan() {
+    const day = S.date && Trip.getDay(S.date);
+    if (!day || !Trip.links || !Trip.links.routeBlocks) return null;
+    const mine = day.stops.filter((s) => forMe(s) && finite(Trip.point(s)));
+    if (!mine.length) return null;
+    const both = meNow() === "both";
+    const usable = (s) => !(both && whoOf(s));
+    const now = Trip.time.now();
+    let stops = [], fromHome = true;
+    if (now.date === day.date) {
+      const f = focusStop(day, mine);
+      const i = Math.max(0, mine.indexOf(f));
+      stops = mine.slice(i).filter((s) => usable(s) && !Trip.store.isDone(s.id));
+      fromHome = false;
+    }
+    if (!stops.length) {
+      stops = mine.filter(usable);
+      while (stops.length && stops[0].home) stops.shift();   // you start at the apartment anyway
+      fromHome = true;
+    }
+    if (!stops.length) return null;
+    const block = fromHome
+      ? Trip.links.routeBlocks(stops, { from: { lat: Trip.home.lat, lng: Trip.home.lng } })[0]
+      : Trip.links.route(stops);
+    if (!block || !block.url) return null;
+    const nums = block.stops.map((s) => Trip.stopNumber(s));
+    const last = block.stops[block.stops.length - 1];
+    const how = block.mode === "walking" ? "walking" : MODE_TEXT[last.mode] || (block.mode === "transit" ? "by public transport" : "by car");
+    const what = (nums.length > 1 ? "Stops " : "Stop ") + numText(nums);
+    const from = fromHome ? "from the apartment" : "from where you are";
+    return { block, hint: what + " · " + how, aria: "Route in Google Maps: " + what.toLowerCase() + ", " + how + ", " + from };
+  }
+
+  function updateRouteButton() {
+    const a = S.gmaps;
+    if (!a) return;
+    const plan = routePlan();
+    if (plan) {
+      if (a.getAttribute("href") !== plan.block.url) a.setAttribute("href", plan.block.url);
+      if (S.gmapsHint.textContent !== plan.hint) S.gmapsHint.textContent = plan.hint;
+      a.setAttribute("aria-label", plan.aria);
+      a.title = plan.aria;
+    }
+    if (a.hidden !== !plan) { a.hidden = !plan; scheduleLayout(); }
+  }
+
   /* ══════════════════════════════════════════════════════════════
      the day: markers, route, first view
      ══════════════════════════════════════════════════════════════ */
@@ -387,6 +673,7 @@
     if (S.openId && !entryFor(S.openId)) S.openId = null;
     applyStates();
     drawRoute(day);
+    updateRouteButton();                // before fitting: the button takes room
     fitDay("auto");
   }
 
@@ -416,7 +703,22 @@
         if (run.length > best.length && names.every((n) => n.includes(run))) best = run;
       }
     }
-    return best.length >= 4 ? best : names[0];
+    return best.length >= 4 ? best : null;
+  }
+
+  /** the tag's number and name for the stops of a shared tag this phone shows (Trip.forMe): with "Adam"
+      selected, Gal's shop next to the ice rink doesn't put her stop number on his plate */
+  function tagText(e) {
+    if (e.home || e.stops.length < 2) return { num: e.num, name: e.name };
+    let shown = e.stops.filter((s) => forMe(s));
+    if (!shown.length) shown = e.stops;
+    const num = numText(shown.map((s) => Trip.stopNumber(s)));
+    if (shown.length === 1) return { num, name: String(shown[0].name || "") };
+    const common = placeName(shown);
+    if (common) return { num, name: common };
+    const lead = shown.find((s) => s.id === S.targetId || S.targetAlso.includes(s.id)) ||
+      shown.find((s) => !Trip.store.isDone(s.id)) || shown[0];
+    return { num, name: String(lead.name || "") + " +" + (shown.length - 1) };
   }
 
   function buildEntries(day) {
@@ -427,7 +729,7 @@
       key: "home", home: true, ids: homeStops.map((s) => s.id), stops: homeStops,
       latlng: L.latLng(Trip.home.lat, Trip.home.lng),
       num: null, order: 0, who: null,
-      name: "Home" + (nums.length ? " " + nums.join(", ") : ""),
+      name: "Home",                    // not "Home 7": that reads like a house number (the plate gives the order)
       aria: "Home, " + Trip.home.name + (nums.length ? ", stop " + nums.join(" and ") : ""),
     });
     // stops at (almost) the same point share one tag
@@ -444,7 +746,7 @@
       const nums = stops.map((s) => Trip.stopNumber(s));
       const whos = [...new Set(stops.map(whoOf))];
       const who = whos.length === 1 ? whos[0] : null;
-      const name = stops.length > 1 ? placeName(stops) : String(s0.name || "");
+      const name = stops.length > 1 ? placeName(stops) || String(s0.name || "") + " +" + (stops.length - 1) : String(s0.name || "");
       const optional = stops.every((s) => s.optional);
       list.push({
         key: s0.id, home: false, ids: stops.map((s) => s.id), stops,
@@ -465,11 +767,13 @@
     }, e.home ? null : String(e.num));
     const who = e.who ? h("span", { class: "who-chip who-chip--" + whoClass(e.who) + " map-tag__who" },
       h("span", null, e.whoName.slice(0, 1), h("span", { class: "map-tag__who-rest" }, e.whoName.slice(1)))) : null;
-    const label = h("span", { class: "map-tag__label", title: e.name }, who, h("span", { class: "map-tag__text" }, e.name));
+    const text = h("span", { class: "map-tag__text" }, e.name);
+    const label = h("span", { class: "map-tag__label", title: e.name }, who, text);
     const dot = h("span", { class: "map-tag__dot" });
     const leader = h("span", { class: "map-tag__leader" });
     const root = h("div", {
-      class: "map-tag" + (e.home ? " map-tag--home" : "") + (e.optional ? " map-tag--optional" : ""),
+      class: "map-tag" + (e.home ? " map-tag--home" : "") + (e.optional ? " map-tag--optional" : "") +
+        (e.who ? " map-tag--" + whoClass(e.who) : ""),
     }, leader, dot, label, plate);
 
     const marker = L.marker(e.latlng, {
@@ -487,13 +791,13 @@
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); safe(tapEntry)(e); }
       });
     }
-    Object.assign(e, { marker, root, plate, label, dot, leader });
+    Object.assign(e, { marker, root, plate, label, text, dot, leader });
   }
 
   /** a tag with several stops opens the now/next one, else the first one not done (yours first) */
   function tapEntry(e) {
     if (!e.stops.length) { Trip.toast(Trip.home.name + ", " + Trip.home.address); return; }
-    const pick = e.stops.find((s) => s.id === S.targetId) ||
+    const pick = e.stops.find((s) => s.id === S.targetId) || e.stops.find((s) => forMe(s) && S.targetAlso.includes(s.id)) ||
       e.stops.find((s) => forMe(s) && !Trip.store.isDone(s.id)) ||
       e.stops.find((s) => !Trip.store.isDone(s.id)) || e.stops[0];
     Trip.openStop(pick.id);
@@ -509,18 +813,26 @@
       const done = e.ids.length > 0 && e.ids.every((id) => Trip.store.isDone(id));
       const open = !!S.openId && e.ids.includes(S.openId);
       const target = !!S.targetId && e.ids.includes(S.targetId);
+      // split hour, "Both": the other person's now/next stop is active too (ring in their colour)
       const other = e.stops.length > 0 && e.stops.every((s) => !forMe(s));
-      if (!!e.other !== other) relayout = true;
+      const also = !target && !other && S.targetAlso.some((id) => e.ids.includes(id));
+      const prio = other ? 0 : open ? 3 : target ? 2 : also ? 1 : 0;   // label + plate placement priority
+      if (!!e.other !== other || (e.prio || 0) !== prio) relayout = true;
       e.other = other;
+      e.prio = prio;
       e.root.classList.toggle("is-done", done);
       e.root.classList.toggle("is-open", open);
-      e.root.classList.toggle("is-target", target);
+      e.root.classList.toggle("is-target", target || also);
+      e.root.classList.toggle("is-also", also);
       e.root.classList.toggle("is-other", other);
+      const t = tagText(e);
+      if (!e.home && e.plate.textContent !== String(t.num)) { e.plate.textContent = String(t.num); relayout = true; }
+      if (e.text.textContent !== t.name) { e.text.textContent = t.name; e.label.title = t.name; relayout = true; }
       setZ(e);
       const el = e.marker.getElement();
       if (el) {
-        el.setAttribute("aria-label", e.aria + (done ? ", done" : "") + (target ? ", " + (S.targetState || "next") : "") +
-          (other ? ", not on your plan" : ""));
+        const state = target ? ", " + (S.targetState || "next") : also ? ", " + (S.targetState || "next") + " for " + (e.whoName || "the other person") : "";
+        el.setAttribute("aria-label", e.aria + (done ? ", done" : "") + state + (other ? ", not on your plan" : ""));
       }
     }
     if (relayout) scheduleLayout();
@@ -530,7 +842,7 @@
   function setZ(e) {
     const c = e.root.classList;
     e.marker.setZIndexOffset(c.contains("is-open") ? 2000 : c.contains("is-target") ? 1000 :
-      c.contains("is-other") ? -2000 : c.contains("is-displaced") ? -1000 : 0);
+      c.contains("is-other") ? -2000 : c.contains("is-displaced") || c.contains("is-dotonly") ? -1000 : 0);
   }
 
   /* ── the first view ────────────────────────────────────────────
@@ -861,18 +1173,27 @@
   /* ══════════════════════════════════════════════════════════════
      label placement (greedy, container pixels)
      ══════════════════════════════════════════════════════════════
-     Phase 1: plates stay on their point unless they would cover an earlier plate
-              (home first, then stop order). Crowded plates become callouts: a dot on
-              the point and a leader to a [plate|label] tag placed nearby.
-     Phase 2: for each marker, try label positions right, left, below, above, then
-              offset variants, then further out with a leader; take the first that hits
-              nothing (plates, labels, leaders, map controls) and stays on screen.
-              Several runs (orders x full/truncated names); keep the cleanest.              */
+     Compact (zoomed out: "Show all stops", or below COMPACT_ZOOM): number plates only, plus the label
+     of the opened stop and the now/next stop(s). Close up: every stop gets its label if it fits.
+     Phase 1: plates stay on their point unless they would cover a plate placed before them
+              (opened, now/next, then home and stop order). A crowded plate becomes a callout: a dot on
+              the point and a leader to the plate placed nearby (zoomed out: within CALLOUT_MAX px,
+              else just the dot; tap it to open the stop).
+     Phase 2: for each marker, try label positions right, left, below, above, then offset variants,
+              then further out with a leader; take the first that hits nothing and stays on screen.
+              Hard rules: a label or callout never covers a plate, a dot, another label or a map control
+              (legend, buttons). If no spot is left the label is left out.
+              Several runs (orders x full/truncated names); keep the cleanest.                      */
 
   function scheduleLayout() {
     if (S.layoutQueued) return;
     S.layoutQueued = true;
     requestAnimationFrame(() => { S.layoutQueued = false; safe(layoutLabels)(); });
+  }
+
+  /** zoomed out: plates only (+ the opened and now/next labels) */
+  function isCompact() {
+    return (S.viewMode === "all" && S.fitMode === "all") || S.map.getZoom() < COMPACT_ZOOM - 0.01;
   }
 
   function layoutLabels() {
@@ -884,10 +1205,14 @@
     if (!entries.length) return;
     liftLegend();
 
+    const compact = isCompact();
+    S.el.classList.toggle("map--compact", compact);
+    for (const e of entries) e.wantLabel = !e.other && (!compact || (e.prio || 0) > 0);
+
     // measure (two reflows in total), with full who chips ("Adam") first
     S.el.classList.remove("map--who-short");
     measureLabels(entries);
-    if (!entries.some((e) => !e.other && e.wF && e.pw)) return;
+    if (!entries.some((e) => !e.other && e.pw)) return;
 
     const mapRect = S.el.getBoundingClientRect();
     const obstacles = [];
@@ -908,7 +1233,8 @@
     const active = entries.filter((e) => !e.other && e.onScreen), ghosts = entries.filter((e) => e.other);
     for (const e of entries) if (!e.other && !e.onScreen) { e.displaced = false; e.dotOnly = false; }
     const anchored = [];
-    const byOrder = active.slice().sort((a, b) => a.order - b.order);   // home (0) first
+    const byPrio = (a, b) => (b.prio || 0) - (a.prio || 0) || a.order - b.order;
+    const byOrder = active.slice().sort(byPrio);   // opened, now/next, then home (0) and stop order
     for (const e of byOrder) {
       const r = plateRect(e);
       e.displaced = anchored.some((o) => overlap(r, o, PLATE_GAP) > 0);
@@ -928,34 +1254,37 @@
     // plates a label must not sit closer to than to its own (keeps labels unambiguous)
     const plates = entries.map((e) => ({ r: spot(e), owner: e }));
 
-    // orders to try: stop order, most-crowded first, reversed, and a few fixed shuffles
+    // orders to try (the opened and now/next stops always go first): stop order, most-crowded first,
+    // top to bottom, reversed, and a few fixed shuffles
+    const lead = byOrder.filter((e) => (e.prio || 0) > 0), rest = byOrder.filter((e) => !((e.prio || 0) > 0));
     for (const e of active) {
       e.crowd = active.filter((o) => o !== e && Math.abs(o.cx - e.cx) < 140 && Math.abs(o.cy - e.cy) < 60).length;
     }
     const orders = [
-      byOrder,
-      byOrder.slice().sort((a, b) => b.crowd - a.crowd || a.order - b.order),
-      byOrder.slice().sort((a, b) => a.cy - b.cy || a.cx - b.cx),           // top to bottom: callouts stack without crossing
-      byOrder.slice().reverse(),
+      rest,
+      rest.slice().sort((a, b) => b.crowd - a.crowd || a.order - b.order),
+      rest.slice().sort((a, b) => a.cy - b.cy || a.cx - b.cx),           // top to bottom: callouts stack without crossing
+      rest.slice().reverse(),
     ];
     const rnd = mulberry32(7);
-    for (let i = 0; i < 5; i++) orders.push(shuffle(byOrder.slice(), rnd));
+    for (let i = 0; i < 5; i++) orders.push(shuffle(rest.slice(), rnd));
+    const runs = orders.map((o) => lead.concat(o));
 
     const solve = () => {
       let best = null;
-      for (const order of orders) {
+      for (const order of runs) {
         for (const trunc of [false, true]) {
-          const run = placeAll(order, trunc, fixed, plates, W, H);
+          const run = placeAll(order, trunc, fixed, plates, W, H, compact);
           if (!best || run.score < best.score) best = run;
-          if (best.score < 1) break;             // perfect: full names, no leaders, nothing hit
+          if (best.score < 1) break;             // perfect: full names, no leaders, nothing left out
         }
         if (best.score < 1) break;
       }
       return best;
     };
     let best = solve();
-    // still something overlapping? Try initials in the who chips ("A", "G"): shorter labels
-    if (best.score >= 1000 && active.some((e) => e.who)) {
+    // labels left out or crowded? Try initials in the who chips ("A", "G"): shorter labels
+    if (best.score >= 1000 && active.some((e) => e.who && e.wantLabel)) {
       const saved = entries.map((e) => [e.wF, e.wT]);
       S.el.classList.add("map--who-short");
       measureLabels(entries);
@@ -969,36 +1298,48 @@
     applyLayout(entries, best);
     if (DEBUG) {
       window.__mapLayout = {
-        W, H, score: best.score, runs: orders.length,
+        W, H, compact, zoom: map.getZoom(), score: best.score, runs: runs.length,
         items: entries.map((e) => {
           const c = best.result.get(e);
-          return { name: e.name, cx: e.cx, cy: e.cy, displaced: e.displaced, cost: c && c.cost, label: c && c.label, plate: c && c.plate, leader: !!(c && c.leader), trunc: c && c.trunc };
+          return {
+            name: e.name, num: e.num, cx: e.cx, cy: e.cy, prio: e.prio, other: e.other, wantLabel: e.wantLabel,
+            displaced: e.displaced, dotOnly: e.dotOnly || !!(c && c.dot), cost: c && c.cost, label: c && c.label, plate: c && c.plate,
+            leader: !!(c && c.leader), trunc: c && c.trunc, labelShown: !!(c && c.label),
+          };
         }),
         obstacles: fixed.filter((o) => !o.owner).map((o) => o.r),
       };
     }
   }
 
+  /** label widths: full (wF), truncated (wT), and short (wS, only a last resort for the opened / now-next label) */
   function measureLabels(entries) {
-    for (const e of entries) e.label.classList.remove("is-trunc");
+    for (const e of entries) e.label.classList.remove("is-trunc", "is-short");
     for (const e of entries) {
       e.wF = e.label.offsetWidth; e.lh = e.label.offsetHeight;
       e.pw = e.plate.offsetWidth; e.ph = e.plate.offsetHeight;
     }
     for (const e of entries) e.label.classList.add("is-trunc");
     for (const e of entries) e.wT = Math.min(e.label.offsetWidth, e.wF);
+    for (const e of entries) e.label.classList.add("is-short");
+    for (const e of entries) e.wS = Math.min(e.label.offsetWidth, e.wT);
+    for (const e of entries) e.label.classList.remove("is-short");
   }
 
-  /** on a narrow map the legend can run into the attribution: lift it above */
+  /** on a narrow map the legend can run into the attribution or the Google Maps button: lift it above */
   function liftLegend() {
     const lg = S.legend, at = S.map && S.map.attributionControl && S.map.attributionControl.getContainer();
     if (!lg || !at) return;
     lg.style.marginBottom = "";
-    if (lg.hidden || !lg.offsetWidth || !at.offsetWidth) return;
-    const a = at.getBoundingClientRect(), b = lg.getBoundingClientRect();
-    if (b.right > a.left - 4 && b.bottom > a.top - 2) {
-      lg.style.marginBottom = Math.ceil(parseFloat(getComputedStyle(lg).marginBottom || "0") + b.bottom - a.top + 4) + "px";
+    if (lg.hidden || !lg.offsetWidth) return;
+    let lift = 0;
+    const b = lg.getBoundingClientRect();
+    for (const [el, gapX] of [[at, 4], [S.gmaps, 6]]) {
+      if (!el || el.hidden || !el.offsetWidth) continue;
+      const a = el.getBoundingClientRect();
+      if (b.right > a.left - gapX && b.left < a.right && b.bottom > a.top - 2 && b.top < a.bottom) lift = Math.max(lift, b.bottom - a.top + 4);
     }
+    if (lift > 0) lg.style.marginBottom = Math.ceil(parseFloat(getComputedStyle(lg).marginBottom || "0") + lift) + "px";
   }
 
   function mulberry32(a) {
@@ -1061,6 +1402,7 @@
   // callouts: every 15 degrees, sideways first
   const ANGLES_FINE = rad([0, 180, 15, -15, 165, -165, 30, -30, 150, -150, 45, -45, 135, -135,
     60, -60, 120, -120, 75, -75, 105, -105, 90, 270]);
+  const CALLOUT_STEPS = [20, 32, 46, 62, 82, 106, 134];
 
   /** put a box of w x h next to anchor point (ax, ay), on the side facing away from the marker */
   function boxAt(ax, ay, cos, sin, w, hh) {
@@ -1069,7 +1411,6 @@
     return R(ax - w / 2, sin > 0 ? ay : ay - hh, w, hh);
   }
 
-  /** candidate placements for one marker, best first */
   /** angles with the roomier side of the map first (a marker near the right edge looks left first) */
   function sideFirst(list, cx, W) {
     if (cx > W * 0.4 && cx < W * 0.6) return list;
@@ -1078,99 +1419,133 @@
     return list.filter(good).concat(list.filter((a) => !good(a)));
   }
 
-  function candidates(e, trunc, W) {
+  /** label spots for a plate that stays on its point, best first */
+  function labelCandidates(e, trunc, W) {
     const out = [];
     const widths = trunc || e.wF <= e.wT ? [e.wT] : [e.wF, e.wT];
+    if ((e.prio || 0) > 0 && e.wS < e.wT) widths.push(e.wS);     // a must-show label: shorter still, last
     const { cx, cy, pw, ph, lh } = e;
     const g = LABEL_GAP;
-    const angles = sideFirst(ANGLES, cx, W), anglesFine = sideFirst(ANGLES_FINE, cx, W);
-
-    if (!e.displaced) {
-      // near: label touching the plate
+    const angles = sideFirst(ANGLES, cx, W);
+    // near: label touching the plate
+    for (const w of widths) {
+      const Rx = cx + pw / 2 + g, Lx = cx - pw / 2 - g - w;
+      const By = cy + ph / 2 + g, Ay = cy - ph / 2 - g - lh;
+      const my = cy - lh / 2, mx = cx - w / 2, s = Math.round(lh * 0.65);
+      const t = w < e.wT ? "short" : w < e.wF;
+      [
+        [Rx, my], [Lx, my], [mx, By], [mx, Ay],
+        [Rx, my - s], [Rx, my + s], [Lx, my - s], [Lx, my + s],
+        [cx - pw / 2, By], [cx + pw / 2 - w, By], [cx - pw / 2, Ay], [cx + pw / 2 - w, Ay],
+      ].forEach(([x, y]) => out.push({ label: R(x, y, w, lh), trunc: t }));
+    }
+    // far: label further out, joined by a leader (the opened and now/next labels may go further: they must show)
+    for (const d of (e.prio || 0) > 0 ? [14, 30, 50, 76, 104, 134] : [14, 30, 50, 76]) {
       for (const w of widths) {
-        const Rx = cx + pw / 2 + g, Lx = cx - pw / 2 - g - w;
-        const By = cy + ph / 2 + g, Ay = cy - ph / 2 - g - lh;
-        const my = cy - lh / 2, mx = cx - w / 2, s = Math.round(lh * 0.65);
-        const t = w < e.wF;
-        [
-          [Rx, my], [Lx, my], [mx, By], [mx, Ay],
-          [Rx, my - s], [Rx, my + s], [Lx, my - s], [Lx, my + s],
-          [cx - pw / 2, By], [cx + pw / 2 - w, By], [cx - pw / 2, Ay], [cx + pw / 2 - w, Ay],
-        ].forEach(([x, y]) => out.push({ label: R(x, y, w, lh), trunc: t }));
-      }
-      // far: label further out, joined by a leader
-      for (const d of [14, 30, 50, 76]) {
-        for (const w of widths) {
-          for (const a of angles) {
-            const cos = Math.cos(a), sin = Math.sin(a);
-            const rad = (Math.abs(cos) > 0.4 ? pw / 2 : ph / 2) + g + d;
-            const label = boxAt(cx + rad * cos, cy + rad * sin, cos, sin, w, lh);
-            const end = clampTo(label, cx, cy);
-            out.push({ label, trunc: w < e.wF, leader: { x1: cx, y1: cy, x2: end.x, y2: end.y }, len: d });
-          }
-        }
-      }
-    } else {
-      // crowded: a [plate|label] tag beside the point, joined by a leader from the dot
-      for (const d of [20, 32, 46, 62, 82, 106, 134, 166, 200]) {
-        for (const w of widths) {
-          for (const a of anglesFine) {
-            const cos = Math.cos(a), sin = Math.sin(a);
-            const tw = pw + g + w, th = Math.max(ph, lh);
-            const tag = boxAt(cx + d * cos, cy + d * sin, cos, sin, tw, th);
-            const left = cos < -0.4;                      // tag on the left: plate on its right end
-            const plate = R(left ? tag.x + tag.w - pw : tag.x, tag.y + (th - ph) / 2, pw, ph);
-            const label = R(left ? tag.x : tag.x + pw + g, tag.y + (th - lh) / 2, w, lh);
-            const end = clampTo(plate, cx, cy);
-            out.push({ label, plate, trunc: w < e.wF, leader: { x1: cx, y1: cy, x2: end.x, y2: end.y }, len: d });
-          }
+        for (const a of angles) {
+          const cos = Math.cos(a), sin = Math.sin(a);
+          const rr = (Math.abs(cos) > 0.4 ? pw / 2 : ph / 2) + g + d;
+          const label = boxAt(cx + rr * cos, cy + rr * sin, cos, sin, w, lh);
+          const end = clampTo(label, cx, cy);
+          out.push({ label, trunc: w < e.wT ? "short" : w < e.wF, leader: { x1: cx, y1: cy, x2: end.x, y2: end.y }, len: d });
         }
       }
     }
     return out;
   }
 
-  function placeAll(order, trunc, fixed, plates, W, H) {
-    const placed = [];     // {r}
+  /** a crowded plate moved beside its point, joined by a leader from the dot: [plate|label] or the plate alone */
+  function calloutCandidates(e, trunc, W, withLabel, maxDist) {
+    const out = [];
+    const widths = !withLabel ? [0] : trunc || e.wF <= e.wT ? [e.wT] : [e.wF, e.wT];
+    const { cx, cy, pw, ph, lh } = e;
+    const g = LABEL_GAP;
+    const anglesFine = sideFirst(ANGLES_FINE, cx, W);
+    for (const d of CALLOUT_STEPS) {
+      if (d > maxDist) break;
+      for (const w of widths) {
+        for (const a of anglesFine) {
+          const cos = Math.cos(a), sin = Math.sin(a);
+          const tw = w ? pw + g + w : pw, th = w ? Math.max(ph, lh) : ph;
+          const tag = boxAt(cx + d * cos, cy + d * sin, cos, sin, tw, th);
+          const left = cos < -0.4;                      // tag on the left: plate on its right end
+          const plate = R(left ? tag.x + tag.w - pw : tag.x, tag.y + (th - ph) / 2, pw, ph);
+          const label = w ? R(left ? tag.x : tag.x + pw + g, tag.y + (th - lh) / 2, w, lh) : null;
+          const end = clampTo(plate, cx, cy);
+          out.push({ label, plate, trunc: !!w && w < e.wF, leader: { x1: cx, y1: cy, x2: end.x, y2: end.y }, len: d });
+        }
+      }
+    }
+    return out;
+  }
+
+  /** cost of a candidate: Infinity if it breaks a hard rule, else the soft penalties (0 = clean) */
+  function candidateCost(e, c, fixed, placed, leaders, plates, W, H) {
+    const rects = [];
+    if (c.label) rects.push(c.label);
+    if (c.plate) rects.push(c.plate);
+    let soft = 0;
+    for (const r of rects) {
+      // hard: never over a map control, another plate or dot, another label or callout, or off the map
+      for (const o of fixed) if (o.owner !== e && overlap(r, o.r, o.owner ? 1 : 3) > 0) return Infinity;
+      for (const o of placed) if (overlap(r, o.r, 2) > 0) return Infinity;
+      if (e.onScreen && outside(r, W, H, 3) > 0) return Infinity;
+      for (const l of leaders) if (segHitsRect(l, r, 1)) soft += 80;
+    }
+    if (c.leader) {
+      // inside a tight cluster the first few px of a leader always cross a neighbour's dot: ignore them
+      const L0 = c.leader, len = Math.hypot(L0.x2 - L0.x1, L0.y2 - L0.y1) || 1, k = Math.min(16, len / 2) / len;
+      const tail = { x1: L0.x1 + (L0.x2 - L0.x1) * k, y1: L0.y1 + (L0.y2 - L0.y1) * k, x2: L0.x2, y2: L0.y2 };
+      for (const o of fixed) if (o.owner !== e && segHitsRect(tail, o.r, 1)) soft += 80;
+      for (const o of placed) if (segHitsRect(c.leader, o.r, 1)) soft += 80;
+      for (const l of leaders) if (segsCross(c.leader, l)) soft += 80;
+    }
+    // ambiguous: the label sits about as close to another plate as to its own
+    if (c.label && !c.plate) {
+      const own = c.leader ? 0 : LABEL_GAP;
+      for (const o of plates) if (o.owner !== e && rectDist(c.label, o.r) < own + 7) soft += 40;
+    }
+    return soft;
+  }
+
+  function placeAll(order, trunc, fixed, plates, W, H, compact) {
+    const placed = [];     // {r}: labels and moved plates
     const leaders = [];    // segments
     const result = new Map();
     let score = 0;
-
-    for (const e of order) {
+    const pick = (e, list) => {
       let best = null, bestCost = Infinity;
-      for (const c of candidates(e, trunc, W)) {
-        const rects = c.plate ? [c.label, c.plate] : [c.label];
-        let hit = 0;
-        for (const r of rects) {
-          for (const o of fixed) if (o.owner !== e) hit += overlap(r, o.r, 2);
-          for (const o of placed) hit += overlap(r, o.r, 2);
-          for (const l of leaders) if (segHitsRect(l, r, 1)) hit += 80;
-        }
-        if (c.leader) {
-          // inside a tight cluster the first few px of a leader always cross a neighbour's dot: ignore them
-          const L0 = c.leader, len = Math.hypot(L0.x2 - L0.x1, L0.y2 - L0.y1) || 1, k = Math.min(16, len / 2) / len;
-          const tail = { x1: L0.x1 + (L0.x2 - L0.x1) * k, y1: L0.y1 + (L0.y2 - L0.y1) * k, x2: L0.x2, y2: L0.y2 };
-          for (const o of fixed) if (o.owner !== e && segHitsRect(tail, o.r, 1)) hit += 80;
-          for (const o of placed) if (segHitsRect(c.leader, o.r, 1)) hit += 80;
-          for (const l of leaders) if (segsCross(c.leader, l)) hit += 80;
-        }
-        // ambiguous: the label sits about as close to another plate as to its own
-        if (!c.plate) {
-          const own = c.leader ? 0 : LABEL_GAP;
-          for (const o of plates) if (o.owner !== e && rectDist(c.label, o.r) < own + 7) hit += 40;
-        }
-        const off = e.onScreen ? rects.reduce((s, r) => s + outside(r, W, H, 3), 0) : 0;
-        if (!hit && !off) { best = c; bestCost = 0; break; }    // first fit wins
-        const cost = hit * 4 + off * 12;          // a clipped label is worse than a small overlap
+      for (const c of list) {
+        const cost = candidateCost(e, c, fixed, placed, leaders, plates, W, H);
+        if (cost === 0) { best = c; bestCost = 0; break; }      // first clean fit wins
         if (cost < bestCost) { best = c; bestCost = cost; }
       }
-      if (!best) continue;
-      best.cost = bestCost;
-      placed.push({ r: best.label });
-      if (best.plate) placed.push({ r: best.plate });
-      if (best.leader) leaders.push(best.leader);
-      result.set(e, best);
-      score += bestCost * 1000 + (best.trunc ? 25 : 0) + (best.leader ? 15 + best.len * 0.5 : 0);
+      if (best) best.cost = bestCost;
+      return best;
+    };
+
+    for (const e of order) {
+      let c = null, penalty = 0;
+      if (!e.displaced) {
+        if (e.wantLabel) {
+          c = pick(e, labelCandidates(e, trunc, W));
+          if (!c) penalty += 5000;                 // no free spot: the label is left out
+        }
+        if (!c) c = { cost: 0 };                   // plate on its point, no label
+      } else {
+        const reach = compact ? CALLOUT_MAX : CALLOUT_STEPS[CALLOUT_STEPS.length - 1];
+        if (e.wantLabel) c = pick(e, calloutCandidates(e, trunc, W, true, reach));
+        if (!c) {
+          c = pick(e, calloutCandidates(e, trunc, W, false, reach));
+          if (e.wantLabel) penalty += 5000;
+        }
+        if (!c) { c = { dot: true, cost: 0 }; penalty += 3000; }   // just the dot on its point
+      }
+      if (c.label) placed.push({ r: c.label });
+      if (c.plate) placed.push({ r: c.plate });
+      if (c.leader) leaders.push(c.leader);
+      result.set(e, c);
+      score += penalty + c.cost * 1000 + (c.trunc === "short" ? 60 : c.trunc ? 25 : 0) + (c.leader ? 15 + c.len * 0.5 : 0);
     }
     return { result, score };
   }
@@ -1182,21 +1557,25 @@
         e.plate.style.transform = "";
         e.root.classList.toggle("is-dotonly", !!e.dotOnly);
         e.root.classList.remove("is-displaced");
-        e.root.classList.add("is-placed");
+        e.root.classList.add("is-placed", "no-label");
         e.leader.hidden = true;
         setZ(e);
         continue;
       }
-      e.root.classList.remove("is-dotonly");
       const c = run && run.result.get(e);
       if (!c) continue;
       const px = (v, o) => Math.round(v - o) + "px";
+      e.root.classList.toggle("is-dotonly", !!c.dot);
+      e.root.classList.toggle("is-displaced", !!c.plate);
+      e.root.classList.toggle("no-label", !c.label);
+      e.root.classList.add("is-placed");
       const plate = c.plate || plateRect(e);
       e.plate.style.transform = `translate(${px(plate.x, e.cx)}, ${px(plate.y, e.cy)})`;
-      e.label.style.transform = `translate(${px(c.label.x, e.cx)}, ${px(c.label.y, e.cy)})`;
-      e.label.classList.toggle("is-trunc", !!c.trunc);
-      e.root.classList.toggle("is-displaced", !!c.plate);
-      e.root.classList.add("is-placed");
+      if (c.label) {
+        e.label.style.transform = `translate(${px(c.label.x, e.cx)}, ${px(c.label.y, e.cy)})`;
+        e.label.classList.toggle("is-trunc", !!c.trunc);
+        e.label.classList.toggle("is-short", c.trunc === "short");
+      }
       setZ(e);
       if (c.leader) {
         const dx = c.leader.x2 - c.leader.x1, dy = c.leader.y2 - c.leader.y1;

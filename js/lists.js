@@ -153,22 +153,27 @@
 
   let buyRoot = null;
 
+  /** a 0 CZK / free item is information, not a purchase to tick off */
+  const isFree = (b) => Trip.budget.itemTotal(b) === 0;
+
   function buyRow(b) {
     const id = domId("list-buy-", b.id);
-    const bought = Trip.store.isBought(b.id);
+    const free = isFree(b);
+    const bought = !free && Trip.store.isBought(b.id);
     const total = Trip.budget.itemTotal(b);
     const per = perText(b);
     const found = stopOf(b.stop);
     const who = found && found.stop.who;
 
-    return h("li", { class: "list-buy" + (bought ? " is-bought" : ""), "data-buy": b.id },
-      h("input", {
-        class: "list-check-input", type: "checkbox", id, "data-id": b.id, checked: bought,
-        onchange: (e) => Trip.store.setBought(b.id, e.target.checked),
-      }),
-      h("label", { class: "list-buy-box", for: id },
-        h("span", { class: "list-box", "aria-hidden": "true" }),
-        h("span", { class: "sr-only" }, `Bought: ${b.title}`)),
+    return h("li", { class: "list-buy" + (bought ? " is-bought" : "") + (free ? " is-free" : ""), "data-buy": b.id },
+      free ? h("span", { class: "list-buy-box list-buy-box--free", "aria-hidden": "true" }, glyph("check"))
+        : [h("input", {
+          class: "list-check-input", type: "checkbox", id, "data-id": b.id, checked: bought,
+          onchange: (e) => Trip.store.setBought(b.id, e.target.checked),
+        }),
+        h("label", { class: "list-buy-box", for: id },
+          h("span", { class: "list-box", "aria-hidden": "true" }),
+          h("span", { class: "sr-only" }, `Bought: ${b.title}`))],
       // the title (with its price lines) opens the stop's sheet
       h(found ? "button" : "div", {
         class: "list-buy-text", type: found ? "button" : null,
@@ -185,13 +190,58 @@
         per && h("span", { class: "list-buy-per price" }, per)));
   }
 
+  const buyOpen = new Map(); // group key -> open (the user's choice, kept across re-renders)
+
+  /** today's group is open; past days are closed; future days closed but with a count + subtotal */
+  function buyGroupOpen(key) {
+    if (buyOpen.has(key)) return buyOpen.get(key);
+    const today = Trip.time.now().date;
+    const dates = Trip.days.map((d) => d.date);
+    if (key === "any") return false;
+    if (dates.includes(today)) return key === today;
+    return today < dates[0] && key === dates[0]; // before the trip: the first day
+  }
+
+  function buyGroup(g) {
+    const hid = "list-buy-day-" + g.key;
+    const today = Trip.time.now().date;
+    const past = g.key !== "any" && g.key < today;
+    const items = g.items.filter((b) => !isFree(b));
+    const left = items.filter((b) => !Trip.store.isBought(b.id)).length;
+    let sub = 0, est = false;
+    for (const b of g.items) {
+      const t = Trip.budget.itemTotal(b);
+      if (t != null) { sub += t; est = est || !!b.estimate; }
+    }
+    const count = !items.length ? (g.items.length === 1 ? "1 item" : `${g.items.length} items`)
+      : left === 0 ? `All ${items.length} bought`
+      : left === items.length ? (items.length === 1 ? "1 to buy" : `${items.length} to buy`)
+      : `${left} of ${items.length} left`;
+    const det = h("details", {
+      class: "list-group list-bgroup" + (past ? " is-past" : "") + (g.key === today ? " is-today" : ""),
+      "data-group": g.key, open: buyGroupOpen(g.key) || null,
+    },
+      h("summary", { class: "list-bgroup-sum" },
+        h("span", { class: "list-bgroup-text" },
+          h("span", { class: "list-group-title", id: hid },
+            h("span", null, g.title, g.key === today ? h("span", { class: "list-today" }, "Today") : null),
+            g.sub && h("span", { class: "list-group-sub" }, g.sub)),
+          h("span", { class: "list-bgroup-count" }, count)),
+        h("span", { class: "list-bgroup-total" }, sub > 0 ? amount(sub, est) : null),
+        glyph("chevron-down", "\u25be")),
+      h("ul", { class: "list-buys", "aria-labelledby": hid }, g.items.map(buyRow)));
+    det.addEventListener("toggle", () => buyOpen.set(g.key, det.open));
+    return det;
+  }
+
   function renderBuy() {
     if (!buyRoot) return;
     rerender(buyRoot, () => {
       const all = (Trip.data.buy || []).filter((b) => b && b.id && b.title);
-      const done = all.filter((b) => Trip.store.isBought(b.id)).length;
+      const paid = all.filter((b) => !isFree(b));
+      const done = paid.filter((b) => Trip.store.isBought(b.id)).length;
       const progress = h("p", { class: "list-progress", "aria-live": "polite" },
-        all.length && done === all.length ? `All ${all.length} bought` : `${done} of ${all.length} bought`);
+        paid.length && done === paid.length ? `All ${paid.length} bought` : `${done} of ${paid.length} bought`);
 
       const groups = buyDates().map((date) => {
         const day = Trip.getDay(date);
@@ -202,14 +252,7 @@
       buyRoot.replaceChildren(h("div", { class: "list-wrap" },
         headRow("To buy", "list-buy-title", progress),
         h("p", { class: "list-lead" }, "Tickets and things to pay for, with totals for the two of you. Tick each one once it's bought."),
-        groups.filter((g) => g.items.length).map((g) => {
-          const hid = "list-buy-day-" + g.key;
-          return h("section", { class: "list-group", "aria-labelledby": hid },
-            h("h3", { class: "list-group-title", id: hid },
-              h("span", null, g.title),
-              g.sub && h("span", { class: "list-group-sub" }, g.sub)),
-            h("ul", { class: "list-buys" }, g.items.map(buyRow)));
-        }),
+        h("div", { class: "list-bgroups" }, groups.filter((g) => g.items.length).map(buyGroup)),
         all.length ? null : h("p", { class: "list-empty" }, "Nothing to buy.")));
     });
   }
@@ -223,9 +266,12 @@
     const b = row.item;
     const found = stopOf(b.stop);
     const who = found && found.stop.who;
-    return h("li", { class: "list-bitem" + (row.total == null ? " is-unknown" : "") },
+    const opt = isOptional(b);
+    return h("li", { class: "list-bitem" + (row.total == null ? " is-unknown" : "") + (opt ? " is-optional" : "") },
       h("span", { class: "list-bitem-text" },
-        h("span", { class: "list-bitem-name" }, b.title, who ? h("span", { class: "list-bitem-who" }, whoChip(who)) : null),
+        h("span", { class: "list-bitem-name" }, b.title,
+          who ? h("span", { class: "list-bitem-who" }, whoChip(who)) : null,
+          opt && !/optional/i.test(b.title) ? h("span", { class: "tag" }, "Optional") : null),
         row.total == null
           ? h("span", { class: "list-bitem-sub" }, b.price ? `Price unknown: ${b.price}` : "Price unknown")
           : perText(b) && h("span", { class: "list-bitem-sub price" }, perText(b))),
@@ -234,15 +280,30 @@
         : amount(row.total, b.estimate, "list-bitem-amount"));
   }
 
+  /** a buy item that's only for an optional stop (or marked optional itself) */
+  function isOptional(b) {
+    if (!b) return false;
+    if (b.optional === true) return true;
+    const found = stopOf(b.stop);
+    if (found && found.stop.optional) return true;
+    return /\(optional\b|\boptional\)/i.test(String(b.title || ""));
+  }
+  /** CZK of a day's total that is optional */
+  function optionalTotal(d) {
+    return d.items.reduce((sum, r) => sum + (r.total != null && isOptional(r.item) ? r.total : 0), 0);
+  }
+
   function budgetDay(key, title, d) {
     const id = "list-budget-" + key;
+    const opt = optionalTotal(d);
     const det = h("details", { class: "list-bday", id, "data-day": key, open: openDays.has(key) || null },
       h("summary", { class: "list-bday-sum" },
         h("span", { class: "list-bday-text" },
           h("span", { class: "list-bday-title" }, title),
           h("span", { class: "list-bday-sub" },
             [d.items.length === 1 ? "1 item" : `${d.items.length} items`, d.unknown ? `${d.unknown} not priced yet` : null]
-              .filter(Boolean).join(", "))),
+              .filter(Boolean).join(", ")),
+          opt > 0 && h("span", { class: "list-bday-opt" }, "incl. ", h("span", { class: "price" }, czk(opt)), " optional")),
         h("span", { class: "list-bday-total" },
           d.items.length && d.unknown === d.items.length
             ? h("span", { class: "list-bday-q" }, "Not priced")
@@ -261,11 +322,12 @@
       .filter((x) => x.d.items.length);
     const trip = Trip.budget.day(null);
 
-    let grand = 0, est = false, unknown = 0;
+    let grand = 0, est = false, unknown = 0, optional = 0;
     for (const x of days.map((x) => x.d).concat(trip)) {
       grand += x.total;
       est = est || x.estimate;
       unknown += x.unknown;
+      optional += optionalTotal(x);
     }
     const unknownItems = days.map((x) => x.d).concat(trip)
       .flatMap((x) => x.items.filter((r) => r.total == null).map((r) => r.item));
@@ -275,6 +337,8 @@
       h("div", { class: "list-grand" },
         h("p", { class: "list-grand-label" }, "Whole trip, for the two of you"),
         h("p", { class: "list-grand-total" }, amount(grand, est)),
+        optional > 0 && h("p", { class: "list-grand-opt" }, "incl. ", h("span", { class: "price" }, czk(optional)),
+          " optional (skip those and it's ", h("span", { class: "price" }, czk(grand - optional)), ")"),
         h("p", { class: "list-grand-note" },
           est ? [h("span", { class: "est", "aria-hidden": "true" }, "\u2248"), " means the total includes estimated prices."] : "Every price here is confirmed.",
           unknown ? ` ${unknown} ${unknown === 1 ? "item has" : "items have"} no price yet and ${unknown === 1 ? "isn't" : "aren't"} counted.` : null)),
@@ -342,6 +406,8 @@
     requestAnimationFrame(() => {
       const el = root.querySelector(`[data-${view}="${CSS.escape(id)}"]`);
       if (!el) return;
+      const det = el.closest("details");
+      if (det && !det.open) det.open = true;
       el.scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" });
       el.classList.remove("is-revealed");
       void el.offsetWidth;

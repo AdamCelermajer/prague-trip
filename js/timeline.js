@@ -15,7 +15,9 @@
   let flightEl = null;   // flight time box (kept across re-renders so typing isn't interrupted)
   let flightDate = null;
   let listEl = null;
-  let target = { id: null, state: null };
+  let routeEl = null;    // "Day route in Google Maps" (kept across re-renders so <details> stays open)
+  let routeOpen = false;
+  let target = { id: null, state: null, also: [] };
   let ticked = null;     // id whose toggle was just pressed (for the tick animation)
 
   function isToday(date) {
@@ -74,20 +76,62 @@
 
   function leaveText(stop) {
     const t = Trip.stopTime(stop);
-    return t ? `Leave by ${t}` : "Add your flight time to see when to leave.";
+    const f = Trip.store.flightTime();
+    return t ? `Flight ${f} \u00b7 leave by ${t}` : "Add your flight time (24 h) to see when to leave.";
   }
 
+  /** "HH:MM" 24 h from whatever the time input gives ("14:05", "14:05:00") */
+  function hm(v) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(v || "");
+    return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null;
+  }
+
+  /*
+    24-hour flight time as two selects (hour, minute). A type="time" input follows the phone's locale
+    and shows "02:05 PM" on 12-hour phones, whatever lang says; selects always read 00–23.
+  */
+  const pad2 = (n) => String(n).padStart(2, "0");
+  function timeOptions(sel, values, current, blank) {
+    const list = values.slice();
+    if (current && !list.includes(current)) list.push(current), list.sort();
+    sel.replaceChildren(h("option", { value: "" }, blank), ...list.map((v) => h("option", { value: v }, v)));
+    sel.value = current || "";
+  }
+  function syncFlight() {
+    if (!flightEl) return;
+    const v = hm(Trip.store.flightTime());
+    const [hh, mm] = v ? v.split(":") : ["", ""];
+    const hSel = flightEl.querySelector(".tl-flight-h");
+    const mSel = flightEl.querySelector(".tl-flight-m");
+    if (hSel && document.activeElement !== hSel && hSel.value !== hh) hSel.value = hh;
+    if (mSel && document.activeElement !== mSel && mSel.value !== mm) {
+      if (mm && !Array.from(mSel.options).some((o) => o.value === mm)) timeOptions(mSel, MINUTES, mm, "mm");
+      mSel.value = mm;
+    }
+  }
+  const HOURS = Array.from({ length: 24 }, (_, i) => pad2(i));
+  const MINUTES = Array.from({ length: 12 }, (_, i) => pad2(i * 5));
+
   function buildFlight(day, stop) {
-    const input = h("input", {
-      class: "tl-flight-input", id: "tl-flight-input", type: "time",
-      value: Trip.store.flightTime() || "",
-      onchange: (e) => Trip.store.setFlightTime(e.target.value || null),
-    });
+    const v = hm(Trip.store.flightTime());
+    const [hh, mm] = v ? v.split(":") : ["", ""];
+    const hSel = h("select", { class: "tl-flight-sel tl-flight-h", id: "tl-flight-input", "aria-label": "Flight hour (24 h)", "aria-describedby": "tl-flight-leave" });
+    const mSel = h("select", { class: "tl-flight-sel tl-flight-m", "aria-label": "Flight minutes", "aria-describedby": "tl-flight-leave" });
+    timeOptions(hSel, HOURS, hh, "hh");
+    timeOptions(mSel, MINUTES, mm, "mm");
+    const save = () => {
+      if (!hSel.value) { mSel.value = ""; Trip.store.setFlightTime(null); return; }
+      if (!mSel.value) mSel.value = "00";
+      Trip.store.setFlightTime(`${hSel.value}:${mSel.value}`);
+    };
+    hSel.addEventListener("change", save);
+    mSel.addEventListener("change", () => { if (hSel.value) save(); });
     const el = h("div", { class: "tl-flight" },
       h("label", { class: "tl-flight-label", for: "tl-flight-input" },
         h("span", { class: "tl-flight-icon", html: Trip.icon("plane") }), "Flight departs at"),
-      input,
-      h("p", { class: "tl-flight-leave", "aria-live": "polite" }, leaveText(stop))
+      h("span", { class: "tl-flight-input", role: "group", "aria-label": "Flight time, 24 hour" },
+        hSel, h("span", { class: "tl-flight-colon", "aria-hidden": "true" }, ":"), mSel),
+      h("p", { class: "tl-flight-leave", id: "tl-flight-leave", "aria-live": "polite" }, leaveText(stop))
     );
     el.dataset.date = day.date;
     return el;
@@ -95,9 +139,7 @@
 
   function updateFlight(stop) {
     if (!flightEl) return;
-    const input = flightEl.querySelector(".tl-flight-input");
-    const v = Trip.store.flightTime() || "";
-    if (input && document.activeElement !== input && input.value !== v) input.value = v;
+    syncFlight();
     const leave = flightEl.querySelector(".tl-flight-leave");
     if (leave) leave.textContent = leaveText(stop);
   }
@@ -126,7 +168,8 @@
   function row(stop, day, today, opts) {
     const other = !!(opts && opts.other);
     const done = Trip.store.isDone(stop.id);
-    const isTarget = today && target.id === stop.id && (target.state === "now" || target.state === "next");
+    const isTarget = today && (target.id === stop.id || target.also.includes(stop.id)) &&
+      (target.state === "now" || target.state === "next");
     const num = String(Trip.stopNumber(stop));
     const homeIcon = Trip.icon("home");
     const plate = stop.home
@@ -253,6 +296,58 @@
     );
   }
 
+  /* ── day route in Google Maps ────────────────────────────── */
+
+  const ROUTE_MODE = { walking: ["walk", "Walk"], transit: ["tram", "Tram"], driving: ["taxi", "Taxi"] };
+
+  /** "Table tennis at Infinit Step (Sportcentrum Step)" -> "Table tennis at Infinit Step" */
+  function shortName(stop) {
+    if (stop.home) return "Home";
+    if (stop.short) return stop.short;
+    const n = String(stop.name || "").split(/ [–—-] |: |, | \(/)[0].trim();
+    return n || stop.name;
+  }
+
+  function buildRoute(day) {
+    const mine = me();
+    const hasSplit = day.stops.some((s) => s.who);
+    const stops = day.stops.filter((s) => Trip.forMe(s) && !(mine === "both" && s.who));
+    let blocks = [];
+    try {
+      blocks = Trip.links && Trip.links.routeBlocks ? Trip.links.routeBlocks(stops, { from: Trip.home }) : [];
+    } catch (err) {
+      console.error("[Timeline] route links failed", err);
+    }
+    if (!blocks.length) return null;
+    const legs = blocks.length === 1 ? "1 leg" : `${blocks.length} legs`;
+    const det = h("details", { class: "tl-route", open: routeOpen || null },
+      h("summary", { class: "tl-route-sum" },
+        h("span", { class: "tl-route-icon", "aria-hidden": "true", html: Trip.icon("map") }),
+        h("span", { class: "tl-route-title" }, "Day route in Google Maps"),
+        h("span", { class: "tl-route-count" }, `\u00b7 ${legs}`),
+        h("span", { class: "tl-route-chev", "aria-hidden": "true" })),
+      h("ol", { class: "tl-route-list" }, blocks.map((b, i) => {
+        const [icon, label] = ROUTE_MODE[b.mode] || ROUTE_MODE.walking;
+        const done = b.stops.every((s) => Trip.store.isDone(s.id));
+        const names = b.stops.map(shortName);
+        const from = i === 0 ? "Home" : null;
+        return h("li", { class: "tl-route-item" + (done ? " is-done" : "") },
+          h("a", {
+            class: "tl-route-link", href: b.url, target: "_blank", rel: "noopener",
+            "aria-label": `${label}${from ? " from home" : ""} to ${names.join(", then ")}${done ? " (done)" : ""}. Opens Google Maps`,
+          },
+            h("span", { class: "tl-route-mode", html: Trip.icon(icon) }),
+            h("span", { class: "tl-route-label" }, label),
+            h("span", { class: "tl-route-stops" }, names.join(" \u2192 ")),
+            h("span", { class: "tl-route-ext", "aria-hidden": "true", html: Trip.icon("external") })));
+      })),
+      mine === "both" && hasSplit
+        ? h("p", { class: "tl-route-note" }, "Split hour: pick Adam or Gal in the Now card to include your stops.")
+        : null);
+    det.addEventListener("toggle", () => { routeOpen = det.open; });
+    return det;
+  }
+
   /* ── render ──────────────────────────────────────────────── */
 
   function render() {
@@ -260,7 +355,7 @@
     const day = Trip.getDay(Trip.state.date);
     if (!day) {
       root.textContent = "";
-      flightEl = headEl = listEl = null;
+      flightEl = headEl = listEl = routeEl = null;
       return;
     }
 
@@ -305,12 +400,30 @@
         return el;
       }));
 
+    // keep keyboard focus on a route link across a re-render
+    let routeFocus = null;
+    if (routeEl && active && routeEl.contains(active)) {
+      routeFocus = active.classList.contains("tl-route-sum") ? -1
+        : Array.from(routeEl.querySelectorAll(".tl-route-link")).indexOf(active);
+    }
+    const newRoute = buildRoute(day);
+
     if (flightEl && flightEl.parentNode === root && headEl && headEl.parentNode === root && listEl && listEl.parentNode === root) {
-      // same day with a flight box: swap head and list around it so the time input keeps focus
+      // same day with a flight box: swap the other parts around it so the time input keeps focus
       root.replaceChild(newHead, headEl);
+      if (routeEl && routeEl.parentNode === root) {
+        if (newRoute) root.replaceChild(newRoute, routeEl); else routeEl.remove();
+      } else if (newRoute) {
+        root.insertBefore(newRoute, flightEl);
+      }
       root.replaceChild(newList, listEl);
     } else {
-      root.replaceChildren(...[newHead, flightEl, newList].filter(Boolean));
+      root.replaceChildren(...[newHead, newRoute, flightEl, newList].filter(Boolean));
+    }
+    routeEl = newRoute;
+    if (routeEl && routeFocus != null) {
+      const el = routeFocus === -1 ? routeEl.querySelector(".tl-route-sum") : routeEl.querySelectorAll(".tl-route-link")[routeFocus];
+      if (el) el.focus({ preventScroll: true });
     }
     headEl = newHead;
     listEl = newList;
@@ -335,8 +448,10 @@
       Trip.on("me:change", render);
       Trip.on("booking:change", render);
       Trip.on("target:change", (d) => {
-        const next = { id: (d && d.id) || null, state: (d && d.state) || null };
-        if (next.id === target.id && next.state === target.state) return;
+        const also = (d && Array.isArray(d.also) ? d.also : [])
+          .map((x) => (x && typeof x === "object" ? (x.stop ? x.stop.id : x.id) : x)).filter(Boolean);
+        const next = { id: (d && d.id) || null, state: (d && d.state) || null, also };
+        if (next.id === target.id && next.state === target.state && next.also.join() === target.also.join()) return;
         target = next;
         render();
       });

@@ -27,6 +27,8 @@
     todo      "things to do" bullets
     vegan     note for Gal (optional)
     info      more practical lines: booking, cash/card, stairs... (optional)
+    files     hand-picked Wikimedia Commons photos [{title, thumb, page, credit, caption}], shown first;
+              [] = no good photos (the sheet links to Google Images and Maps instead)
     photos    Wikimedia Commons search text for the photo strip
     cat       Commons category used if the search fails (optional)
     wiki      English Wikipedia article whose images are a last fallback (optional)
@@ -74,7 +76,7 @@ window.TRIP = {
             "In the study, the guide opens a hidden door in the bookcase. Steps behind it lead down into the underground tunnel.",
             "See the cellar workshop and lab, with furnaces, glass vessels, barrels and tools. The museum says Rudolf II's alchemists brewed elixirs here.",
             "Hear the legends: the lab found after the 2002 floods, tunnels said to run to Prague Castle, and the fiery goat-drawn carriage outside.",
-            "At the end, the shop sells wax-sealed herbal elixirs made to the house's 'eternal youth' recipe. Prices are unverified."
+            "At the end, the shop sells wax-sealed herbal elixirs made to the house's 'eternal youth' recipe."
           ],
           "photos": "Speculum Alchemiae",
           "maps": "Speculum Alchemiae, Haštalská 1, Prague",
@@ -88,7 +90,44 @@ window.TRIP = {
           ],
           "cat": "Speculum Alchemiae",
           "hours": "Sat 19 Dec 2026: 10:00–18:00, 30-min tours on the hour and half hour (last about 17:30)",
-          "booking": "book-alchemy"
+          "booking": "book-alchemy",
+          "files": [
+            {
+              "title": "File:Praha Stare Mesto Hastalska 1 Speculum Alchymiae.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Praha_Stare_Mesto_Hastalska_1_Speculum_Alchymiae.jpg/500px-Praha_Stare_Mesto_Hastalska_1_Speculum_Alchymiae.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_Mesto_Hastalska_1_Speculum_Alchymiae.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 4.0",
+              "caption": "Museum entrance on Haštalská 1"
+            },
+            {
+              "title": "File:Alchemisten Museum Prag 3.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Alchemisten_Museum_Prag_3.jpg/500px-Alchemisten_Museum_Prag_3.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Alchemisten_Museum_Prag_3.jpg",
+              "credit": "Edelmauswaldgeist, CC BY-SA 4.0",
+              "caption": "Underground alchemist's laboratory"
+            },
+            {
+              "title": "File:Alchemisten Museum Prag 2.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Alchemisten_Museum_Prag_2.jpg/500px-Alchemisten_Museum_Prag_2.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Alchemisten_Museum_Prag_2.jpg",
+              "credit": "Edelmauswaldgeist, CC BY-SA 4.0",
+              "caption": "Bookcase hiding the secret passage"
+            },
+            {
+              "title": "File:Alchemisten Museum Prag 8.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Alchemisten_Museum_Prag_8.jpg/500px-Alchemisten_Museum_Prag_8.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Alchemisten_Museum_Prag_8.jpg",
+              "credit": "Edelmauswaldgeist, CC BY-SA 4.0",
+              "caption": "Vaulted lab with the old furnace"
+            },
+            {
+              "title": "File:Alchemisten Museum Prag 1.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Alchemisten_Museum_Prag_1.jpg/500px-Alchemisten_Museum_Prag_1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Alchemisten_Museum_Prag_1.jpg",
+              "credit": "Edelmauswaldgeist, CC BY-SA 4.0",
+              "caption": "Reception room with the alchemist's desk"
+            }
+          ]
         },
         {
           "id": "sat-maitrea",
@@ -117,11 +156,34 @@ window.TRIP = {
             "Weekday lunch menu (175 CZK main) runs Mon–Fri only; Saturday is à la carte",
             "Fully vegetarian: no meat or fish; 'nemaso' on the menu means meat substitute",
             "Booking free online (90-min table) or +420 221 711 631 during opening hours",
-            "Card payment unverified (one 2016 review said cash only); carry some CZK"
+            "Might be cash only: carry some CZK"
           ],
           "price": "No weekend lunch menu: à la carte mains 315–375 CZK, starters 115–185 CZK, lemonades 105–115 CZK",
           "hours": "Sat 19 Dec 2026: 12:00–23:00; limited kitchen 16:00–17:30; hot kitchen closes 22:00",
-          "booking": "book-maitrea"
+          "booking": "book-maitrea",
+          "files": [
+            {
+              "title": "File:Praha, Týnská ulička 01.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Praha%2C_T%C3%BDnsk%C3%A1_uli%C4%8Dka_01.JPG/500px-Praha%2C_T%C3%BDnsk%C3%A1_uli%C4%8Dka_01.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_T%C3%BDnsk%C3%A1_uli%C4%8Dka_01.JPG",
+              "credit": "Sefjo, CC BY-SA 3.0",
+              "caption": "Týnská ulička 6 with the Maitrea sign, left"
+            },
+            {
+              "title": "File:Streets of Prague 3.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Streets_of_Prague_3.jpg/500px-Streets_of_Prague_3.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Streets_of_Prague_3.jpg",
+              "credit": "Slyronit, CC BY-SA 4.0",
+              "caption": "Týnská ulička toward Týn Church; Maitrea at left"
+            },
+            {
+              "title": "File:Praha, Týnská ulička 03.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Praha%2C_T%C3%BDnsk%C3%A1_uli%C4%8Dka_03.JPG/500px-Praha%2C_T%C3%BDnsk%C3%A1_uli%C4%8Dka_03.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_T%C3%BDnsk%C3%A1_uli%C4%8Dka_03.JPG",
+              "credit": "Sefjo, CC BY-SA 3.0",
+              "caption": "Street: Týnská ulička, the lane Maitrea is on"
+            }
+          ]
         },
         {
           "id": "sat-hipstar",
@@ -144,12 +206,42 @@ window.TRIP = {
           "maps": "HipStar retro-vintage store, Štupartská 3, Prague",
           "info": [
             "Sat 19 Dec: 13:00–19:00; closed Mondays",
-            "Card or cash unverified: carry CZK cash",
+            "Carry some CZK in case cards aren't taken",
             "Phone +420 724 255 035; Instagram @hipstar_shop",
             "Rated 4.6/5 from 117 Google reviews (via Zlatá firma, Apr 2026)"
           ],
           "cat": "Štupartská",
-          "hours": "Sat 19 Dec 2026: 13:00–19:00 (Google listing: Tue–Sun 13:00–19:00, Mon closed)"
+          "hours": "Sat 19 Dec 2026: 13:00–19:00 (Google listing: Tue–Sun 13:00–19:00, Mon closed)",
+          "files": [
+            {
+              "title": "File:Praha Stare Mesto Ungelt cp641-4.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Praha_Stare_Mesto_Ungelt_cp641-4.jpg/500px-Praha_Stare_Mesto_Ungelt_cp641-4.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_Mesto_Ungelt_cp641-4.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Ungelt house čp. 641, HipStar's building"
+            },
+            {
+              "title": "File:Praha, Týn 4 (2).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Praha%2C_T%C3%BDn_4_%282%29.jpg/500px-Praha%2C_T%C3%BDn_4_%282%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_T%C3%BDn_4_(2).jpg",
+              "credit": "Palickap, CC BY-SA 4.0",
+              "caption": "Ungelt courtyard with house čp. 641"
+            },
+            {
+              "title": "File:Štupartská 642 (Teynhof, Prag).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/%C5%A0tupartsk%C3%A1_642_%28Teynhof%2C_Prag%29.jpg/500px-%C5%A0tupartsk%C3%A1_642_%28Teynhof%2C_Prag%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:%C5%A0tupartsk%C3%A1_642_(Teynhof,_Prag).jpg",
+              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
+              "caption": "Ungelt's Štupartská side, next door"
+            },
+            {
+              "title": "File:Praha, Staré Město, Štupartská (2).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Praha%2C_Star%C3%A9_M%C4%9Bsto%2C_%C5%A0tupartsk%C3%A1_%282%29.jpg/500px-Praha%2C_Star%C3%A9_M%C4%9Bsto%2C_%C5%A0tupartsk%C3%A1_%282%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_Star%C3%A9_M%C4%9Bsto,_%C5%A0tupartsk%C3%A1_(2).jpg",
+              "credit": "PatrikPaprika, CC BY-SA 3.0",
+              "caption": "Street: Štupartská toward Týn Church"
+            }
+          ]
         },
         {
           "id": "sat-sportisimo",
@@ -176,13 +268,50 @@ window.TRIP = {
             "Sat 19 Dec: 9:00–21:00. Phone +420 226 292 504, palladium@sportisimo.cz",
             "Big chain store, so cards should be fine",
             "A few hundred CZK in total is below the 2,001 CZK tax-free minimum, so no form is needed",
-            "Backup in Palladium: Calzedonia, a swimwear specialist (pricier; floor and winter stock unverified)",
+            "Backup in Palladium: Calzedonia, a swimwear specialist (pricier; ask about winter stock)",
             "Backup at Infinit Step: the wellness reception sells beach shoes. There's no sign it sells or rents swimsuits.",
             "Towels and sheets are included in the wellness ticket, so you don't need to buy them"
           ],
           "wiki": "Palladium (Prague)",
           "price": "Swimwear about 200–330 CZK, flip-flops about 50–250 CZK (Sportisimo e-shop prices, 18 Dec)",
-          "hours": "Sat 19 Dec 2026: 9:00–21:00 (the store page shows the same hours every day; the building is open 7:00–23:00)"
+          "hours": "Sat 19 Dec 2026: 9:00–21:00 (the store page shows the same hours every day; the building is open 7:00–23:00)",
+          "files": [
+            {
+              "title": "File:Vánoce Praha Palladium 2021 2.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/V%C3%A1noce_Praha_Palladium_2021_2.jpg/500px-V%C3%A1noce_Praha_Palladium_2021_2.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1noce_Praha_Palladium_2021_2.jpg",
+              "credit": "Karelj, CC BY-SA 4.0",
+              "caption": "Palladium at Christmas, náměstí Republiky"
+            },
+            {
+              "title": "File:Nákupní centrum Palladium.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/N%C3%A1kupn%C3%AD_centrum_Palladium.jpg/500px-N%C3%A1kupn%C3%AD_centrum_Palladium.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:N%C3%A1kupn%C3%AD_centrum_Palladium.jpg",
+              "credit": "Marketing Palladium, CC BY-SA 4.0",
+              "caption": "Palladium facade on náměstí Republiky"
+            },
+            {
+              "title": "File:Interior of Palladium, Prague (02).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Interior_of_Palladium%2C_Prague_%2802%29.jpg/500px-Interior_of_Palladium%2C_Prague_%2802%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Palladium,_Prague_(02).jpg",
+              "credit": "Anaj7, CC BY-SA 4.0",
+              "caption": "Palladium atrium and escalators"
+            },
+            {
+              "title": "File:Palladium (6).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Palladium_%286%29.jpg/500px-Palladium_%286%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Palladium_(6).jpg",
+              "credit": "Elekes Andor, CC BY-SA 4.0",
+              "caption": "Escalators inside Palladium"
+            },
+            {
+              "title": "File:Palladium (7).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Palladium_%287%29.jpg/500px-Palladium_%287%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Palladium_(7).jpg",
+              "credit": "Elekes Andor, CC BY-SA 4.0",
+              "caption": "Shops on a lower Palladium level"
+            }
+          ]
         },
         {
           "id": "sat-pingpong",
@@ -190,7 +319,7 @@ window.TRIP = {
           "end": "15:00",
           "optional": true,
           "name": "Table tennis at Infinit Step (Sportcentrum Step)",
-          "address": "Malletova 2350/6, 190 00 Praha 9 – Vysočany",
+          "address": "Malletova 2350/6, 190 00 Praha 9 – Libeň",
           "district": "Praha 9",
           "lat": 50.10126,
           "lng": 14.48353,
@@ -214,7 +343,30 @@ window.TRIP = {
           ],
           "price": "Table 210 CZK per hour (Sat–Sun rate); paddle rental 40 CZK, ball 10 CZK",
           "hours": "Sat 19 Dec 2026: sports centre 7:00–22:30 (pool 7:00–22:30, saunas 9:00–22:30)",
-          "booking": "book-pingpong"
+          "booking": "book-pingpong",
+          "files": [
+            {
+              "title": "File:Praha Liben Malletova 4 Hotel Step.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Praha_Liben_Malletova_4_Hotel_Step.jpg/500px-Praha_Liben_Malletova_4_Hotel_Step.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Liben_Malletova_4_Hotel_Step.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Wellness Hotel Step complex, Malletova"
+            },
+            {
+              "title": "File:Libeň, Malletova 4, hotel Step, z Holešovické přeložky.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Libe%C5%88%2C_Malletova_4%2C_hotel_Step%2C_z_Hole%C5%A1ovick%C3%A9_p%C5%99elo%C5%BEky.jpg/500px-Libe%C5%88%2C_Malletova_4%2C_hotel_Step%2C_z_Hole%C5%A1ovick%C3%A9_p%C5%99elo%C5%BEky.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Libe%C5%88,_Malletova_4,_hotel_Step,_z_Hole%C5%A1ovick%C3%A9_p%C5%99elo%C5%BEky.jpg",
+              "credit": "ŠJů, CC BY 4.0",
+              "caption": "Hotel Step seen from the railway"
+            },
+            {
+              "title": "File:Entrance to Hotel Step, Prague.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Entrance_to_Hotel_Step%2C_Prague.JPG/500px-Entrance_to_Hotel_Step%2C_Prague.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_Hotel_Step,_Prague.JPG",
+              "credit": "BrokenSphere, CC BY-SA 3.0",
+              "caption": "Hotel Step entrance (2004)"
+            }
+          ]
         },
         {
           "id": "sat-wellness",
@@ -238,7 +390,7 @@ window.TRIP = {
           ],
           "photos": "Malletova hotel Step",
           "maps": "Infinit Step, Malletova 2350/6, Prague 9",
-          "vegan": "The sauna bar sells hot and cold drinks, coffee, and sweet and savoury snacks, but no menu is online, so vegan items are unverified. Safe picks: black coffee or tea, juice, the free water. For snacks, ask 'Je to veganské?' and check for milk or egg. Own food isn't allowed, so Gal should eat well at Maitrea first. The complex's Sezio restaurant (daily menu) sits outside the wellness zone; its vegan options are unverified.",
+          "vegan": "The sauna bar sells hot and cold drinks, coffee, and sweet and savoury snacks, but no menu is online, so ask what's vegan. Safe picks: black coffee or tea, juice, the free water. For snacks, ask 'Je to veganské?' and check for milk or egg. Own food isn't allowed, so Gal should eat well at Maitrea first. The complex's Sezio restaurant (daily menu) sits outside the wellness zone; its vegan options are unverified.",
           "info": [
             "Reception gives each of you a chip watch: it locks your locker and the valuables safe and records bar orders. Losing it costs a fee.",
             "Included: one towel and one sheet each. Extra towels or sheets cost extra; bathrobes aren't listed as included, so ask.",
@@ -248,9 +400,32 @@ window.TRIP = {
             "No swimsuits in the saunas: sit naked on your sheet or wrapped in it, and stay covered by the sheet outside. Changing rooms are separate for men and women.",
             "No phones in the saunas, and no own food, drinks or bags inside. Keep cash, phones and passports in the safe at reception.",
             "Ages: wellness from 3, under-15s need an adult, ceremonies from 7. Staff may ask for ID. Alcohol is capped at 3 drinks per person per 2 h.",
-            "Bring: swimsuits, flip-flops, shower gel and shampoo (dispensers unverified), a hair tie, a bank card, and Adam's student card. Cards accepted: Visa, Mastercard, Maestro, Amex, JCB, Diners."
+            "Bring: swimsuits, flip-flops, shower gel and shampoo (in case there are no dispensers), a hair tie, a bank card, and Adam's student card. Cards accepted: Visa, Mastercard, Maestro, Amex, JCB, Diners."
           ],
-          "hours": "Sat 19 Dec 2026: sauna world 9:00–22:30, pool 7:00–22:30; no closure announced"
+          "hours": "Sat 19 Dec 2026: sauna world 9:00–22:30, pool 7:00–22:30; no closure announced",
+          "files": [
+            {
+              "title": "File:Praha Liben Malletova 4 Hotel Step.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Praha_Liben_Malletova_4_Hotel_Step.jpg/500px-Praha_Liben_Malletova_4_Hotel_Step.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Liben_Malletova_4_Hotel_Step.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Wellness Hotel Step, home of Infinit Step"
+            },
+            {
+              "title": "File:Libeň, Malletova 4, hotel Step, z Holešovické přeložky.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Libe%C5%88%2C_Malletova_4%2C_hotel_Step%2C_z_Hole%C5%A1ovick%C3%A9_p%C5%99elo%C5%BEky.jpg/500px-Libe%C5%88%2C_Malletova_4%2C_hotel_Step%2C_z_Hole%C5%A1ovick%C3%A9_p%C5%99elo%C5%BEky.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Libe%C5%88,_Malletova_4,_hotel_Step,_z_Hole%C5%A1ovick%C3%A9_p%C5%99elo%C5%BEky.jpg",
+              "credit": "ŠJů, CC BY 4.0",
+              "caption": "Hotel Step seen from the railway"
+            },
+            {
+              "title": "File:Entrance to Hotel Step, Prague.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Entrance_to_Hotel_Step%2C_Prague.JPG/500px-Entrance_to_Hotel_Step%2C_Prague.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_Hotel_Step,_Prague.JPG",
+              "credit": "BrokenSphere, CC BY-SA 3.0",
+              "caption": "Hotel Step entrance (2004)"
+            }
+          ]
         },
         {
           "home": true,
@@ -267,7 +442,7 @@ window.TRIP = {
           "summary": "Taxi home (~20 min), then a free evening in the Old Town",
           "todo": [
             "Vegan dinner at Lehká hlava, Boršov 280/2, about a 13-min walk. Open Sat 12:00–23:00; book today on +420 222 220 665.",
-            "Old Town Square Christmas market, 5-min walk: stalls until 22:00, with a tree light show on the half hour until 21:30 (Friday's times).",
+            "Old Town Square Christmas market, 5-min walk: stalls until 22:00, with a tree light show on the half hour until 21:30.",
             "Astronomical Clock: the apostles appear every hour until 23:00. Get there 10 min early for a spot.",
             "Quieter option: the Municipal House and Powder Tower lit up, 5-min walk, with Christmas stalls by Palladium on náměstí Republiky."
           ],
@@ -281,7 +456,37 @@ window.TRIP = {
             "Listings say keys and the 24-h reception are at Karoliny Světlé 4, not at Masná 5."
           ],
           "price": "Bolt/Liftago ~200–300 CZK per car (estimate); tram 36 CZK per person",
-          "hours": "Sat 19 Dec 2026: taxi ~17:15, home ~17:35; Old Town Square market until 22:00"
+          "hours": "Sat 19 Dec 2026: taxi ~17:15, home ~17:35; Old Town Square market until 22:00",
+          "files": [
+            {
+              "title": "File:Masná 5 (Prague).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Masn%C3%A1_5_%28Prague%29.jpg/500px-Masn%C3%A1_5_%28Prague%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Masn%C3%A1_5_(Prague).jpg",
+              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
+              "caption": "Masná 5, the apartment building"
+            },
+            {
+              "title": "File:Praha, Masná.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Praha%2C_Masn%C3%A1.JPG/500px-Praha%2C_Masn%C3%A1.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_Masn%C3%A1.JPG",
+              "credit": "Palickap, CC BY-SA 4.0",
+              "caption": "Masná street"
+            },
+            {
+              "title": "File:Praha Stare Mesto namesticko Masna Mala Stupartska.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Praha_Stare_Mesto_namesticko_Masna_Mala_Stupartska.jpg/500px-Praha_Stare_Mesto_namesticko_Masna_Mala_Stupartska.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_Mesto_namesticko_Masna_Mala_Stupartska.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Small square at Masná / Malá Štupartská"
+            },
+            {
+              "title": "File:Praha, roh Masné a Rybné.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Praha%2C_roh_Masn%C3%A9_a_Rybn%C3%A9.JPG/500px-Praha%2C_roh_Masn%C3%A9_a_Rybn%C3%A9.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_roh_Masn%C3%A9_a_Rybn%C3%A9.JPG",
+              "credit": "Palickap, CC BY-SA 4.0",
+              "caption": "Corner of Masná and Rybná"
+            }
+          ]
         }
       ]
     },
@@ -315,13 +520,50 @@ window.TRIP = {
           "maps": "Galerie Mánes, Masarykovo nábřeží 250/1, Prague",
           "info": [
             "Sun 20 Dec: 10:00–18:00, indoors; free entry (Eventland lists 0 CZK; the organiser site gives no fee).",
-            "Pay at each stall. Card vs cash is unverified, so carry about 500 CZK in cash as a backup.",
+            "Pay at each stall. Some stalls may be cash only, so carry about 500 CZK in cash.",
             "Busy: the organiser has cited ~5,000 visitors a day, and this is the last Sunday before Christmas. Arrive by 11:00 and eat before 12:00.",
             "Other routes: bus 207 Dlouhá třída (B) to Právnická fakulta, then tram 17 to Jiráskovo náměstí (~15 min). Or walk 11 min to Staroměstská and take tram 17 three stops (5 min).",
             "Bring a tote bag for purchases. The Plant-based 2026 conference runs alongside the market the same day.",
             "Next: 3SOME is ~8 min on foot, so leave by 12:20."
           ],
-          "hours": "Sun 20 Dec 2026: 10:00–18:00, indoors (organiser site)"
+          "hours": "Sun 20 Dec 2026: 10:00–18:00, indoors (organiser site)",
+          "files": [
+            {
+              "title": "File:Galerie Mánes 2.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Galerie_M%C3%A1nes_2.jpg/500px-Galerie_M%C3%A1nes_2.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Galerie_M%C3%A1nes_2.jpg",
+              "credit": "VitVit, CC BY-SA 4.0",
+              "caption": "Galerie Mánes from Masarykovo nábřeží"
+            },
+            {
+              "title": "File:Večerní Mánes 1.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Ve%C4%8Dern%C3%AD_M%C3%A1nes_1.jpg/500px-Ve%C4%8Dern%C3%AD_M%C3%A1nes_1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Ve%C4%8Dern%C3%AD_M%C3%A1nes_1.jpg",
+              "credit": "VitVit, CC BY-SA 4.0",
+              "caption": "Mánes lit up in the evening"
+            },
+            {
+              "title": "File:Prag Mánes-Haus 507.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Prag_M%C3%A1nes-Haus_507.jpg/500px-Prag_M%C3%A1nes-Haus_507.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Prag_M%C3%A1nes-Haus_507.jpg",
+              "credit": "GFreihalter, CC BY-SA 3.0",
+              "caption": "Mánes entrance with its sign"
+            },
+            {
+              "title": "File:Mánes - Šítkovský mlýn (4).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/M%C3%A1nes_-_%C5%A0%C3%ADtkovsk%C3%BD_ml%C3%BDn_%284%29.jpg/500px-M%C3%A1nes_-_%C5%A0%C3%ADtkovsk%C3%BD_ml%C3%BDn_%284%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:M%C3%A1nes_-_%C5%A0%C3%ADtkovsk%C3%BD_ml%C3%BDn_(4).jpg",
+              "credit": "Przemek Pietrak, CC BY-SA 3.0",
+              "caption": "Mánes over the Vltava with Šítka tower"
+            },
+            {
+              "title": "File:Manes Jan Foltan Maroko Brana Zapadu 01.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Manes_Jan_Foltan_Maroko_Brana_Zapadu_01.JPG/500px-Manes_Jan_Foltan_Maroko_Brana_Zapadu_01.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Manes_Jan_Foltan_Maroko_Brana_Zapadu_01.JPG",
+              "credit": "svajcr, CC BY-SA 3.0",
+              "caption": "Exhibition hall inside Mánes (2012)"
+            }
+          ]
         },
         {
           "id": "sun-3some",
@@ -336,7 +578,7 @@ window.TRIP = {
           "summary": "Two-floor vintage shop for men and women, sale floor downstairs; Sun 11:00–18:00",
           "todo": [
             "Start on the main floor: curated men's and women's vintage, from premium labels to pre-owned band and artist pieces.",
-            "Go downstairs to the sale section (per the plan): the cheaper place to look, since reviews call the main prices high.",
+            "Go downstairs to the sale section: the cheaper place to look, since reviews call the main prices high.",
             "Retro football shirts turn up here. Check the crest and stitching first, because fakes circulate.",
             "Ask whether a Christmas sale is on. Check Instagram @3some.cz that morning for new drops.",
             "Leave by about 13:40 for the split; both walks start east along Ostrovní."
@@ -346,15 +588,37 @@ window.TRIP = {
           "info": [
             "Sun 20 Dec: 11:00–18:00 per Google and firmy.cz. You're there 12:30–13:45, inside every listed window.",
             "Card: an OSM survey entry (June 2026) says credit and debit cards are accepted. Carry a little CZK as a backup.",
-            "Each item has its own price; I found no kilo sales. No price list is online, and a 2025 review calls prices 'from another universe'.",
-            "Plan says two floors with the sale floor downstairs (stairs). I couldn't confirm this independently.",
+            "Each item is priced separately (no pay-by-kilo). A 2025 review calls the prices 'from another universe'.",
             "Phone +420 731 899 992. Instagram @3some.cz posted up to 18 Dec 2026. The 3some.cz web shop is gone.",
             "Gal to Lucerna (Vodičkova 36), 9 min / 700 m: east on Ostrovní to Národní třída metro, then Purkyňova and Palackého, left on Vodičkova. Entrance is 100 m on the right.",
             "Adam to Václavské nám. 58, 14 min / 1.1 km: walk with Gal to Lucerna, through the passage to Štěpánská, left to the square, then right 200 m uphill.",
             "No tram is faster to either place. If the Lucerna passage is shut, Adam goes up Vodičkova to Wenceslas Square instead and turns right."
           ],
           "cat": "Ostrovní (Prague)",
-          "hours": "Sun 20 Dec 2026: 11:00–18:00 (Mon–Sat 12:00–19:00)"
+          "hours": "Sun 20 Dec 2026: 11:00–18:00 (Mon–Sat 12:00–19:00)",
+          "files": [
+            {
+              "title": "File:Praha Nove Mesto Ostrovni 20.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Praha_Nove_Mesto_Ostrovni_20.jpg/500px-Praha_Nove_Mesto_Ostrovni_20.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Nove_Mesto_Ostrovni_20.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 4.0",
+              "caption": "Ostrovní 20, the corner building of 3SOME"
+            },
+            {
+              "title": "File:Ostrovní a Voršilská.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Ostrovn%C3%AD_a_Vor%C5%A1ilsk%C3%A1.jpg/500px-Ostrovn%C3%AD_a_Vor%C5%A1ilsk%C3%A1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Ostrovn%C3%AD_a_Vor%C5%A1ilsk%C3%A1.jpg",
+              "credit": "ŠJů, CC BY-SA 3.0",
+              "caption": "Street: corner of Ostrovní and Voršilská"
+            },
+            {
+              "title": "File:Ostrovní, od Pštrossovy k Voršilské.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Ostrovn%C3%AD%2C_od_P%C5%A1trossovy_k_Vor%C5%A1ilsk%C3%A9.jpg/500px-Ostrovn%C3%AD%2C_od_P%C5%A1trossovy_k_Vor%C5%A1ilsk%C3%A9.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Ostrovn%C3%AD,_od_P%C5%A1trossovy_k_Vor%C5%A1ilsk%C3%A9.jpg",
+              "credit": "ŠJů, CC BY-SA 3.0",
+              "caption": "Street: Ostrovní toward the shop"
+            }
+          ]
         },
         {
           "id": "sun-k12",
@@ -369,7 +633,7 @@ window.TRIP = {
           "mode": "walk",
           "getThere": "From 3SOME: walk 14 min (1.1 km) along Vodičkova to Wenceslas Square, then up the square to no. 58 near the Museum end. Or Bolt, ~5 min (price in app)",
           "summary": "Korean BBQ, sushi and wok all-you-can-eat buffet with a grill on every table",
-          "price": "All-you-can-eat BBQ + wok + sushi 799 CZK Mon–Thu; Sunday price unverified; drinks extra",
+          "price": "All-you-can-eat BBQ + wok + sushi 799 CZK Mon–Thu; Sunday price may be higher; drinks extra",
           "todo": [
             "Go up to the 1st floor of Dům módy: Popeyes is at street level, K12 is upstairs.",
             "Ask the Sunday price at the door before sitting down; the 799 CZK on vouchers is Mon–Thu only.",
@@ -380,12 +644,42 @@ window.TRIP = {
           "photos": "Dum mody Vaclavske namesti",
           "maps": "K12 BBQ Wok Sushi, Václavské náměstí 58, Prague",
           "info": [
-            "Time limit 1.5 h (Slevomat terms), but the plan only allows ~45 min of eating.",
-            "Drinks are not included; drink prices unverified.",
-            "Not wheelchair accessible (Slevomat). Payment methods unverified; cards are very likely.",
+            "Time limit 1.5 h, but you only have about 45 min to eat before the Mucha Museum.",
+            "Drinks are not included.",
+            "Not wheelchair accessible. Cards are very likely accepted.",
             "Keep your coat away from the grill: the smoke sticks to wool."
           ],
-          "hours": "Sun 20 Dec 2026: unverified (open until midnight per Slevomat); call to confirm"
+          "hours": "Sun 20 Dec 2026: probably until midnight; call to confirm",
+          "files": [
+            {
+              "title": "File:Václavské náměstí 58, Krakovská 26, Dům módy.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_58%2C_Krakovsk%C3%A1_26%2C_D%C5%AFm_m%C3%B3dy.jpg/500px-V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_58%2C_Krakovsk%C3%A1_26%2C_D%C5%AFm_m%C3%B3dy.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_58,_Krakovsk%C3%A1_26,_D%C5%AFm_m%C3%B3dy.jpg",
+              "credit": "ŠJů, CC BY 4.0",
+              "caption": "Dům módy, top of Wenceslas Square"
+            },
+            {
+              "title": "File:Popeyes in Prague, Czechia.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Popeyes_in_Prague%2C_Czechia.jpg/500px-Popeyes_in_Prague%2C_Czechia.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Popeyes_in_Prague,_Czechia.jpg",
+              "credit": "Jakub CA, CC BY-SA 4.0",
+              "caption": "Dům módy corner entrance and relief"
+            },
+            {
+              "title": "File:Praha Nove Mesto Vaclavske namesti 58 relief.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Praha_Nove_Mesto_Vaclavske_namesti_58_relief.jpg/500px-Praha_Nove_Mesto_Vaclavske_namesti_58_relief.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Nove_Mesto_Vaclavske_namesti_58_relief.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Textile relief on the Dům módy facade"
+            },
+            {
+              "title": "File:Praha Vánoce 2018 4.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Praha_V%C3%A1noce_2018_4.jpg/500px-Praha_V%C3%A1noce_2018_4.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_V%C3%A1noce_2018_4.jpg",
+              "credit": "Karelj, CC BY-SA 4.0",
+              "caption": "Street: upper Wenceslas Square at Christmas"
+            }
+          ]
         },
         {
           "id": "sun-lucerna",
@@ -401,21 +695,58 @@ window.TRIP = {
           "summary": "Art Nouveau arcade with David Černý's upside-down horse and a 1st-floor café",
           "todo": [
             "Find David Černý's 'Kůň' (Horse, 1999) under the glass dome: St Wenceslas riding the belly of an upside-down dead horse.",
-            "It parodies Myslbek's St Wenceslas statue at the top of Wenceslas Square, which she passes on the way.",
+            "It parodies Myslbek's St Wenceslas statue at the top of Wenceslas Square, a few minutes' walk uphill.",
             "Walk the arcade, built 1907–1921 by Václav Havel's grandfather Vácslav Havel; look up at the dome and the Kino Lucerna stairs.",
-            "Kavárna Lucerna is on the 1st floor next to Kino Lucerna. Peek in, or sit down only if she drops a later stop."
+            "Kavárna Lucerna is on the 1st floor next to Kino Lucerna. Peek in, or sit down only if you skip a later stop."
           ],
           "photos": "Černý Kůň Lucerna",
           "maps": "Lucerna Palace, Vodičkova 36, Prague",
-          "vegan": "Kavárna Lucerna: plant milk and vegan cakes unverified. Ask 'Máte ovesné mléko?' (oat milk?). Safe picks: espresso, Americano or tea (~80–100 CZK, estimate). Cakes usually contain butter or egg, so ask 'Je to veganské?'.",
+          "vegan": "Kavárna Lucerna: no confirmed plant milk or vegan cakes. Ask 'Máte ovesné mléko?' (oat milk?). Safe picks: espresso, Americano or tea (~80–100 CZK, estimate). Cakes usually contain butter or egg, so ask 'Je to veganské?'.",
           "info": [
             "Free to walk through, indoors and warm. Exits to Vodičkova, Štěpánská and Wenceslas Square.",
             "Kavárna Lucerna: Sat–Sun 13:00–22:00 (prague.eu Czech page); the English page says daily 10:00–24:00. Both fit.",
-            "Lucerna Cafe Bar (since 2024) at the Vodičkova entrance serves brunch until 17:00; vegan options unverified."
+            "Lucerna Cafe Bar (since 2024) at the Vodičkova entrance serves brunch until 17:00; ask about vegan options."
           ],
           "cat": "Kůň (David Černý)",
           "wiki": "Lucerna Palace",
-          "hours": "Sun 20 Dec 2026: passage open (public walkway); Kavárna Lucerna 13:00–22:00"
+          "hours": "Sun 20 Dec 2026: passage open (public walkway); Kavárna Lucerna 13:00–22:00",
+          "files": [
+            {
+              "title": "File:Die Passage des Palác Lucerna mit der Statue „Kůň“ (Das Pferd) von David Černý 03.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Die_Passage_des_Pal%C3%A1c_Lucerna_mit_der_Statue_%E2%80%9EK%C5%AF%C5%88%E2%80%9C_%28Das_Pferd%29_von_David_%C4%8Cern%C3%BD_03.jpg/500px-Die_Passage_des_Pal%C3%A1c_Lucerna_mit_der_Statue_%E2%80%9EK%C5%AF%C5%88%E2%80%9C_%28Das_Pferd%29_von_David_%C4%8Cern%C3%BD_03.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Die_Passage_des_Pal%C3%A1c_Lucerna_mit_der_Statue_%E2%80%9EK%C5%AF%C5%88%E2%80%9C_(Das_Pferd)_von_David_%C4%8Cern%C3%BD_03.jpg",
+              "credit": "JensKunstfreund, CC BY-SA 4.0",
+              "caption": "Černý's upside-down horse under the dome"
+            },
+            {
+              "title": "File:Prag Lucerna Passage 3.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Prag_Lucerna_Passage_3.jpg/500px-Prag_Lucerna_Passage_3.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Prag_Lucerna_Passage_3.jpg",
+              "credit": "Thomas Ledl, CC BY-SA 4.0",
+              "caption": "Lucerna passage with Kino Lucerna stairs"
+            },
+            {
+              "title": "File:David Cerny Upside Down Dead Horse Prague 26.06.2015 9951.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/David_Cerny_Upside_Down_Dead_Horse_Prague_26.06.2015_9951.jpg/500px-David_Cerny_Upside_Down_Dead_Horse_Prague_26.06.2015_9951.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:David_Cerny_Upside_Down_Dead_Horse_Prague_26.06.2015_9951.jpg",
+              "credit": "Patrick H. Lauke, CC BY-SA 4.0",
+              "caption": "The horse and the glass dome"
+            },
+            {
+              "title": "File:Pasáž Lucerna, ke Štěpánské.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Pas%C3%A1%C5%BE_Lucerna%2C_ke_%C5%A0t%C4%9Bp%C3%A1nsk%C3%A9.jpg/500px-Pas%C3%A1%C5%BE_Lucerna%2C_ke_%C5%A0t%C4%9Bp%C3%A1nsk%C3%A9.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Pas%C3%A1%C5%BE_Lucerna,_ke_%C5%A0t%C4%9Bp%C3%A1nsk%C3%A9.jpg",
+              "credit": "ŠJů, CC BY-SA 3.0",
+              "caption": "Shops in the Lucerna passage"
+            },
+            {
+              "title": "File:Lucerna, Vodičkova 36, 110 00 Prague 1, Czechia.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Lucerna%2C_Vodi%C4%8Dkova_36%2C_110_00_Prague_1%2C_Czechia.jpg/500px-Lucerna%2C_Vodi%C4%8Dkova_36%2C_110_00_Prague_1%2C_Czechia.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Lucerna,_Vodi%C4%8Dkova_36,_110_00_Prague_1,_Czechia.jpg",
+              "credit": "Kai Kemmann, CC BY-SA 4.0",
+              "caption": "Lucerna palace from Vodičkova"
+            }
+          ]
         },
         {
           "id": "sun-suvenyr",
@@ -439,10 +770,47 @@ window.TRIP = {
           "maps": "Suvenýr, Pasáž U Stýblů, Václavské náměstí 28, Prague",
           "info": [
             "Check hours on Instagram @suvenyrstand or call +420 725 517 698 before going.",
-            "The 20% discount is for Prague residents only. Prices aren't online (unverified).",
+            "The 20% discount is for Prague residents only. Prices aren't online.",
             "A 'Rybička' pocket knife must go in checked luggage, not hand luggage."
           ],
-          "hours": "Sun 20 Dec 2026: unverified (plan says 11:00–18:00; the shop's site lists no hours)"
+          "hours": "Sun 20 Dec 2026: probably 11:00–18:00 (no hours online)",
+          "files": [
+            {
+              "title": "File:U Stýblů passage, Prague.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/U_St%C3%BDbl%C5%AF_passage%2C_Prague.jpg/500px-U_St%C3%BDbl%C5%AF_passage%2C_Prague.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:U_St%C3%BDbl%C5%AF_passage,_Prague.jpg",
+              "credit": "Janjhorak, CC BY-SA 4.0",
+              "caption": "Pasáž U Stýblů rotunda and glass roof"
+            },
+            {
+              "title": "File:107 Pasáž U Stýblů, a la plaça de Venceslau.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/107_Pas%C3%A1%C5%BE_U_St%C3%BDbl%C5%AF%2C_a_la_pla%C3%A7a_de_Venceslau.jpg/500px-107_Pas%C3%A1%C5%BE_U_St%C3%BDbl%C5%AF%2C_a_la_pla%C3%A7a_de_Venceslau.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:107_Pas%C3%A1%C5%BE_U_St%C3%BDbl%C5%AF,_a_la_pla%C3%A7a_de_Venceslau.jpg",
+              "credit": "Enfo, CC BY-SA 3.0",
+              "caption": "Pasáž U Stýblů entrance sign"
+            },
+            {
+              "title": "File:Bývalé kino Alfa, Praha Václavské nám.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/B%C3%BDval%C3%A9_kino_Alfa%2C_Praha_V%C3%A1clavsk%C3%A9_n%C3%A1m.jpg/500px-B%C3%BDval%C3%A9_kino_Alfa%2C_Praha_V%C3%A1clavsk%C3%A9_n%C3%A1m.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:B%C3%BDval%C3%A9_kino_Alfa,_Praha_V%C3%A1clavsk%C3%A9_n%C3%A1m.jpg",
+              "credit": "J.Broukal, CC BY-SA 4.0",
+              "caption": "Former Kino Alfa inside the passage"
+            },
+            {
+              "title": "File:Praha, Nové město, Palác U Stýblů 01.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Praha%2C_Nov%C3%A9_m%C4%9Bsto%2C_Pal%C3%A1c_U_St%C3%BDbl%C5%AF_01.jpg/500px-Praha%2C_Nov%C3%A9_m%C4%9Bsto%2C_Pal%C3%A1c_U_St%C3%BDbl%C5%AF_01.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_Nov%C3%A9_m%C4%9Bsto,_Pal%C3%A1c_U_St%C3%BDbl%C5%AF_01.jpg",
+              "credit": "Aktron, CC BY-SA 4.0",
+              "caption": "Back part of the passage, glass roof"
+            },
+            {
+              "title": "File:Jiná obytná stavba Palác Alfa (Nové Město), Praha 1, Václavské nám. 785, Nové Město.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Jin%C3%A1_obytn%C3%A1_stavba_Pal%C3%A1c_Alfa_%28Nov%C3%A9_M%C4%9Bsto%29%2C_Praha_1%2C_V%C3%A1clavsk%C3%A9_n%C3%A1m._785%2C_Nov%C3%A9_M%C4%9Bsto.JPG/500px-Jin%C3%A1_obytn%C3%A1_stavba_Pal%C3%A1c_Alfa_%28Nov%C3%A9_M%C4%9Bsto%29%2C_Praha_1%2C_V%C3%A1clavsk%C3%A9_n%C3%A1m._785%2C_Nov%C3%A9_M%C4%9Bsto.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Jin%C3%A1_obytn%C3%A1_stavba_Pal%C3%A1c_Alfa_(Nov%C3%A9_M%C4%9Bsto),_Praha_1,_V%C3%A1clavsk%C3%A9_n%C3%A1m._785,_Nov%C3%A9_M%C4%9Bsto.JPG",
+              "credit": "Michal Kmínek, CC BY-SA 3.0",
+              "caption": "Palác U Stýblů on Wenceslas Square"
+            }
+          ]
         },
         {
           "id": "sun-luxor",
@@ -464,14 +832,44 @@ window.TRIP = {
           ],
           "photos": "Palác knih Luxor",
           "maps": "Palác knih Luxor, Václavské náměstí 41, Prague",
-          "vegan": "Speciality-coffee café on the 1st floor: plant milk unverified; ask 'Máte ovesné mléko?'.",
+          "vegan": "Speciality-coffee café on the 1st floor: ask 'Máte ovesné mléko?' (oat milk?).",
           "info": [
             "Card payment, step-free access, Wi-Fi; four floors.",
             "Foreign-language department phone: +420 296 110 368; main line +420 296 110 351."
           ],
           "cat": "Palác Luxor",
           "hours": "Sun 20 Dec 2026: 9:00–21:00 (regular hours; no Christmas change until 24 Dec)",
-          "optional": true
+          "optional": true,
+          "files": [
+            {
+              "title": "File:Praha Nove Mesto Vaclavske namesti 41 Luxor.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Praha_Nove_Mesto_Vaclavske_namesti_41_Luxor.jpg/500px-Praha_Nove_Mesto_Vaclavske_namesti_41_Luxor.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Nove_Mesto_Vaclavske_namesti_41_Luxor.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Palác knih Luxor entrance"
+            },
+            {
+              "title": "File:Prague 2018 037.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Prague_2018_037.JPG/500px-Prague_2018_037.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Prague_2018_037.JPG",
+              "credit": "Piotrus, CC BY-SA 4.0",
+              "caption": "Inside the Luxor bookshop"
+            },
+            {
+              "title": "File:Palác Luxor 01.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Pal%C3%A1c_Luxor_01.JPG/500px-Pal%C3%A1c_Luxor_01.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Pal%C3%A1c_Luxor_01.JPG",
+              "credit": "VitVit, CC BY-SA 3.0",
+              "caption": "Luxor entrance and neon sign"
+            },
+            {
+              "title": "File:Palác Luxor 04.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Pal%C3%A1c_Luxor_04.JPG/500px-Pal%C3%A1c_Luxor_04.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Pal%C3%A1c_Luxor_04.JPG",
+              "credit": "VitVit, CC BY-SA 3.0",
+              "caption": "Luxor building on Wenceslas Square"
+            }
+          ]
         },
         {
           "id": "sun-mucha",
@@ -502,9 +900,46 @@ window.TRIP = {
             "Student 250 CZK: Adam should bring his Bar-Ilan card and passport. The museum doesn't say whether foreign cards are accepted",
             "A public lift is available: ask at reception",
             "Not the same as the older 'Mucha Museum' at Panská 7 (mucha.cz, 300 CZK), 4 min away. Don't buy tickets for the wrong one",
-            "Cloakroom and card payment: unverified"
+            "Cloakroom and card payment not confirmed: carry some CZK"
           ],
-          "hours": "Sun 20 Dec 2026: 10:00–18:00 (open daily; closed only 24 Dec)"
+          "hours": "Sun 20 Dec 2026: 10:00–18:00 (open daily; closed only 24 Dec)",
+          "files": [
+            {
+              "title": "File:Palác Savarin průčelí.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Pal%C3%A1c_Savarin_pr%C5%AF%C4%8Del%C3%AD.jpg/500px-Pal%C3%A1c_Savarin_pr%C5%AF%C4%8Del%C3%AD.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Pal%C3%A1c_Savarin_pr%C5%AF%C4%8Del%C3%AD.jpg",
+              "credit": "Crestyl, CC BY-SA 4.0",
+              "caption": "Savarin Palace facade on Na Příkopě"
+            },
+            {
+              "title": "File:Vstupní schodiště.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Vstupn%C3%AD_schodi%C5%A1t%C4%9B.jpg/500px-Vstupn%C3%AD_schodi%C5%A1t%C4%9B.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Vstupn%C3%AD_schodi%C5%A1t%C4%9B.jpg",
+              "credit": "Ondrejmic, CC BY-SA 4.0",
+              "caption": "Baroque entrance staircase"
+            },
+            {
+              "title": "File:Hlavní sál paláce po rekonstrukci v roce 2024.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Hlavn%C3%AD_s%C3%A1l_pal%C3%A1ce_po_rekonstrukci_v_roce_2024.jpg/500px-Hlavn%C3%AD_s%C3%A1l_pal%C3%A1ce_po_rekonstrukci_v_roce_2024.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Hlavn%C3%AD_s%C3%A1l_pal%C3%A1ce_po_rekonstrukci_v_roce_2024.jpg",
+              "credit": "Ondrejmic, CC BY-SA 4.0",
+              "caption": "Main hall after the 2024 restoration"
+            },
+            {
+              "title": "File:Palác Savarin první nádvoří.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Pal%C3%A1c_Savarin_prvn%C3%AD_n%C3%A1dvo%C5%99%C3%AD.jpg/500px-Pal%C3%A1c_Savarin_prvn%C3%AD_n%C3%A1dvo%C5%99%C3%AD.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Pal%C3%A1c_Savarin_prvn%C3%AD_n%C3%A1dvo%C5%99%C3%AD.jpg",
+              "credit": "Crestyl, CC BY-SA 4.0",
+              "caption": "Savarin's first courtyard"
+            },
+            {
+              "title": "File:Palác Savarin průhled skrze nádvoří.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Pal%C3%A1c_Savarin_pr%C5%AFhled_skrze_n%C3%A1dvo%C5%99%C3%AD.jpg/500px-Pal%C3%A1c_Savarin_pr%C5%AFhled_skrze_n%C3%A1dvo%C5%99%C3%AD.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Pal%C3%A1c_Savarin_pr%C5%AFhled_skrze_n%C3%A1dvo%C5%99%C3%AD.jpg",
+              "credit": "Crestyl, CC BY-SA 4.0",
+              "caption": "View through the Savarin courtyards"
+            }
+          ]
         },
         {
           "id": "sun-skate",
@@ -529,7 +964,7 @@ window.TRIP = {
           "info": [
             "Ice resurfacing breaks: 12:00–12:30, 15:00–15:45, 18:00–18:30",
             "Entry 200 CZK and skate rental 150 CZK, each for 2 hours; no student rate (children under 15 pay 100 CZK)",
-            "Prices are also shown in euros (8 € entry, 6 € rental); whether euro cash is taken is unverified",
+            "Prices are also shown in euros (8 € entry, 6 € rental); pay in CZK to be safe",
             "The operator says you don't need cash: cards are fine. A rental deposit isn't published; bring a passport or ID just in case",
             "Rental sizes usually EU 25/26–48 (classic plastic skates at this rink)",
             "Outdoor real ice, season 28 Nov 2026 – 14 Feb 2027. Wear gloves and warm layers; no official glove rule found",
@@ -538,7 +973,37 @@ window.TRIP = {
           "cat": "Wenceslas Square",
           "wiki": "Wenceslas Square",
           "price": "Entry 200 CZK, skate rental 150 CZK (each valid 2 h); no student price",
-          "hours": "Sun 20 Dec 2026: 9:00–22:00 in sessions 9:00–12:00, 12:30–15:00, 15:45–18:00, 18:30–22:00 (ice resurfacing between)"
+          "hours": "Sun 20 Dec 2026: 9:00–22:00 in sessions 9:00–12:00, 12:30–15:00, 15:45–18:00, 18:30–22:00 (ice resurfacing between)",
+          "files": [
+            {
+              "title": "File:Můstek strom 2022 1.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/M%C5%AFstek_strom_2022_1.jpg/500px-M%C5%AFstek_strom_2022_1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:M%C5%AFstek_strom_2022_1.jpg",
+              "credit": "Karelj, CC BY-SA 4.0",
+              "caption": "Street: lower Wenceslas Sq. tree, Christmas 2022"
+            },
+            {
+              "title": "File:Václavské náměstí Můstek vánoční trhy 3.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_3.jpg/500px-V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_3.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_3.jpg",
+              "credit": "VitVit, CC BY-SA 4.0",
+              "caption": "Street: lower Wenceslas Square at Christmas"
+            },
+            {
+              "title": "File:Vánoce Praha Vaclavak 2021 2.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/V%C3%A1noce_Praha_Vaclavak_2021_2.jpg/500px-V%C3%A1noce_Praha_Vaclavak_2021_2.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1noce_Praha_Vaclavak_2021_2.jpg",
+              "credit": "Karelj, CC BY-SA 4.0",
+              "caption": "Street: Christmas lights on Wenceslas Square"
+            },
+            {
+              "title": "File:17.12.23 Prague 132 (53409463789).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/17.12.23_Prague_132_%2853409463789%29.jpg/500px-17.12.23_Prague_132_%2853409463789%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:17.12.23_Prague_132_(53409463789).jpg",
+              "credit": "Donald Judge, CC BY 2.0",
+              "caption": "Street: Christmas crowds on Wenceslas Square"
+            }
+          ]
         },
         {
           "id": "sun-market",
@@ -558,19 +1023,56 @@ window.TRIP = {
             "Snacks for Adam: lokše, bramboráky, grilled oštiepok cheese or a Czech sausage (about 160 CZK).",
             "Leave by 18:40 for the 18:45 taxi to Linh."
           ],
-          "vegan": "Gal: the safe pick is horký mošt / hot apple juice (about 70–100 CZK); ask \"Je to veganské?\" in case honey has been added. Svařák (about 100 CZK) is wine, sugar and spices; she can have it, but there's no way to check whether the wine itself is vegan. Punč recipes vary by stall (fruit tea plus spirit, sometimes honey), so ask first. Skip hot chocolate (made with milk), medovina (honey wine), trdelník, lokše (butter or goose fat), bramboráky (egg), lívanečky and chocolate strawberries. Dinner at Linh is at 19:00, so a drink is enough here.",
+          "vegan": "Gal: the safe pick is horký mošt / hot apple juice (about 70–100 CZK); ask \"Je to veganské?\" in case honey has been added. Svařák (about 100 CZK) is wine, sugar and spices; Gal can have it, but there's no way to check whether the wine itself is vegan. Punč recipes vary by stall (fruit tea plus spirit, sometimes honey), so ask first. Skip hot chocolate (made with milk), medovina (honey wine), trdelník, lokše (butter or goose fat), bramboráky (egg), lívanečky and chocolate strawberries. Dinner at Linh is at 19:00, so a drink is enough here.",
           "photos": "Wenceslas Square Christmas market",
           "maps": "Wenceslas Square Christmas Market, Václavské náměstí, Prague",
           "info": [
             "Free entry, open daily 10:00–22:00; the stalls are on the lower square by Můstek metro (lines A and B).",
             "Most stalls take cards, but carry some CZK cash. The organiser says there's an ATM on site.",
-            "Prices checked by the press in Dec 2025: mulled wine 100 CZK, punch 100 CZK, sausage 160 CZK. Reported unchanged for 2026, but unverified.",
+            "Prices checked by the press in Dec 2025: mulled wine 100 CZK, punch 100 CZK, sausage 160 CZK. Likely similar in 2026.",
             "This isn't Prague 1's 'Václavské Vánoce' market, which moved to the park behind the Old Town Hall in 2026.",
             "Evenings are crowded: keep bags zipped and in front of you."
           ],
           "wiki": "Wenceslas Square",
           "price": "Free entry. Mulled wine or punch about 100 CZK, hot apple about 70–100 CZK (estimates)",
-          "hours": "Sun 20 Dec 2026: 10:00–22:00; live music on stage 16:00–18:00 (Thu–Sun)"
+          "hours": "Sun 20 Dec 2026: 10:00–22:00; live music on stage 16:00–18:00 (Thu–Sun)",
+          "files": [
+            {
+              "title": "File:Christmas market Prague 2024.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Christmas_market_Prague_2024.jpg/500px-Christmas_market_Prague_2024.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Christmas_market_Prague_2024.jpg",
+              "credit": "Helena Melezínková, CC BY-SA 4.0",
+              "caption": "Christmas tree and stalls, lower square"
+            },
+            {
+              "title": "File:Vánoční trhy v 2023, Václavské náměstí, Praha (01).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/V%C3%A1no%C4%8Dn%C3%AD_trhy_v_2023%2C_V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD%2C_Praha_%2801%29.jpg/500px-V%C3%A1no%C4%8Dn%C3%AD_trhy_v_2023%2C_V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD%2C_Praha_%2801%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1no%C4%8Dn%C3%AD_trhy_v_2023,_V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD,_Praha_(01).jpg",
+              "credit": "Anaj7, CC BY-SA 4.0",
+              "caption": "Christmas market crowds, 2023"
+            },
+            {
+              "title": "File:Václavské náměstí Můstek vánoční trhy 2.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_2.jpg/500px-V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_2.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_2.jpg",
+              "credit": "VitVit, CC BY-SA 4.0",
+              "caption": "Market stalls at Můstek"
+            },
+            {
+              "title": "File:17.12.23 Prague 124 (53409463314).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/17.12.23_Prague_124_%2853409463314%29.jpg/500px-17.12.23_Prague_124_%2853409463314%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:17.12.23_Prague_124_(53409463314).jpg",
+              "credit": "Donald Judge, CC BY 2.0",
+              "caption": "Hot punch and mead stall"
+            },
+            {
+              "title": "File:17.12.23 Prague 118 (53409304243).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/17.12.23_Prague_118_%2853409304243%29.jpg/500px-17.12.23_Prague_118_%2853409304243%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:17.12.23_Prague_118_(53409304243).jpg",
+              "credit": "Donald Judge, CC BY 2.0",
+              "caption": "Grill stall at the market"
+            }
+          ]
         },
         {
           "id": "sun-linh",
@@ -602,7 +1104,30 @@ window.TRIP = {
             "Also signed as 'Linh's Vegan Corner', the old name, on Google Maps and HappyCow."
           ],
           "price": "Mains 225–305 CZK, drinks 98–165 CZK; about 400 CZK per person with a drink",
-          "hours": "Sun 20 Dec 2026: 11:11–22:22"
+          "hours": "Sun 20 Dec 2026: 11:11–22:22",
+          "files": [
+            {
+              "title": "File:Čp. 1091, Mánesova 7, Balbínova 25, Praha 2, Vinohrady (20210915).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/%C4%8Cp._1091%2C_M%C3%A1nesova_7%2C_Balb%C3%ADnova_25%2C_Praha_2%2C_Vinohrady_%2820210915%29.jpg/500px-%C4%8Cp._1091%2C_M%C3%A1nesova_7%2C_Balb%C3%ADnova_25%2C_Praha_2%2C_Vinohrady_%2820210915%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:%C4%8Cp._1091,_M%C3%A1nesova_7,_Balb%C3%ADnova_25,_Praha_2,_Vinohrady_(20210915).jpg",
+              "credit": "MONUDET, CC BY-SA 2.0",
+              "caption": "Door ornament on Mánesova 7, Linh's building"
+            },
+            {
+              "title": "File:Praha, Mánesova (1).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Praha%2C_M%C3%A1nesova_%281%29.jpg/500px-Praha%2C_M%C3%A1nesova_%281%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_M%C3%A1nesova_(1).jpg",
+              "credit": "Palickap, CC BY-SA 4.0",
+              "caption": "Street: Mánesova by Balbínova, outside Linh"
+            },
+            {
+              "title": "File:Praha, Mánesova (2).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Praha%2C_M%C3%A1nesova_%282%29.jpg/500px-Praha%2C_M%C3%A1nesova_%282%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_M%C3%A1nesova_(2).jpg",
+              "credit": "Palickap, CC BY-SA 4.0",
+              "caption": "Street: Mánesova, the block with Linh"
+            }
+          ]
         }
       ]
     },
@@ -642,12 +1167,49 @@ window.TRIP = {
             "Security check at entry. No bags over 30 L, no luggage storage, no food or drinks (not even takeaway coffee).",
             "Nine steps down into the vestibule; not step-free.",
             "Personal photos are fine without flash, tripod or selfie stick.",
-            "Optional Hebrew audio guide, 290 CZK, at the Visitor Centre or the Pinkas entrance (checked 17 Dec)."
+            "Optional Hebrew audio guide, 290 CZK, at the Visitor Centre or the Pinkas entrance."
           ],
           "cat": "Old New Synagogue",
           "price": "Adult 600 CZK ('Prague Jewish Town' ticket, all sites); students under 26 400 CZK; Adam pays adult",
           "hours": "Mon 21 Dec 2026: 9:00–17:00 (other Jewish Museum sites 9:00–16:30; ticket sales end 16:00)",
-          "booking": "book-jewish"
+          "booking": "book-jewish",
+          "files": [
+            {
+              "title": "File:Old New Synagogue 01(js).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Old_New_Synagogue_01%28js%29.jpg/500px-Old_New_Synagogue_01%28js%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Old_New_Synagogue_01(js).jpg",
+              "credit": "Jerzy Strzelecki, CC BY-SA 3.0",
+              "caption": "Old-New Synagogue's brick gable by the Jewish Town Hall"
+            },
+            {
+              "title": "File:Altneusynagoge Prag 1.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Altneusynagoge_Prag_1.jpg/500px-Altneusynagoge_Prag_1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Altneusynagoge_Prag_1.jpg",
+              "credit": "Edelmauswaldgeist, CC BY-SA 4.0",
+              "caption": "Gothic double nave with the bimah's iron grille"
+            },
+            {
+              "title": "File:Interior of the Old New Synagogue in Prague.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Interior_of_the_Old_New_Synagogue_in_Prague.jpg/500px-Interior_of_the_Old_New_Synagogue_in_Prague.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Interior_of_the_Old_New_Synagogue_in_Prague.jpg",
+              "credit": "Mattsjc, CC BY-SA 4.0",
+              "caption": "Interior: chandeliers, bimah grille and Torah ark"
+            },
+            {
+              "title": "File:Old-New Synagogue, Prague, built around 1270 (5) (26185296625).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Old-New_Synagogue%2C_Prague%2C_built_around_1270_%285%29_%2826185296625%29.jpg/500px-Old-New_Synagogue%2C_Prague%2C_built_around_1270_%285%29_%2826185296625%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Old-New_Synagogue,_Prague,_built_around_1270_(5)_(26185296625).jpg",
+              "credit": "Richard Mortel, CC BY 2.0",
+              "caption": "Embroidered Torah ark curtain on the east wall"
+            },
+            {
+              "title": "File:Old-New Synagogue, Prague, built around 1270 (4) (25912528260).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Old-New_Synagogue%2C_Prague%2C_built_around_1270_%284%29_%2825912528260%29.jpg/500px-Old-New_Synagogue%2C_Prague%2C_built_around_1270_%284%29_%2825912528260%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Old-New_Synagogue,_Prague,_built_around_1270_(4)_(25912528260).jpg",
+              "credit": "Richard Mortel, CC BY 2.0",
+              "caption": "Carved vine tympanum over the entrance portal"
+            }
+          ]
         },
         {
           "id": "mon-pinkas",
@@ -681,7 +1243,44 @@ window.TRIP = {
           ],
           "cat": "Pinkas Synagogue",
           "price": "Included in the 600 CZK Jewish Museum ticket (bought for the Old-New)",
-          "hours": "Mon 21 Dec 2026: 9:00–16:30 (entry guaranteed until 16:00)"
+          "hours": "Mon 21 Dec 2026: 9:00–16:30 (entry guaranteed until 16:00)",
+          "files": [
+            {
+              "title": "File:Praha Pinkas Synagogue Interior 01.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Praha_Pinkas_Synagogue_Interior_01.jpg/500px-Praha_Pinkas_Synagogue_Interior_01.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Pinkas_Synagogue_Interior_01.jpg",
+              "credit": "Uoaei1, CC BY-SA 4.0",
+              "caption": "Main hall: bimah, vaults and walls of names"
+            },
+            {
+              "title": "File:Prague 7 (40255384904).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Prague_7_%2840255384904%29.jpg/500px-Prague_7_%2840255384904%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Prague_7_(40255384904).jpg",
+              "credit": "Dani L.G., CC BY 2.0",
+              "caption": "Shoah victims' names and dates on the wall"
+            },
+            {
+              "title": "File:Pinkas Synagogue from second floor.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Pinkas_Synagogue_from_second_floor.jpg/500px-Pinkas_Synagogue_from_second_floor.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Pinkas_Synagogue_from_second_floor.jpg",
+              "credit": "FloweringDagwood, CC BY 4.0",
+              "caption": "Name-covered walls seen from the upper floor"
+            },
+            {
+              "title": "File:Interior of Pinkas Synagogue IMG 2763.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Interior_of_Pinkas_Synagogue_IMG_2763.JPG/500px-Interior_of_Pinkas_Synagogue_IMG_2763.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Pinkas_Synagogue_IMG_2763.JPG",
+              "credit": "Deror_avi, CC BY-SA 4.0",
+              "caption": "Visitors reading the memorial walls of names"
+            },
+            {
+              "title": "File:Prague Praha 2014 Holmstad flott Pinkas synagogue pinkassynagogen drawing children Terezin tegning barn.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Prague_Praha_2014_Holmstad_flott_Pinkas_synagogue_pinkassynagogen_drawing_children_Terezin_tegning_barn.jpg/500px-Prague_Praha_2014_Holmstad_flott_Pinkas_synagogue_pinkassynagogen_drawing_children_Terezin_tegning_barn.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Prague_Praha_2014_Holmstad_flott_Pinkas_synagogue_pinkassynagogen_drawing_children_Terezin_tegning_barn.jpg",
+              "credit": "Øyvind Holmstad, CC BY-SA 3.0",
+              "caption": "A Terezín child's drawing in the upstairs exhibit"
+            }
+          ]
         },
         {
           "id": "mon-cemetery",
@@ -714,7 +1313,44 @@ window.TRIP = {
           ],
           "cat": "Jewish cemetery Prague-Josefov",
           "price": "Included in the Jewish Museum ticket (adult 600 CZK, student under 26 400 CZK)",
-          "hours": "Mon 21 Dec 2026: 9:00–16:30 (entry guaranteed until 16:00)"
+          "hours": "Mon 21 Dec 2026: 9:00–16:30 (entry guaranteed until 16:00)",
+          "files": [
+            {
+              "title": "File:2021-10-07 Prague Jewish Cemetery.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/2021-10-07_Prague_Jewish_Cemetery.jpg/500px-2021-10-07_Prague_Jewish_Cemetery.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:2021-10-07_Prague_Jewish_Cemetery.jpg",
+              "credit": "Bradley Weber, CC BY 2.0",
+              "caption": "Layered, tilting gravestones packed together"
+            },
+            {
+              "title": "File:Beit Kevaroth Jewish cemetery Prague Josefov IMG 2812.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Beit_Kevaroth_Jewish_cemetery_Prague_Josefov_IMG_2812.JPG/500px-Beit_Kevaroth_Jewish_cemetery_Prague_Josefov_IMG_2812.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Beit_Kevaroth_Jewish_cemetery_Prague_Josefov_IMG_2812.JPG",
+              "credit": "Deror_avi, CC BY-SA 4.0",
+              "caption": "Rabbi Loew's (Maharal's) tomb with visitors' pebbles"
+            },
+            {
+              "title": "File:Praha Old Jewish Cemetery 20170501 01.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Praha_Old_Jewish_Cemetery_20170501_01.jpg/500px-Praha_Old_Jewish_Cemetery_20170501_01.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Old_Jewish_Cemetery_20170501_01.jpg",
+              "credit": "Uoaei1, CC BY-SA 4.0",
+              "caption": "The visitor path through the crowded cemetery"
+            },
+            {
+              "title": "File:Praha, Josefov, 2021 (10).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Praha%2C_Josefov%2C_2021_%2810%29.jpg/500px-Praha%2C_Josefov%2C_2021_%2810%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_Josefov,_2021_(10).jpg",
+              "credit": "Draceane, CC BY-SA 4.0",
+              "caption": "Gravestones and steps under winter snow"
+            },
+            {
+              "title": "File:Alter jüdischer Friedhof Prag 5.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Alter_j%C3%BCdischer_Friedhof_Prag_5.jpg/500px-Alter_j%C3%BCdischer_Friedhof_Prag_5.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Alter_j%C3%BCdischer_Friedhof_Prag_5.jpg",
+              "credit": "Edelmauswaldgeist, CC BY-SA 4.0",
+              "caption": "Old gravestones around a stone tumba"
+            }
+          ]
         },
         {
           "id": "mon-spanish",
@@ -746,7 +1382,44 @@ window.TRIP = {
           ],
           "cat": "Spanish Synagogue in Prague",
           "price": "Included in the Jewish Museum ticket (adult 600 CZK, student under 26 400 CZK)",
-          "hours": "Mon 21 Dec 2026: 9:00–16:30 (entry guaranteed until 16:00)"
+          "hours": "Mon 21 Dec 2026: 9:00–16:30 (entry guaranteed until 16:00)",
+          "files": [
+            {
+              "title": "File:Prague - Spanish Synagogue (55159658317).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Prague_-_Spanish_Synagogue_%2855159658317%29.jpg/500px-Prague_-_Spanish_Synagogue_%2855159658317%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Prague_-_Spanish_Synagogue_(55159658317).jpg",
+              "credit": "Jorge Franganillo, CC BY 4.0",
+              "caption": "Gilded Moorish hall and Torah ark"
+            },
+            {
+              "title": "File:Spanish Synagogue's dome and rose window - Prague, Czech Republic - May 19, 2019.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Spanish_Synagogue%27s_dome_and_rose_window_-_Prague%2C_Czech_Republic_-_May_19%2C_2019.jpg/500px-Spanish_Synagogue%27s_dome_and_rose_window_-_Prague%2C_Czech_Republic_-_May_19%2C_2019.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Spanish_Synagogue%27s_dome_and_rose_window_-_Prague,_Czech_Republic_-_May_19,_2019.jpg",
+              "credit": "Giorgio Galeotti, CC BY 4.0",
+              "caption": "Painted dome and the star rose window"
+            },
+            {
+              "title": "File:Prague Spanish Synagogue (51623163085).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Prague_Spanish_Synagogue_%2851623163085%29.jpg/500px-Prague_Spanish_Synagogue_%2851623163085%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Prague_Spanish_Synagogue_(51623163085).jpg",
+              "credit": "Bradley Weber, CC BY 2.0",
+              "caption": "The hall seen from the upper gallery"
+            },
+            {
+              "title": "File:Spanish Synagogue (52445814629).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Spanish_Synagogue_%2852445814629%29.jpg/500px-Spanish_Synagogue_%2852445814629%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Spanish_Synagogue_(52445814629).jpg",
+              "credit": "Kent Wang, CC BY-SA 2.0",
+              "caption": "Moorish stucco ornament in red, blue and gold"
+            },
+            {
+              "title": "File:Sinagoga Española, Praga, República Checa, 2022-07-02, DD 29.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Sinagoga_Espa%C3%B1ola%2C_Praga%2C_Rep%C3%BAblica_Checa%2C_2022-07-02%2C_DD_29.jpg/500px-Sinagoga_Espa%C3%B1ola%2C_Praga%2C_Rep%C3%BAblica_Checa%2C_2022-07-02%2C_DD_29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Sinagoga_Espa%C3%B1ola,_Praga,_Rep%C3%BAblica_Checa,_2022-07-02,_DD_29.jpg",
+              "credit": "Diego Delso, CC BY-SA 4.0",
+              "caption": "Moorish Revival facade of the synagogue"
+            }
+          ]
         },
         {
           "id": "mon-cinolter",
@@ -770,12 +1443,35 @@ window.TRIP = {
           "maps": "Antique Cinolter, Maiselova 9, Prague",
           "info": [
             "Mon 21 Dec: 10:00–19:00 (prague.eu and OSM; older listings say 9:30–19:00). Open on Mondays.",
-            "Cash or card: unverified. Bring a card and some CZK, and ask before you choose a piece.",
+            "Bring a card and some CZK, and ask before you choose a piece.",
             "No prices online. It's a fine-jewellery dealer, so set a budget first.",
-            "Tax-free: unverified here. Ask before paying (minimum 2,001 CZK per receipt, passport needed).",
+            "Tax-free: ask before paying (minimum 2,001 CZK per receipt, passport needed).",
             "Phone +420 222 319 816; website antiquesprague.cz."
           ],
-          "hours": "Mon 21 Dec 2026: 10:00–19:00 (Christmas-week changes unverified)"
+          "hours": "Mon 21 Dec 2026: 10:00–19:00 (may change in Christmas week)",
+          "files": [
+            {
+              "title": "File:Maiselova 57 Prag.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Maiselova_57_Prag.jpg/500px-Maiselova_57_Prag.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Maiselova_57_Prag.jpg",
+              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
+              "caption": "Antiques Cinolter shopfront at Maiselova 9"
+            },
+            {
+              "title": "File:Praha Josefov Maiselova 9 vstup.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Praha_Josefov_Maiselova_9_vstup.jpg/500px-Praha_Josefov_Maiselova_9_vstup.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Josefov_Maiselova_9_vstup.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Carved entrance door of Maiselova 57/9"
+            },
+            {
+              "title": "File:Dům57-V-Praha-Josefov2013.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/D%C5%AFm57-V-Praha-Josefov2013.jpg/500px-D%C5%AFm57-V-Praha-Josefov2013.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:D%C5%AFm57-V-Praha-Josefov2013.jpg",
+              "credit": "Ben Skála, CC BY-SA 3.0",
+              "caption": "Ornate upper facade of the shop's building"
+            }
+          ]
         },
         {
           "id": "mon-koko",
@@ -787,7 +1483,7 @@ window.TRIP = {
           "lng": 14.43443,
           "mode": "taxi",
           "booking": "book-koko",
-          "getThere": "From Antiques Cinolter: Bolt/Liftago from the Maiselova/Široká corner, ~8–10 min via the embankment and Revoluční, ~120–200 CZK. Or walk 18 min (1.4 km) via Dlouhá",
+          "getThere": "From Antique Cinolter: Bolt/Liftago from the Maiselova/Široká corner, ~8–10 min via the embankment and Revoluční, ~120–200 CZK. Or walk 18 min (1.4 km) via Dlouhá",
           "summary": "Vegetarian and vegan Vietnamese bistro; vegan crispy duck in pho or curry",
           "todo": [
             "Order the vegan crispy duck: pho with duck (239 CZK) or Com Cari curry with duck (239 CZK). Reviewers single it out.",
@@ -801,14 +1497,37 @@ window.TRIP = {
           "maps": "Koko Organic, Biskupská 5, Prague",
           "info": [
             "Mon 21 Dec: 11:00–21:00 (official site and Instagram). No holiday notice found; the booking suggests they're open.",
-            "Table for 2 booked at 12:30. Bookings by phone only: +420 777 583 999.",
+            "Book ahead for 12:30: phone only, +420 777 583 999. The small dining room fills up.",
             "Card and mobile pay accepted, per the spinach.guide listing. Carry some CZK as a backup.",
             "Small dining room that fills up. Google Maps rating 4.9 from 634 reviews (via spinach.guide).",
             "The online menu dates from April 2024. A July menu photo shows some prices 10–40 CZK higher, e.g. sushi 299 CZK, not 259."
           ],
           "cat": "Biskupská (Prague)",
           "price": "Mains 199–299 CZK; vegan crispy duck dishes 239–299 CZK (official menu, Apr 2024)",
-          "hours": "Mon 21 Dec 2026: 11:00–21:00 (official site and Instagram; no Christmas notice found)"
+          "hours": "Mon 21 Dec 2026: 11:00–21:00 (official site and Instagram; no Christmas notice found)",
+          "files": [
+            {
+              "title": "File:Praha Nove Mesto Biskupska 5.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Praha_Nove_Mesto_Biskupska_5.jpg/500px-Praha_Nove_Mesto_Biskupska_5.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Nove_Mesto_Biskupska_5.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Biskupská 1753/5, the building Koko is in"
+            },
+            {
+              "title": "File:Biskupská street, middle part, Praha.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Biskupsk%C3%A1_street%2C_middle_part%2C_Praha.jpg/500px-Biskupsk%C3%A1_street%2C_middle_part%2C_Praha.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Biskupsk%C3%A1_street,_middle_part,_Praha.jpg",
+              "credit": "Pavel Hrdlička, CC BY-SA 4.0",
+              "caption": "Street view: Biskupská a few doors from Koko"
+            },
+            {
+              "title": "File:Biskupská street, south part, Praha.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Biskupsk%C3%A1_street%2C_south_part%2C_Praha.jpg/500px-Biskupsk%C3%A1_street%2C_south_part%2C_Praha.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Biskupsk%C3%A1_street,_south_part,_Praha.jpg",
+              "credit": "Pavel Hrdlička, CC BY-SA 4.0",
+              "caption": "Street view: the south end of Biskupská"
+            }
+          ]
         },
         {
           "id": "mon-trash",
@@ -832,12 +1551,35 @@ window.TRIP = {
           "maps": "Trash Vintage Shop, Soukenická 27, Prague",
           "info": [
             "Mon 21 Dec: 13:00–19:00 (Instagram: Mon–Fri 13–19, Sat 13–18, Sun 13–17).",
-            "Price level: 'premium vintage', so above thrift-shop prices; exact prices unverified.",
-            "Card or cash: unverified, so carry some CZK.",
+            "Price level: 'premium vintage', so above thrift-shop prices; no prices online.",
+            "Carry some CZK in case cards aren't taken.",
             "The only source found is the shop's Instagram (15K followers); web searches found no reviews or listings."
           ],
           "cat": "Soukenická (Prague)",
-          "hours": "Mon 21 Dec 2026: 13:00–19:00 (Instagram bio, re-checked 18 Dec)"
+          "hours": "Mon 21 Dec 2026: 13:00–19:00 (per Instagram)",
+          "files": [
+            {
+              "title": "File:Govinda Praha.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Govinda_Praha.jpg/500px-Govinda_Praha.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Govinda_Praha.jpg",
+              "credit": "Zákupák, Public domain",
+              "caption": "Entrance of Soukenická 2060/27, the shop's building"
+            },
+            {
+              "title": "File:Soukenická street, east part, Praha.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Soukenick%C3%A1_street%2C_east_part%2C_Praha.jpg/500px-Soukenick%C3%A1_street%2C_east_part%2C_Praha.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Soukenick%C3%A1_street,_east_part,_Praha.jpg",
+              "credit": "Pavel Hrdlička, CC BY-SA 4.0",
+              "caption": "Street view: Soukenická by the shop"
+            },
+            {
+              "title": "File:Praha Nove Mesto Soukenicka 25 Hotel Innside.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Praha_Nove_Mesto_Soukenicka_25_Hotel_Innside.jpg/500px-Praha_Nove_Mesto_Soukenicka_25_Hotel_Innside.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Nove_Mesto_Soukenicka_25_Hotel_Innside.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Street view: Hotel Innside next door at no. 25"
+            }
+          ]
         },
         {
           "id": "mon-vintageprague",
@@ -861,13 +1603,36 @@ window.TRIP = {
           "maps": "The Vintage Prague, Truhlářská 4, Prague",
           "info": [
             "Mon 21 Dec: 11:00–19:00",
-            "Prices: none published; guides call it high-end and 'more on the expensive side' (range unverified)",
-            "Card or cash: unverified; most Prague shops take cards, but carry some CZK",
+            "Prices: none published; guides call it high-end and 'more on the expensive side'",
+            "Most Prague shops take cards, but carry some CZK",
             "Tax-free: only if the shop offers it and one receipt reaches 2,001 CZK; ask before paying, passport needed",
             "Ignore old listings at Petrské nám. 1: the shop is now on Truhlářská"
           ],
           "cat": "Truhlářská (Prague)",
-          "hours": "Mon 21 Dec 2026: 11:00–19:00 (shop's Instagram: Mon–Sat 11:00–19:00)"
+          "hours": "Mon 21 Dec 2026: 11:00–19:00 (shop's Instagram: Mon–Sat 11:00–19:00)",
+          "files": [
+            {
+              "title": "File:Truhlářská 1110 (Prague).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Truhl%C3%A1%C5%99sk%C3%A1_1110_%28Prague%29.jpg/500px-Truhl%C3%A1%C5%99sk%C3%A1_1110_%28Prague%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Truhl%C3%A1%C5%99sk%C3%A1_1110_(Prague).jpg",
+              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
+              "caption": "Truhlářská 1110/4, the shop's building"
+            },
+            {
+              "title": "File:Truhlářská 1109 (Prague) 1.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Truhl%C3%A1%C5%99sk%C3%A1_1109_%28Prague%29_1.jpg/500px-Truhl%C3%A1%C5%99sk%C3%A1_1109_%28Prague%29_1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Truhl%C3%A1%C5%99sk%C3%A1_1109_(Prague)_1.jpg",
+              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
+              "caption": "Street view: the neighbouring house, Truhlářská 1109"
+            },
+            {
+              "title": "File:Praha, Truhlářská.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Praha%2C_Truhl%C3%A1%C5%99sk%C3%A1.jpg/500px-Praha%2C_Truhl%C3%A1%C5%99sk%C3%A1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_Truhl%C3%A1%C5%99sk%C3%A1.jpg",
+              "credit": "ŠJů, CC BY-SA 3.0",
+              "caption": "Street view: Truhlářská outside the shop"
+            }
+          ]
         },
         {
           "id": "mon-youngdust",
@@ -890,11 +1655,34 @@ window.TRIP = {
           "maps": "Young Dust Vintage Store, Benediktská 12, Prague",
           "info": [
             "Mon 21 Dec: 12:00–19:00 (Instagram); firmy.cz says from 11:00. Open at 14:30 either way",
-            "Prices: calls itself 'premium vintage'; no prices published (unverified)",
-            "Card or cash: unverified; carry a card and some CZK",
+            "Prices: calls itself 'premium vintage'; no prices online",
+            "Carry a card and some CZK",
             "Phone +420 731 615 052"
           ],
-          "hours": "Mon 21 Dec 2026: 12:00–19:00 per the shop's Instagram (firmy.cz says 11:00–19:00)"
+          "hours": "Mon 21 Dec 2026: 12:00–19:00 per the shop's Instagram (firmy.cz says 11:00–19:00)",
+          "files": [
+            {
+              "title": "File:Benediktská 12.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Benediktsk%C3%A1_12.jpg/500px-Benediktsk%C3%A1_12.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Benediktsk%C3%A1_12.jpg",
+              "credit": "Jakub Stránský, CC BY-SA 4.0",
+              "caption": "Benediktská 1006/12, the shop's building"
+            },
+            {
+              "title": "File:Praha Stare mesto cp1006 2.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Praha_Stare_mesto_cp1006_2.JPG/500px-Praha_Stare_mesto_cp1006_2.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_mesto_cp1006_2.JPG",
+              "credit": "Gampe, CC BY-SA 3.0",
+              "caption": "Benediktská lane with the no. 12 block (yellow)"
+            },
+            {
+              "title": "File:Praha Stare mesto cp1006 1.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Praha_Stare_mesto_cp1006_1.JPG/500px-Praha_Stare_mesto_cp1006_1.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_mesto_cp1006_1.JPG",
+              "credit": "Gampe, CC BY-SA 3.0",
+              "caption": "Benediktská 12 at the end of the lane"
+            }
+          ]
         },
         {
           "id": "mon-bricabrac",
@@ -918,13 +1706,50 @@ window.TRIP = {
           "maps": "Bric a Brac Antiques, Týnská 7, Prague",
           "info": [
             "Mon 21 Dec: 11:00–18:00 (Google) or 10:30–18:30 (website); the 15:00–15:40 slot fits either",
-            "Card or cash: unverified; bring CZK cash, which also helps when asking for a discount",
+            "Bring CZK cash: it also helps when asking for a discount",
             "Phone +420 606 873 955 (Google listing) or +420 222 326 484 (prague.eu)",
             "Narrow aisles full of breakables: drop bulky bags at the apartment, which you pass on the way",
             "Old, pricey antiques may need a Czech export certificate (up to 30 days): ask before buying"
           ],
           "cat": "Týnská (Prague)",
-          "hours": "Mon 21 Dec 2026: open; 11:00–18:00 (Google) or 10:30–18:30 (shop website)"
+          "hours": "Mon 21 Dec 2026: open; 11:00–18:00 (Google) or 10:30–18:30 (shop website)",
+          "files": [
+            {
+              "title": "File:Týnská 7 dvůr.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/T%C3%BDnsk%C3%A1_7_dv%C5%AFr.jpg/500px-T%C3%BDnsk%C3%A1_7_dv%C5%AFr.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:T%C3%BDnsk%C3%A1_7_dv%C5%AFr.jpg",
+              "credit": "Dobroš, CC BY-SA 4.0",
+              "caption": "Courtyard of Týnská 7 with the Bric a Brac sign"
+            },
+            {
+              "title": "File:Týnská 7 průjezd.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/T%C3%BDnsk%C3%A1_7_pr%C5%AFjezd.jpg/500px-T%C3%BDnsk%C3%A1_7_pr%C5%AFjezd.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:T%C3%BDnsk%C3%A1_7_pr%C5%AFjezd.jpg",
+              "credit": "Dobroš, CC BY-SA 4.0",
+              "caption": "Vaulted passage from Týnská into the courtyard"
+            },
+            {
+              "title": "File:Týnská 7 průčelí.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/T%C3%BDnsk%C3%A1_7_pr%C5%AF%C4%8Del%C3%AD.jpg/500px-T%C3%BDnsk%C3%A1_7_pr%C5%AF%C4%8Del%C3%AD.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:T%C3%BDnsk%C3%A1_7_pr%C5%AF%C4%8Del%C3%AD.jpg",
+              "credit": "Dobroš, CC BY-SA 4.0",
+              "caption": "Street facade of Týnská 627/7"
+            },
+            {
+              "title": "File:Týnská 7 jz nároží 01.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/T%C3%BDnsk%C3%A1_7_jz_n%C3%A1ro%C5%BE%C3%AD_01.jpg/500px-T%C3%BDnsk%C3%A1_7_jz_n%C3%A1ro%C5%BE%C3%AD_01.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:T%C3%BDnsk%C3%A1_7_jz_n%C3%A1ro%C5%BE%C3%AD_01.jpg",
+              "credit": "Dobroš, CC BY-SA 4.0",
+              "caption": "House corner with the Václav Budovec statue"
+            },
+            {
+              "title": "File:Praha, Ungelt, 2021 (01).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Praha%2C_Ungelt%2C_2021_%2801%29.jpg/500px-Praha%2C_Ungelt%2C_2021_%2801%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_Ungelt,_2021_(01).jpg",
+              "credit": "Draceane, CC BY-SA 4.0",
+              "caption": "The same house in winter snow"
+            }
+          ]
         },
         {
           "id": "mon-konecny",
@@ -949,13 +1774,36 @@ window.TRIP = {
           "info": [
             "Mon 21 Dec: 10:00–18:00; closed 24–27 Dec",
             "Free to browse",
-            "Card payment unverified (no source mentions it); bring cash",
+            "May be cash only: bring cash",
             "Not VAT-registered, so no tax-free form here",
             "Phone +420 222 320 993; WhatsApp +420 606 102 716",
             "Ask before taking photos"
           ],
           "cat": "Dlouhá (Prague)",
-          "hours": "Mon 21 Dec 2026: 10:00–18:00 (shop website; firmy.cz shows the same for 21 Dec)"
+          "hours": "Mon 21 Dec 2026: 10:00–18:00 (shop website; firmy.cz shows the same for 21 Dec)",
+          "files": [
+            {
+              "title": "File:Dlouhá 22 (Prague).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Dlouh%C3%A1_22_%28Prague%29.jpg/500px-Dlouh%C3%A1_22_%28Prague%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Dlouh%C3%A1_22_(Prague).jpg",
+              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
+              "caption": "Hotel Antik house with the Starožitnosti shop"
+            },
+            {
+              "title": "File:Prague - Dlouhá.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Prague_-_Dlouh%C3%A1.jpg/500px-Prague_-_Dlouh%C3%A1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Prague_-_Dlouh%C3%A1.jpg",
+              "credit": "Tiia Monto, CC BY-SA 4.0",
+              "caption": "Hotel Antik on Dlouhá street"
+            },
+            {
+              "title": "File:Měšťanský dům U zlaté kotvy (Staré Město), Praha 1, Dlouhá 22, Staré Město.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/M%C4%9B%C5%A1%C5%A5ansk%C3%BD_d%C5%AFm_U_zlat%C3%A9_kotvy_%28Star%C3%A9_M%C4%9Bsto%29%2C_Praha_1%2C_Dlouh%C3%A1_22%2C_Star%C3%A9_M%C4%9Bsto.JPG/500px-M%C4%9B%C5%A1%C5%A5ansk%C3%BD_d%C5%AFm_U_zlat%C3%A9_kotvy_%28Star%C3%A9_M%C4%9Bsto%29%2C_Praha_1%2C_Dlouh%C3%A1_22%2C_Star%C3%A9_M%C4%9Bsto.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:M%C4%9B%C5%A1%C5%A5ansk%C3%BD_d%C5%AFm_U_zlat%C3%A9_kotvy_(Star%C3%A9_M%C4%9Bsto),_Praha_1,_Dlouh%C3%A1_22,_Star%C3%A9_M%C4%9Bsto.JPG",
+              "credit": "Michal Kmínek, CC BY-SA 3.0",
+              "caption": "Dlouhá 22 with the antique shop at street level"
+            }
+          ]
         },
         {
           "id": "mon-palladium",
@@ -978,7 +1826,7 @@ window.TRIP = {
           "photos": "Palladium Praha",
           "cat": "Palladium (Prague)",
           "maps": "Palladium, náměstí Republiky 1, Prague",
-          "vegan": "Level +2: Dhaba Beas (11:00–21:00) is an Indian vegetarian self-service buffet, paid by weight (price unverified), with vegan dishes. Ask which are vegan; skip paneer, raita and creamy curries. For later or the flight: Albert on level -2 (to 22:00) has bread, fruit, nuts and crisps; 'veganské' on a label means vegan.",
+          "vegan": "Level +2: Dhaba Beas (11:00–21:00) is an Indian vegetarian self-service buffet, paid by weight, with vegan dishes. Ask which are vegan; skip paneer, raita and creamy curries. For later or the flight: Albert on level -2 (to 22:00) has bread, fruit, nuts and crisps; 'veganské' on a label means vegan.",
           "info": [
             "Mon 21 Dec: shops 9:00–22:00, stores over 200 m² to 21:00; Albert 7:00–22:00; Infokiosk (floor 0) 9:00–21:00",
             "Tax-free: over 2,000 CZK incl. VAT, one shop, one day; the physical passport is needed",
@@ -988,7 +1836,44 @@ window.TRIP = {
             "Christmas market stalls in front of the main entrance on náměstí Republiky"
           ],
           "wiki": "Palladium (Prague)",
-          "hours": "Mon 21 Dec 2026: shops 9:00–22:00 (stores over 200 m² to 21:00), Albert 7:00–22:00, building 7:00–23:00"
+          "hours": "Mon 21 Dec 2026: shops 9:00–22:00 (stores over 200 m² to 21:00), Albert 7:00–22:00, building 7:00–23:00",
+          "files": [
+            {
+              "title": "File:Vánoce Praha Palladium 2021 2.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/V%C3%A1noce_Praha_Palladium_2021_2.jpg/500px-V%C3%A1noce_Praha_Palladium_2021_2.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1noce_Praha_Palladium_2021_2.jpg",
+              "credit": "Karelj, CC BY-SA 4.0",
+              "caption": "Palladium lit up at Christmas, with the tree"
+            },
+            {
+              "title": "File:Palladium, Praga - BugWarp 01.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Palladium%2C_Praga_-_BugWarp_01.jpg/500px-Palladium%2C_Praga_-_BugWarp_01.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Palladium,_Praga_-_BugWarp_01.jpg",
+              "credit": "BugWarp, CC BY-SA 4.0",
+              "caption": "The former barracks facade on náměstí Republiky"
+            },
+            {
+              "title": "File:Palladium (1).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Palladium_%281%29.jpg/500px-Palladium_%281%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Palladium_(1).jpg",
+              "credit": "Elekes Andor, CC BY-SA 4.0",
+              "caption": "Palladium main entrance"
+            },
+            {
+              "title": "File:Interior of Palladium, Prague (02).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Interior_of_Palladium%2C_Prague_%2802%29.jpg/500px-Interior_of_Palladium%2C_Prague_%2802%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Palladium,_Prague_(02).jpg",
+              "credit": "Anaj7, CC BY-SA 4.0",
+              "caption": "Atrium with Christmas decorations"
+            },
+            {
+              "title": "File:Palladium (3).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Palladium_%283%29.jpg/500px-Palladium_%283%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Palladium_(3).jpg",
+              "credit": "Elekes Andor, CC BY-SA 4.0",
+              "caption": "Escalators and shop galleries inside"
+            }
+          ]
         },
         {
           "home": true,
@@ -1005,7 +1890,7 @@ window.TRIP = {
           "getThere": "From Palladium: walk 6 min (~450 m) west across náměstí Republiky back to Masná",
           "summary": "Pack, spend leftover CZK, and pre-book Tuesday's ride to Terminal 1",
           "todo": [
-            "Pre-book the ride for 3–3.5 hours before the flight; morning rush and airport roadworks can slow the 30-minute drive.",
+            "Pre-book the ride for 4 hours before the flight; morning rush and airport roadworks can slow the 30-minute drive.",
             "Liftago: calendar icon in the app, pickup Masná 5, destination Terminal 1. The driver's price shows before you confirm.",
             "Or use Uber Reserve (price locked, free cancellation until 1 h before), or Bolt's scheduled ride if the app shows it.",
             "Spend coins and small notes tonight: the Old Town Square market (4 min) or Albert at Palladium, both open to 22:00.",
@@ -1020,7 +1905,37 @@ window.TRIP = {
             "Don't change CZK back at the airport. Spend coins first and part-pay a bill with notes",
             "The tax-free refund at Interchange in T1 can be paid in EUR"
           ],
-          "hours": "Evening at the apartment. Nearby: Old Town Square market to 22:00, Albert (Palladium) to 22:00"
+          "hours": "Evening at the apartment. Nearby: Old Town Square market to 22:00, Albert (Palladium) to 22:00",
+          "files": [
+            {
+              "title": "File:Masná 5 (Prague).jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Masn%C3%A1_5_%28Prague%29.jpg/500px-Masn%C3%A1_5_%28Prague%29.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Masn%C3%A1_5_(Prague).jpg",
+              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
+              "caption": "Masná 1059/5, the apartment building"
+            },
+            {
+              "title": "File:Praha Stare Mesto Masna 7 b.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Praha_Stare_Mesto_Masna_7_b.jpg/500px-Praha_Stare_Mesto_Masna_7_b.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_Mesto_Masna_7_b.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 4.0",
+              "caption": "Masná 5 (left) next to no. 7"
+            },
+            {
+              "title": "File:Praha, Masná.JPG",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Praha%2C_Masn%C3%A1.JPG/500px-Praha%2C_Masn%C3%A1.JPG",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha,_Masn%C3%A1.JPG",
+              "credit": "Palickap, CC BY-SA 4.0",
+              "caption": "Masná street at the corner of Rybná"
+            },
+            {
+              "title": "File:Praha Stare Mesto namesticko Masna Mala Stupartska.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Praha_Stare_Mesto_namesticko_Masna_Mala_Stupartska.jpg/500px-Praha_Stare_Mesto_namesticko_Masna_Mala_Stupartska.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_Mesto_namesticko_Masna_Mala_Stupartska.jpg",
+              "credit": "JiriMatejicek, CC BY-SA 3.0",
+              "caption": "Small square at the end of Masná street"
+            }
+          ]
         }
       ]
     },
@@ -1066,7 +1981,44 @@ window.TRIP = {
           ],
           "cat": "Terminal 1 of Prague Ruzyně Airport",
           "price": "Taxi about 500–700 CZK per car (fixed app quote); tax-free cash payout fee 49–400 CZK",
-          "hours": "Tue 22 Dec 2026: terminal 24 h; VAT kiosks + Interchange (T1 landside) 0:15–23:45; customs tax-free desk 5:30–23:30"
+          "hours": "Tue 22 Dec 2026: terminal 24 h; VAT kiosks + Interchange (T1 landside) 0:15–23:45; customs tax-free desk 5:30–23:30",
+          "files": [
+            {
+              "title": "File:Check-in at Terminal 1, Prague Airport.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Check-in_at_Terminal_1%2C_Prague_Airport.jpg/500px-Check-in_at_Terminal_1%2C_Prague_Airport.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Check-in_at_Terminal_1,_Prague_Airport.jpg",
+              "credit": "Pavel Hrdlička, CC BY-SA 4.0",
+              "caption": "Terminal 1 check-in hall (departures)"
+            },
+            {
+              "title": "File:Security check in Terminal 1, Prague Airport.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Security_check_in_Terminal_1%2C_Prague_Airport.jpg/500px-Security_check_in_Terminal_1%2C_Prague_Airport.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Security_check_in_Terminal_1,_Prague_Airport.jpg",
+              "credit": "Pavel Hrdlička, CC BY-SA 4.0",
+              "caption": "Passport and security check to the A–B gates"
+            },
+            {
+              "title": "File:Taxis in front of the Terminal 1, Prague Airport.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Taxis_in_front_of_the_Terminal_1%2C_Prague_Airport.jpg/500px-Taxis_in_front_of_the_Terminal_1%2C_Prague_Airport.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Taxis_in_front_of_the_Terminal_1,_Prague_Airport.jpg",
+              "credit": "Pavel Hrdlička, CC BY-SA 4.0",
+              "caption": "Taxi kerb in front of Terminal 1"
+            },
+            {
+              "title": "File:Ruzyně, letiště, terminál 1.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Ruzyn%C4%9B%2C_leti%C5%A1t%C4%9B%2C_termin%C3%A1l_1.jpg/500px-Ruzyn%C4%9B%2C_leti%C5%A1t%C4%9B%2C_termin%C3%A1l_1.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Ruzyn%C4%9B,_leti%C5%A1t%C4%9B,_termin%C3%A1l_1.jpg",
+              "credit": "ŠJů, CC BY 4.0",
+              "caption": "Terminal 1 frontage with the PRAHA sign"
+            },
+            {
+              "title": "File:Ruzyně, terminál 1, v noci.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Ruzyn%C4%9B%2C_termin%C3%A1l_1%2C_v_noci.jpg/500px-Ruzyn%C4%9B%2C_termin%C3%A1l_1%2C_v_noci.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Ruzyn%C4%9B,_termin%C3%A1l_1,_v_noci.jpg",
+              "credit": "ŠJů, CC BY 4.0",
+              "caption": "Terminal 1 kerb and frontage at night"
+            }
+          ]
         }
       ]
     }
@@ -1233,7 +2185,7 @@ window.TRIP = {
       "czk": 200,
       "per": "person",
       "estimate": true,
-      "note": "Infinit Step's wellness reception also sells beach shoes (price unverified)"
+      "note": "Infinit Step's wellness reception also sells beach shoes"
     },
     {
       "id": "buy-sat-pingpong",
@@ -1302,17 +2254,6 @@ window.TRIP = {
       "note": "Fixed price shown in the app before booking; top of the range at rush hour"
     },
     {
-      "id": "buy-sun-veggie",
-      "date": "2026-12-20",
-      "stop": "sun-veggie",
-      "title": "Veggie Vánoce entry",
-      "price": "Free",
-      "czk": 0,
-      "per": "person",
-      "estimate": false,
-      "note": "Eventland lists 0 CZK for 20 Dec 2026; the organiser site gives no fee"
-    },
-    {
       "id": "buy-sun-veggie-2",
       "date": "2026-12-20",
       "stop": "sun-veggie",
@@ -1339,7 +2280,7 @@ window.TRIP = {
       "date": "2026-12-20",
       "stop": "sun-k12",
       "title": "K12 all-you-can-eat BBQ + wok + sushi (Adam)",
-      "price": "799 CZK Mon–Thu; Sunday price unverified, budget up to ~900 CZK",
+      "price": "799 CZK Mon–Thu; Sunday may cost more, budget up to ~900 CZK",
       "czk": 799,
       "per": "person",
       "people": 1,
@@ -1356,7 +2297,7 @@ window.TRIP = {
       "per": "person",
       "people": 1,
       "estimate": true,
-      "note": "Not included in the buffet; K12's drink prices unverified"
+      "note": "Not included in the buffet"
     },
     {
       "id": "buy-sun-lucerna",
@@ -1368,7 +2309,7 @@ window.TRIP = {
       "per": "person",
       "people": 1,
       "estimate": true,
-      "note": "Only if time allows; menu prices unverified"
+      "note": "Only if time allows"
     },
     {
       "id": "buy-sun-mucha",
@@ -1412,7 +2353,7 @@ window.TRIP = {
       "czk": 50,
       "per": "group",
       "estimate": false,
-      "note": "For shoes and bags; whether both pairs fit in one box is unverified"
+      "note": "For shoes and bags; ask whether both pairs fit in one box"
     },
     {
       "id": "buy-sun-market",

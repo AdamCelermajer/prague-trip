@@ -10,19 +10,30 @@
 
   /* ═══════════════════════════ Photos ═══════════════════════════ */
 
+  /*
+    Where a stop's photos come from:
+    - stop.files (home stops: stop.files, else TRIP.home.files) is a non-empty array of curated Commons files
+      {title, thumb, page, credit, caption}: shown as they are, no API call;
+    - stop.files is an empty array: there are no good photos of the place, so no search; show a small card
+      with Google Images and Google Maps (visitor photos) instead;
+    - stop.files is missing: the old Commons chain, category first, then the Wikipedia article's images,
+      then Commons search last (least relevant, most often rate limited).
+  */
   const COMMONS = "https://commons.wikimedia.org/w/api.php";
   const ENWIKI = "https://en.wikipedia.org/w/api.php";
+  const CACHE = "photos2:"; // bumped when the chain changed, so results from the old order don't stick
   const TTL = 7 * 24 * 60 * 60 * 1000;
   const TIMEOUT = 7000;
-  const RETRY_DELAY = 1200;
-  const MAX = 8;
+  const RETRY_DELAY = 1500;
+  const MAX = 5;
   const HOME_CAT = "Masná (Prague)";
   const HOSTS = ["wikimedia.org"];
+  const WIDTH = "500"; // a standard Wikimedia thumbnail bucket (640 gets rounded up to 960)
   const IMG_PROPS = {
     prop: "imageinfo",
     iiprop: "url|mime|extmetadata",
     iiextmetadatafilter: "Artist|LicenseShortName",
-    iiurlwidth: "640",
+    iiurlwidth: WIDTH,
   };
   const COMMONS_OPTS = { mime: /^image\/(jpeg|png|webp)$/ };
   const WIKI_OPTS = {
@@ -47,7 +58,7 @@
   }, IMG_PROPS));
   const wikiUrl = (title) => apiUrl(ENWIKI, {
     generator: "images", titles: title, gimlimit: "30", prop: "imageinfo",
-    iiprop: "url|mime|size|extmetadata", iiextmetadatafilter: "Artist|LicenseShortName", iiurlwidth: "640",
+    iiprop: "url|mime|size|extmetadata", iiextmetadatafilter: "Artist|LicenseShortName", iiurlwidth: WIDTH,
   });
 
   function failure(reason, retryable) {
@@ -86,12 +97,13 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+  /** one retry with backoff when the API is busy / rate limited (429, cirrussearch-too-busy) / offline */
   async function withRetry(fn) {
     try {
       return await fn();
     } catch (err) {
       if (!err.retryable) throw err;
-      await sleep(RETRY_DELAY);
+      await sleep(RETRY_DELAY + Math.random() * 500);
       return fn();
     }
   }
@@ -101,11 +113,46 @@
     return String(t || "").replace(/^File:/i, "").replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_/g, " ").trim();
   }
 
+  /** cut text to n characters on a word boundary, with an ellipsis */
+  function cap(s, n) {
+    s = String(s || "").replace(/\s+/g, " ").trim();
+    if (s.length <= n) return s;
+    const cut = s.slice(0, n - 1);
+    const sp = cut.lastIndexOf(" ");
+    return (sp > n * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:./-]+$/, "") + "\u2026";
+  }
+
+  // licence requests some uploaders put in the Author field ("I would appreciate being notified if you use…")
+  const BOILERPLATE = /(^|[.;,!]\s*|\s)(I would (?:appreciate|be grateful|like)|I'd appreciate|please\b|if you (?:use|would)|more of my|contact me|you can (?:contact|reach)|e-?mail me|see my|feel free)\b.*$/i;
+
+  /** a Commons author / credit string -> short plain text ("" if nothing useful is left) */
+  function cleanCredit(raw) {
+    let s = /<|&[a-z#0-9]+;/i.test(String(raw || "")) ? Trip.stripHtml(raw) : String(raw || "");
+    s = s.replace(/\s+/g, " ").trim();
+    s = s.replace(BOILERPLATE, "").replace(/[\s,;:.(-]+$/, "").trim();
+    if (/^(I|My)\b/.test(s)) s = ""; // a sentence, not a name
+    return cap(s, 60);
+  }
+
+  /** "Author / CC BY-SA 4.0" from data.js: clean the author part, keep the licence */
+  function cleanFileCredit(raw) {
+    const text = /<|&[a-z#0-9]+;/i.test(String(raw || "")) ? Trip.stripHtml(raw) : String(raw || "");
+    const parts = text.split(" / ");
+    const licence = parts.length > 1 ? cap(parts.pop(), 24) : "";
+    const author = cleanCredit(parts.join(" / "));
+    return [author || (licence ? "Wikimedia Commons" : ""), licence].filter(Boolean).join(" / ");
+  }
+
   function toItem(raw) {
     const thumb = Trip.safeUrl(raw && raw.thumb, HOSTS);
     const page = Trip.safeUrl(raw && raw.page, HOSTS);
     if (!thumb || !page) return null;
-    return { thumb, page, title: String(raw.title || "").slice(0, 200), credit: String(raw.credit || "").slice(0, 200) };
+    return {
+      thumb, page,
+      title: cap(cleanTitle(raw.title), 120),
+      caption: cap(raw.caption, 90),
+      credit: cap(cleanFileCredit(raw.credit), 60),
+    };
   }
 
   /** API response -> [{thumb, page, title, credit}] (validated, text only) */
@@ -120,13 +167,13 @@
       if (opts.skip && opts.skip.test(title)) continue;
       if (opts.minWidth && !(Number(ii.width) >= opts.minWidth)) continue;
       const meta = ii.extmetadata || {};
-      const artist = Trip.stripHtml(meta.Artist && meta.Artist.value).slice(0, 80);
-      const licence = Trip.stripHtml(meta.LicenseShortName && meta.LicenseShortName.value).slice(0, 40);
+      const artist = cleanCredit(meta.Artist && meta.Artist.value);
+      const licence = Trip.stripHtml(meta.LicenseShortName && meta.LicenseShortName.value).slice(0, 24);
       const item = toItem({
         thumb: ii.thumburl,
         page: ii.descriptionurl,
-        title: cleanTitle(title),
-        credit: [artist, licence].filter(Boolean).join(", "),
+        title,
+        credit: [artist, licence].filter(Boolean).join(" / "),
       });
       if (item) out.push(item);
     }
@@ -145,37 +192,45 @@
         found.push(it);
       }
     };
+    let failed = 0, tried = 0;
+    const step = async (url, opts) => {
+      tried++;
+      try {
+        add(parse(await withRetry(() => getJson(url)), opts));
+      } catch (_) {
+        failed++;
+      }
+    };
 
-    // (a) + (b) Commons search, retried once when busy / rate limited / offline / slow
-    if (stop.photos) {
-      try {
-        add(parse(await withRetry(() => getJson(searchUrl(stop.photos))), COMMONS_OPTS));
-      } catch (_) { /* fall through to the fallbacks */ }
-    }
-    // (c) / (e) Commons category (home stops use the street's category)
-    const cat = stop.home ? HOME_CAT : stop.cat;
-    if (found.length < 3 && cat) {
-      try {
-        add(parse(await getJson(categoryUrl(cat)), COMMONS_OPTS));
-      } catch (_) { /* next fallback */ }
-    }
-    // (d) images used on the English Wikipedia article
-    if (found.length < 3 && stop.wiki) {
-      try {
-        add(parse(await getJson(wikiUrl(stop.wiki)), WIKI_OPTS));
-      } catch (_) { /* give up quietly */ }
-    }
+    // (1) Commons category (home stops use the street's category): exact place, rarely rate limited
+    const cat = stop.cat || (stop.home ? HOME_CAT : null);
+    if (cat) await step(categoryUrl(cat), COMMONS_OPTS);
+    // (2) images used on the English Wikipedia article
+    if (found.length < 3 && stop.wiki) await step(wikiUrl(stop.wiki), WIKI_OPTS);
+    // (3) Commons full-text search, last: least relevant and the most rate limited
+    if (found.length < 3 && stop.photos) await step(searchUrl(stop.photos), COMMONS_OPTS);
+
+    if (!found.length && tried && failed === tried) throw failure("all sources failed", true);
     return found;
   }
 
+  /** the curated files for a stop: an array (maybe empty) or null when the stop has none set */
+  function curated(stop) {
+    if (Array.isArray(stop.files)) return stop.files;
+    if (stop.home && Trip.home && Array.isArray(Trip.home.files)) return Trip.home.files;
+    return null;
+  }
+
   const Photos = (Trip.Photos = {
-    /** Promise<Array<{thumb, page, title, credit}>>; never rejects (resolves [] on failure) */
-    load(stop) {
+    /** Promise<Array<{thumb, page, title, caption, credit}>>; never rejects (resolves [] on failure) */
+    load(stop, opts) {
       if (!stop || !stop.id) return Promise.resolve([]);
-      const key = "photos:" + stop.id;
-      const cached = Trip.store.get(key, null);
+      const files = curated(stop);
+      if (files) return Promise.resolve(files.map(toItem).filter(Boolean).slice(0, MAX));
+      const key = CACHE + stop.id;
+      const cached = !(opts && opts.fresh) && Trip.store.get(key, null);
       if (cached && Array.isArray(cached.items) && Date.now() - (cached.ts || 0) < TTL) {
-        const items = cached.items.map(toItem).filter(Boolean);
+        const items = cached.items.map(toItem).filter(Boolean).slice(0, MAX);
         if (items.length) return Promise.resolve(items);
       }
       if (inflight.has(stop.id)) return inflight.get(stop.id);
@@ -194,38 +249,65 @@
     /** the photo strip element for a stop; fills itself when the photos arrive */
     strip(stop) {
       const wrap = h("div", { class: "sheet-photos" });
-      const list = h("ul", { class: "sheet-strip", "aria-label": `Photos of ${stop.name}`, "aria-busy": "true" });
-      for (let i = 0; i < 3; i++) {
-        list.append(h("li", { class: "sheet-shot is-loading", "aria-hidden": "true" },
-          h("span", { class: "sheet-shot-frame" }), h("span", { class: "sheet-shot-credit" }, "\u00a0")));
+      const files = curated(stop);
+
+      const actions = (retry) => h("div", { class: "sheet-photos-acts" },
+        retry && h("button", { class: "btn btn--secondary sheet-photos-btn", type: "button", onclick: () => fill(true) },
+          glyph("refresh"), h("span", null, "Retry")),
+        extLink("btn btn--secondary sheet-photos-btn", Trip.links.images(stop), "images", "Google Images"),
+        !retry && extLink("btn btn--secondary sheet-photos-btn", Trip.links.maps(stop), "map", "Google Maps"));
+
+      // no good photos of this place on Commons: say so, point to Google
+      if (files && !files.length) {
+        wrap.classList.add("is-none");
+        wrap.append(h("div", { class: "sheet-photos-none" },
+          h("p", { class: "sheet-photos-msg" },
+            h("span", { class: "sheet-photos-fail-icon", html: Trip.icon("photo") }),
+            h("span", null, "No good photos of this place yet. Google Maps has visitors' photos.")),
+          actions(false)));
+        return wrap;
       }
-      wrap.append(list);
 
       const fail = () => {
-        wrap.replaceChildren(h("p", { class: "sheet-photos-fail" },
-          h("span", { class: "sheet-photos-fail-icon", html: Trip.icon("photo") }),
-          h("span", null, "Photos didn't load. Tap More photos to search Google Images.")));
+        wrap.classList.add("is-none");
+        wrap.replaceChildren(h("div", { class: "sheet-photos-fail" },
+          h("p", { class: "sheet-photos-msg" },
+            h("span", { class: "sheet-photos-fail-icon", html: Trip.icon("photo") }),
+            h("span", null, navigator.onLine === false ? "You're offline, so photos can't load." : "Photos didn't load.")),
+          actions(true)));
       };
 
-      Photos.load(stop).then((items) => {
-        list.removeAttribute("aria-busy");
-        if (!items.length) return fail();
-        list.replaceChildren(...items.map((it) => {
-          const img = h("img", {
-            class: "sheet-shot-img", src: it.thumb, alt: it.title || stop.name,
-            loading: "lazy", decoding: "async", width: "240", height: "150",
-          });
-          const li = h("li", { class: "sheet-shot" },
-            h("a", { class: "sheet-shot-link", href: it.page, target: "_blank", rel: "noopener" }, img),
-            h("span", { class: "sheet-shot-credit", title: it.credit || null }, it.credit || "Wikimedia Commons"));
-          img.addEventListener("error", () => {
-            li.remove();
-            if (!list.children.length) fail();
-          });
-          return li;
-        }));
-      }).catch(fail);
+      function fill(fresh) {
+        wrap.classList.remove("is-none");
+        const list = h("ul", { class: "sheet-strip", "aria-label": `Photos of ${stop.name}`, "aria-busy": "true" });
+        for (let i = 0; i < 3; i++) {
+          list.append(h("li", { class: "sheet-shot is-loading", "aria-hidden": "true" },
+            h("span", { class: "sheet-shot-frame" }), h("span", { class: "sheet-shot-credit" }, "\u00a0")));
+        }
+        wrap.replaceChildren(list);
+        Photos.load(stop, { fresh }).then((items) => {
+          if (!list.isConnected && wrap.isConnected) return;
+          list.removeAttribute("aria-busy");
+          if (!items.length) return fail();
+          list.replaceChildren(...items.map((it) => {
+            const img = h("img", {
+              class: "sheet-shot-img", src: it.thumb, alt: it.caption || it.title || stop.name,
+              loading: "lazy", decoding: "async", width: "220", height: "140", referrerpolicy: "no-referrer",
+            });
+            const li = h("li", { class: "sheet-shot" },
+              h("a", { class: "sheet-shot-link", href: it.page, target: "_blank", rel: "noopener" }, img),
+              it.caption && h("span", { class: "sheet-shot-cap" }, it.caption),
+              h("span", { class: "sheet-shot-credit", title: it.credit || null }, it.credit || "Wikimedia Commons"));
+            img.addEventListener("error", () => {
+              li.remove();
+              if (!list.children.length) fail();
+            });
+            return li;
+          }));
+        }).catch(fail);
+      }
 
+      fill(false);
       return wrap;
     },
   });
@@ -245,6 +327,24 @@
   let opener = null;   // element to give focus back to
   let openerId = null; // timeline row id, in case the opener was re-rendered
   let hideTimer = null;
+
+  /* the page behind the sheet: inert while it's open, so screen readers and Tab stay in the dialog */
+  const BACKGROUND = ["app-header", "views", "bottom-nav"];
+  function setBackgroundInert(on) {
+    for (const id of BACKGROUND) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (on) {
+        el.inert = true;
+        el.setAttribute("inert", "");
+        el.setAttribute("aria-hidden", "true");
+      } else {
+        el.inert = false;
+        el.removeAttribute("inert");
+        el.removeAttribute("aria-hidden");
+      }
+    }
+  }
 
   function glyph(name, fallback) {
     const svg = Trip.icon(name);
@@ -370,17 +470,19 @@
 
   function buyRow(b) {
     const id = domId("sheet-buy-", b.id);
-    const bought = Trip.store.isBought(b.id);
     const total = Trip.budget.itemTotal(b);
+    const free = total === 0; // nothing to buy: no checkbox
+    const bought = !free && Trip.store.isBought(b.id);
     const per = perText(b);
-    return h("li", { class: "list-buy sheet-buy" + (bought ? " is-bought" : "") },
-      h("input", {
-        class: "list-check-input", type: "checkbox", id, "data-buy": b.id, checked: bought,
-        onchange: (e) => Trip.store.setBought(b.id, e.target.checked),
-      }),
-      h("label", { class: "list-buy-box", for: id },
-        h("span", { class: "list-box", "aria-hidden": "true" }),
-        h("span", { class: "sr-only" }, `Bought: ${b.title}`)),
+    return h("li", { class: "list-buy sheet-buy" + (bought ? " is-bought" : "") + (free ? " is-free" : "") },
+      free ? h("span", { class: "list-buy-box list-buy-box--free", "aria-hidden": "true" }, glyph("check"))
+        : [h("input", {
+          class: "list-check-input", type: "checkbox", id, "data-buy": b.id, checked: bought,
+          onchange: (e) => Trip.store.setBought(b.id, e.target.checked),
+        }),
+        h("label", { class: "list-buy-box", for: id },
+          h("span", { class: "list-box", "aria-hidden": "true" }),
+          h("span", { class: "sr-only" }, `Bought: ${b.title}`))],
       h("div", { class: "list-buy-text" },
         h("span", { class: "list-buy-name" }, b.title),
         b.price && h("span", { class: "list-buy-price price" }, b.price),
@@ -528,6 +630,12 @@
     panel.style.transform = "";
     panel.replaceChildren(...content(found.stop, found.day));
     bindSwipe(panel.querySelector(".sheet-grab"));
+    const body = panel.querySelector(".sheet-body");
+    if (body) {
+      const mark = () => panel.classList.toggle("is-scrolled", body.scrollTop > 2);
+      body.addEventListener("scroll", mark, { passive: true });
+      panel.classList.remove("is-scrolled");
+    }
     return true;
   }
 
@@ -544,6 +652,7 @@
     isOpen = true;
     if (!wasOpen) {
       wrap.hidden = false;
+      setBackgroundInert(true);
       document.documentElement.classList.add("sheet-lock");
       document.body.classList.add("sheet-lock");
       document.addEventListener("keydown", onKey, true);
@@ -573,6 +682,7 @@
     document.documentElement.classList.remove("sheet-lock");
     document.body.classList.remove("sheet-lock");
     document.removeEventListener("keydown", onKey, true);
+    setBackgroundInert(false); // before focus goes back to the opener
     clearTimeout(hideTimer);
     const hide = () => {
       if (isOpen) return;

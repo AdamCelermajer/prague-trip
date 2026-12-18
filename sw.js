@@ -5,7 +5,7 @@
   Bump RUNTIME only to throw away cached map tiles, photos and API answers
   (they survive normal deploys, so a data.js edit doesn't re-download the map).
 */
-const VERSION = "2026-12-19.2";
+const VERSION = "2026-12-19.3";
 const RUNTIME = "r1";
 
 const PREFIX = "prague-trip-"; // the github.io origin is shared with other Pages sites: only touch our own caches
@@ -73,17 +73,25 @@ self.addEventListener("fetch", (event) => {
     // Key without the query string, so ?now= / ?theme= test URLs share one cached page.
     const key = url.origin + url.pathname;
     return event.respondWith(networkFirst(event, req, CACHE.shell, {
-      timeout: 4000, key,
+      timeout: 1500, key,
       fallback: req.mode === "navigate" ? "./" : null,
       // Revalidate with the server (cheap 304s) so data.js edits show up right away.
       fetcher: () => fetch(req.url, { cache: "no-cache", credentials: "same-origin" }),
     }));
   }
-  if (host === "cdnjs.cloudflare.com" || host === "fonts.googleapis.com" || host === "fonts.gstatic.com") {
+  if (host === "cdnjs.cloudflare.com" || host === "cdn.jsdelivr.net" || host === "fonts.googleapis.com" || host === "fonts.gstatic.com") {
     return event.respondWith(staleWhileRevalidate(event, req, CACHE.cdn));
   }
-  // Map tiles: CARTO, plus the OpenStreetMap tile servers in case the map switches to them.
-  if (/(^|\.)(basemaps\.cartocdn\.com|tile\.openstreetmap\.(org|de|fr))$/.test(host)) {
+  // OpenFreeMap vector map: the style and tile index change when they publish new map data (the tile
+  // folder name is versioned), so check those first; the tiles, fonts and sprites themselves never change.
+  if (host === "tiles.openfreemap.org") {
+    if (url.pathname.startsWith("/styles/") || /^\/planet\/?$/.test(url.pathname)) {
+      return event.respondWith(networkFirst(event, req, CACHE.api, { timeout: 2500, max: MAX.api }));
+    }
+    return event.respondWith(cacheFirst(event, req, CACHE.tiles, MAX.tiles));
+  }
+  // Raster map tiles (the instant first paint and the fallback when the vector map can't run).
+  if (/(^|\.)(tile\.openstreetmap\.(org|de|fr))$/.test(host)) {
     return event.respondWith(cacheFirst(event, req, CACHE.tiles, MAX.tiles));
   }
   if (host === "upload.wikimedia.org" || host === "thumb.wikimedia.org") {
