@@ -1078,9 +1078,9 @@ window.TRIP = {
       "date": "2026-12-19",
       "time": "10:30",
       "stop": "sat-alchemy",
-      "url": "http://www.alchemiae.cz/en/contact",
+      "url": null,
       "phone": "+420 773 645 234",
-      "note": "No online booking: call or email info@alchemiae.cz. Or walk in by 10:15 and join the next free tour."
+      "note": "No online booking: call, or email info@alchemiae.cz. Or walk in by 10:15 and join the next free tour."
     },
     {
       "id": "book-maitrea",
@@ -1128,9 +1128,9 @@ window.TRIP = {
       "date": "2026-12-21",
       "time": "12:30",
       "stop": "mon-koko",
-      "url": "https://koko-organic.cz/",
+      "url": null,
       "phone": "+420 777 583 999",
-      "note": "Phone only: the site's 'Rezervace' button and the Instagram bio both give this number; there is no online booking"
+      "note": "Phone only (no online booking). Call or text +420 777 583 999."
     },
     {
       "id": "book-taxi",
