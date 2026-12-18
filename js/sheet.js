@@ -451,14 +451,16 @@
     const when = [shortDate(b.date), time].filter(Boolean).join(", ");
     const url = b.url ? Trip.safeUrl(b.url) : null;
     const tel = telHref(b.phone);
+    const mail = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(b.email || "") ? "mailto:" + b.email : null;
     return section(booked ? "Booked" : "Not booked yet", booked ? "check-circle" : "book",
       "sheet-sec--book" + (booked ? " is-booked" : ""),
       h("p", { class: "sheet-book-title" }, b.title),
       when && h("p", { class: "sheet-book-when" }, when),
       b.note && h("p", { class: "sheet-book-note" }, b.note),
-      (url || tel) && h("div", { class: "sheet-book-links" },
+      (url || tel || mail) && h("div", { class: "sheet-book-links" },
         url && extLink("btn btn--secondary sheet-book-link", url, "external", "Open booking page"),
-        tel && h("a", { class: "btn btn--secondary sheet-book-link", href: tel }, glyph("phone"), h("span", null, `Call ${b.phone}`))),
+        tel && h("a", { class: "btn btn--secondary sheet-book-link", href: tel }, glyph("phone"), h("span", null, `Call ${b.phone}`)),
+        mail && h("a", { class: "btn btn--secondary sheet-book-link", href: mail }, glyph("mail"), h("span", null, "Email"))),
       h("button", {
         class: "btn sheet-book-toggle", type: "button", "aria-pressed": booked ? "true" : "false", "data-book": b.id,
         onclick: () => Trip.store.setBooked(b.id, !Trip.store.isBooked(b.id)),

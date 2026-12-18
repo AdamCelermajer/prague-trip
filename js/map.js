@@ -58,8 +58,8 @@
   const ROUTER = "https://routing.openstreetmap.de/routed-foot/route/v1/driving/";
   const ROUTE_TTL = 30 * 24 * 3600 * 1000;   // 30 days
   const ROUTE_TIMEOUT = 8000;
-  const ROUTE_CONCURRENCY = 2;
-  const ROUTE_GAP = 400;                     // ms between request starts
+  const ROUTE_CONCURRENCY = 1;
+  const ROUTE_GAP = 800;                     // ms between request starts
   const ROUTE_RETRY_AFTER = 5 * 60 * 1000;   // a leg that failed isn't retried for 5 min
   const ROUTE_PAUSE = 2 * 60 * 1000;         // after a 429 / refused connection, no requests for 2 min
   const SHEET_COVER = 0.6;                   // the stop sheet covers the lower ~60% of the screen
@@ -182,6 +182,7 @@
       if (mq.addEventListener) mq.addEventListener("change", onScheme); else if (mq.addListener) mq.addListener(onScheme);
     }
     Trip.on("position", safe(onPosition));
+    Trip.on("position", safe(updateRouteButton));   // far from the next stop: the route rides instead of walking
     Trip.on("position:status", safe((d) => updateLocateButton(d.status)));
 
     if (!window.L || !L.map) {
@@ -634,8 +635,7 @@
       : Trip.links.route(stops);
     if (!block || !block.url) return null;
     const nums = block.stops.map((s) => Trip.stopNumber(s));
-    const last = block.stops[block.stops.length - 1];
-    const how = block.mode === "walking" ? "walking" : MODE_TEXT[last.mode] || (block.mode === "transit" ? "by public transport" : "by car");
+    const how = block.mode === "walking" ? "walking" : block.mode === "driving" ? "by taxi" : "by tram";
     const what = (nums.length > 1 ? "Stops " : "Stop ") + numText(nums);
     const from = fromHome ? "from the apartment" : "from where you are";
     return { block, hint: what + " · " + how, aria: "Route in Google Maps: " + what.toLowerCase() + ", " + how + ", " + from };
@@ -732,14 +732,17 @@
       name: "Home",                    // not "Home 7": that reads like a house number (the plate gives the order)
       aria: "Home, " + Trip.home.name + (nums.length ? ", stop " + nums.join(" and ") : ""),
     });
-    // stops at (almost) the same point share one tag
+    // back-to-back stops at (almost) the same point, for the same people, share one tag
+    // (Infinit Step ping pong + wellness, Pinkas + the cemetery; not Gal's Suvenýr and the later ice rink 20 m away)
     const groups = [];
     day.stops.forEach((s) => {
       if (s.home) return;
       const p = Trip.point(s);
       if (!finite(p)) return;
-      const g = groups.find((x) => Trip.geo.distance(x.p, p) < SAME_PLACE);
-      if (g) g.stops.push(s); else groups.push({ p, stops: [s] });
+      const g = groups[groups.length - 1];
+      const prev = g && g.stops[g.stops.length - 1];
+      if (g && Trip.geo.distance(g.p, p) < SAME_PLACE && whoOf(prev) === whoOf(s)) g.stops.push(s);
+      else groups.push({ p, stops: [s] });
     });
     for (const g of groups) {
       const stops = g.stops, s0 = stops[0];

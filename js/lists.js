@@ -99,6 +99,7 @@
     const found = stopOf(b.stop);
     const url = b.url ? Trip.safeUrl(b.url) : null;
     const tel = telHref(b.phone);
+    const mail = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(b.email || "") ? "mailto:" + b.email : null;
     const when = bookWhen(b);
     const mapsOnly = !url && !tel && found && !found.stop.flight;
 
@@ -107,6 +108,7 @@
         glyph("external"), h("span", null, "Open booking page")),
       tel && h("a", { class: "btn btn--secondary list-act", href: tel },
         glyph("phone"), h("span", null, `Call ${b.phone}`)),
+      mail && h("a", { class: "btn btn--secondary list-act", href: mail }, glyph("mail"), h("span", null, "Email")),
       // nothing to book with yet: the Google Maps place card has the phone number and website
       mapsOnly && h("a", {
         class: "btn btn--secondary list-act", href: Trip.links.maps(found.stop), target: "_blank", rel: "noopener",
@@ -284,6 +286,7 @@
   function isOptional(b) {
     if (!b) return false;
     if (b.optional === true) return true;
+    if (b.optional === false) return false;
     const found = stopOf(b.stop);
     if (found && found.stop.optional) return true;
     return /\(optional\b|\boptional\)/i.test(String(b.title || ""));

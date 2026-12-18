@@ -390,7 +390,7 @@ window.TRIP = {
           ],
           "photos": "Malletova hotel Step",
           "maps": "Infinit Step, Malletova 2350/6, Prague 9",
-          "vegan": "The sauna bar sells hot and cold drinks, coffee, and sweet and savoury snacks, but no menu is online, so ask what's vegan. Safe picks: black coffee or tea, juice, the free water. For snacks, ask 'Je to veganské?' and check for milk or egg. Own food isn't allowed, so Gal should eat well at Maitrea first. The complex's Sezio restaurant (daily menu) sits outside the wellness zone; its vegan options are unverified.",
+          "vegan": "The sauna bar sells hot and cold drinks, coffee, and sweet and savoury snacks, but no menu is online, so ask what's vegan. Safe picks: black coffee or tea, juice, the free water. For snacks, ask 'Je to veganské?' and check for milk or egg. Own food isn't allowed, so Gal should eat well at Maitrea first. The complex's Sezio restaurant (daily menu) sits outside the wellness zone; ask there about vegan options.",
           "info": [
             "Reception gives each of you a chip watch: it locks your locker and the valuables safe and records bar orders. Losing it costs a fee.",
             "Included: one towel and one sheet each. Extra towels or sheets cost extra; bathrobes aren't listed as included, so ask.",
@@ -960,7 +960,7 @@ window.TRIP = {
             "Come off at 17:45; the Christmas market stalls for hot drinks are steps away on the lower square."
           ],
           "photos": "Wenceslas Square Christmas",
-          "maps": "Kluziště Václavák, Václavské náměstí, Praha 1",
+          "maps": "50.08275,14.4255",
           "info": [
             "Ice resurfacing breaks: 12:00–12:30, 15:00–15:45, 18:00–18:30",
             "Entry 200 CZK and skate rental 150 CZK, each for 2 hours; no student rate (children under 15 pay 100 CZK)",
@@ -974,36 +974,7 @@ window.TRIP = {
           "wiki": "Wenceslas Square",
           "price": "Entry 200 CZK, skate rental 150 CZK (each valid 2 h); no student price",
           "hours": "Sun 20 Dec 2026: 9:00–22:00 in sessions 9:00–12:00, 12:30–15:00, 15:45–18:00, 18:30–22:00 (ice resurfacing between)",
-          "files": [
-            {
-              "title": "File:Můstek strom 2022 1.jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/M%C5%AFstek_strom_2022_1.jpg/500px-M%C5%AFstek_strom_2022_1.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:M%C5%AFstek_strom_2022_1.jpg",
-              "credit": "Karelj, CC BY-SA 4.0",
-              "caption": "Street: lower Wenceslas Sq. tree, Christmas 2022"
-            },
-            {
-              "title": "File:Václavské náměstí Můstek vánoční trhy 3.jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_3.jpg/500px-V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_3.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_M%C5%AFstek_v%C3%A1no%C4%8Dn%C3%AD_trhy_3.jpg",
-              "credit": "VitVit, CC BY-SA 4.0",
-              "caption": "Street: lower Wenceslas Square at Christmas"
-            },
-            {
-              "title": "File:Vánoce Praha Vaclavak 2021 2.jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/V%C3%A1noce_Praha_Vaclavak_2021_2.jpg/500px-V%C3%A1noce_Praha_Vaclavak_2021_2.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:V%C3%A1noce_Praha_Vaclavak_2021_2.jpg",
-              "credit": "Karelj, CC BY-SA 4.0",
-              "caption": "Street: Christmas lights on Wenceslas Square"
-            },
-            {
-              "title": "File:17.12.23 Prague 132 (53409463789).jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/17.12.23_Prague_132_%2853409463789%29.jpg/500px-17.12.23_Prague_132_%2853409463789%29.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:17.12.23_Prague_132_(53409463789).jpg",
-              "credit": "Donald Judge, CC BY 2.0",
-              "caption": "Street: Christmas crowds on Wenceslas Square"
-            }
-          ]
+          "files": []
         },
         {
           "id": "sun-market",
@@ -1105,29 +1076,7 @@ window.TRIP = {
           ],
           "price": "Mains 225–305 CZK, drinks 98–165 CZK; about 400 CZK per person with a drink",
           "hours": "Sun 20 Dec 2026: 11:11–22:22",
-          "files": [
-            {
-              "title": "File:Čp. 1091, Mánesova 7, Balbínova 25, Praha 2, Vinohrady (20210915).jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/%C4%8Cp._1091%2C_M%C3%A1nesova_7%2C_Balb%C3%ADnova_25%2C_Praha_2%2C_Vinohrady_%2820210915%29.jpg/500px-%C4%8Cp._1091%2C_M%C3%A1nesova_7%2C_Balb%C3%ADnova_25%2C_Praha_2%2C_Vinohrady_%2820210915%29.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:%C4%8Cp._1091,_M%C3%A1nesova_7,_Balb%C3%ADnova_25,_Praha_2,_Vinohrady_(20210915).jpg",
-              "credit": "MONUDET, CC BY-SA 2.0",
-              "caption": "Door ornament on Mánesova 7, Linh's building"
-            },
-            {
-              "title": "File:Praha, Mánesova (1).jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Praha%2C_M%C3%A1nesova_%281%29.jpg/500px-Praha%2C_M%C3%A1nesova_%281%29.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:Praha,_M%C3%A1nesova_(1).jpg",
-              "credit": "Palickap, CC BY-SA 4.0",
-              "caption": "Street: Mánesova by Balbínova, outside Linh"
-            },
-            {
-              "title": "File:Praha, Mánesova (2).jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Praha%2C_M%C3%A1nesova_%282%29.jpg/500px-Praha%2C_M%C3%A1nesova_%282%29.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:Praha,_M%C3%A1nesova_(2).jpg",
-              "credit": "Palickap, CC BY-SA 4.0",
-              "caption": "Street: Mánesova, the block with Linh"
-            }
-          ]
+          "files": []
         }
       ]
     },
@@ -1451,18 +1400,18 @@ window.TRIP = {
           "hours": "Mon 21 Dec 2026: 10:00–19:00 (may change in Christmas week)",
           "files": [
             {
-              "title": "File:Maiselova 57 Prag.jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Maiselova_57_Prag.jpg/500px-Maiselova_57_Prag.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:Maiselova_57_Prag.jpg",
-              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
-              "caption": "Antiques Cinolter shopfront at Maiselova 9"
-            },
-            {
               "title": "File:Praha Josefov Maiselova 9 vstup.jpg",
               "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Praha_Josefov_Maiselova_9_vstup.jpg/500px-Praha_Josefov_Maiselova_9_vstup.jpg",
               "page": "https://commons.wikimedia.org/wiki/File:Praha_Josefov_Maiselova_9_vstup.jpg",
               "credit": "JiriMatejicek, CC BY-SA 3.0",
               "caption": "Carved entrance door of Maiselova 57/9"
+            },
+            {
+              "title": "File:Maiselova 57 Prag.jpg",
+              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Maiselova_57_Prag.jpg/500px-Maiselova_57_Prag.jpg",
+              "page": "https://commons.wikimedia.org/wiki/File:Maiselova_57_Prag.jpg",
+              "credit": "Ricardalovesmonuments, CC BY-SA 4.0",
+              "caption": "Maiselova 57/9, Antique Cinolter's building"
             },
             {
               "title": "File:Dům57-V-Praha-Josefov2013.jpg",
@@ -1557,29 +1506,7 @@ window.TRIP = {
           ],
           "cat": "Soukenická (Prague)",
           "hours": "Mon 21 Dec 2026: 13:00–19:00 (per Instagram)",
-          "files": [
-            {
-              "title": "File:Govinda Praha.jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Govinda_Praha.jpg/500px-Govinda_Praha.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:Govinda_Praha.jpg",
-              "credit": "Zákupák, Public domain",
-              "caption": "Entrance of Soukenická 2060/27, the shop's building"
-            },
-            {
-              "title": "File:Soukenická street, east part, Praha.jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Soukenick%C3%A1_street%2C_east_part%2C_Praha.jpg/500px-Soukenick%C3%A1_street%2C_east_part%2C_Praha.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:Soukenick%C3%A1_street,_east_part,_Praha.jpg",
-              "credit": "Pavel Hrdlička, CC BY-SA 4.0",
-              "caption": "Street view: Soukenická by the shop"
-            },
-            {
-              "title": "File:Praha Nove Mesto Soukenicka 25 Hotel Innside.jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Praha_Nove_Mesto_Soukenicka_25_Hotel_Innside.jpg/500px-Praha_Nove_Mesto_Soukenicka_25_Hotel_Innside.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:Praha_Nove_Mesto_Soukenicka_25_Hotel_Innside.jpg",
-              "credit": "JiriMatejicek, CC BY-SA 3.0",
-              "caption": "Street view: Hotel Innside next door at no. 25"
-            }
-          ]
+          "files": []
         },
         {
           "id": "mon-vintageprague",
@@ -1660,29 +1587,7 @@ window.TRIP = {
             "Phone +420 731 615 052"
           ],
           "hours": "Mon 21 Dec 2026: 12:00–19:00 per the shop's Instagram (firmy.cz says 11:00–19:00)",
-          "files": [
-            {
-              "title": "File:Benediktská 12.jpg",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Benediktsk%C3%A1_12.jpg/500px-Benediktsk%C3%A1_12.jpg",
-              "page": "https://commons.wikimedia.org/wiki/File:Benediktsk%C3%A1_12.jpg",
-              "credit": "Jakub Stránský, CC BY-SA 4.0",
-              "caption": "Benediktská 1006/12, the shop's building"
-            },
-            {
-              "title": "File:Praha Stare mesto cp1006 2.JPG",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Praha_Stare_mesto_cp1006_2.JPG/500px-Praha_Stare_mesto_cp1006_2.JPG",
-              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_mesto_cp1006_2.JPG",
-              "credit": "Gampe, CC BY-SA 3.0",
-              "caption": "Benediktská lane with the no. 12 block (yellow)"
-            },
-            {
-              "title": "File:Praha Stare mesto cp1006 1.JPG",
-              "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Praha_Stare_mesto_cp1006_1.JPG/500px-Praha_Stare_mesto_cp1006_1.JPG",
-              "page": "https://commons.wikimedia.org/wiki/File:Praha_Stare_mesto_cp1006_1.JPG",
-              "credit": "Gampe, CC BY-SA 3.0",
-              "caption": "Benediktská 12 at the end of the lane"
-            }
-          ]
+          "files": []
         },
         {
           "id": "mon-bricabrac",
@@ -1969,7 +1874,7 @@ window.TRIP = {
           "photos": "Prague Airport Terminal 1",
           "wiki": "Václav Havel Airport Prague",
           "maps": "Terminal 1 Departures, Václav Havel Airport Prague",
-          "vegan": "Little confirmed vegan hot food at T1, so pack Gal's food: sandwich, fruit, nuts (hummus and spreads count as liquids). Landside: Starbucks T1 (6:30–22:30) is tagged 'vegan options'; ask for oat milk, 'ovesné mléko'. 5 min walk to T2's public area: Billa (6:00–21:00) and Banh-mi-ba (7:00–21:00; tofu, no mayo or pâté). Airside: PAUL near Pier A (24 h) and Zigolini; ask what's vegan. Airport prices unverified. Order a vegan airline meal (VGML) at least 24 h before the flight, so by Monday.",
+          "vegan": "Little confirmed vegan hot food at T1, so pack Gal's food: sandwich, fruit, nuts (hummus and spreads count as liquids). Landside: Starbucks T1 (6:30–22:30) is tagged 'vegan options'; ask for oat milk, 'ovesné mléko'. 5 min walk to T2's public area: Billa (6:00–21:00) and Banh-mi-ba (7:00–21:00; tofu, no mayo or pâté). Airside: PAUL near Pier A (24 h) and Zigolini; ask what's vegan. Order a vegan airline meal (VGML) at least 24 h before the flight, so by Monday.",
           "info": [
             "Tue 22 Dec is a normal working day (Czech school holidays start Wed 23), so weekday rush hours apply: about 7:00–9:00 and 15:30–18:30.",
             "Roadworks at the Aviatická × Lipská interchange, 17 Dec 2026 – 30 Apr 2027: queues at peak times. Public transport isn't affected.",
@@ -2032,7 +1937,8 @@ window.TRIP = {
       "stop": "sat-alchemy",
       "url": null,
       "phone": "+420 773 645 234",
-      "note": "No online booking: call, or email info@alchemiae.cz. Or walk in by 10:15 and join the next free tour."
+      "note": "No online booking: call, or email info@alchemiae.cz. Or walk in by 10:15 and join the next free tour.",
+      "email": "info@alchemiae.cz"
     },
     {
       "id": "book-maitrea",
@@ -2212,13 +2118,14 @@ window.TRIP = {
     {
       "id": "buy-sat-pingpong-3",
       "date": "2026-12-19",
-      "stop": "sat-pingpong",
+      "stop": "sat-wellness",
       "title": "Taxi Palladium → Infinit Step (Bolt/Liftago)",
       "price": "~230–380 CZK per ride (estimate)",
       "czk": 300,
       "per": "group",
       "estimate": true,
-      "note": "About 6 km by road, ~15 min. Check the in-app quote: Saturday-before-Christmas traffic may push it up."
+      "note": "About 6 km by road, ~15 min. Check the in-app quote: Saturday-before-Christmas traffic may push it up.",
+      "optional": false
     },
     {
       "id": "buy-sat-wellness",

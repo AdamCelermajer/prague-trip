@@ -196,7 +196,11 @@
 .now-side__acts { display: flex; align-items: center; gap: 6px; }
 .now-side__done { min-width: var(--tap); min-height: var(--tap); padding: 0; border-radius: 8px; }
 .now-side__done .now-ico .icon { width: 1.3em; height: 1.3em; }
-.now-side__dist { font: 500 .9375rem/1.2 var(--font-body); color: var(--muted); }
+.now-side__dist { flex: 1 1 auto; min-width: 0; font: 500 .9375rem/1.2 var(--font-body); color: var(--muted); }
+/* split hour: the other person's stop gets the full width; distance + Navigate + Done sit on one row below */
+.now-side--branch { grid-template-columns: minmax(0, 1fr); padding: 2px 6px 6px 12px; }
+.now-side--branch .now-side__name { min-height: 0; padding: 8px 0 4px; }
+.now-side--branch .now-side__acts { justify-content: flex-end; }
 
 /* "Walk the next 4 stops in Google Maps": a quiet link under the big buttons */
 .now-route {

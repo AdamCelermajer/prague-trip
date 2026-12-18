@@ -250,9 +250,9 @@
         onclick: () => Trip.openStop(s.id),
       },
         h("span", { class: "now-side__meta" }, person ? whoChip(person) : null, meta),
-        h("span", { class: "now-side__stop" }, s.name),
-        kind === "branch" ? sideDistance(s) : null),
+        h("span", { class: "now-side__stop" }, s.name)),
       h("div", { class: "now-side__acts" },
+        kind === "branch" ? sideDistance(s) : null,
         h("a", {
           class: "btn btn--secondary now-side__nav", href: Trip.links.navigate(s),
           target: "_blank", rel: "noopener", "data-key": `${key}-nav`,
@@ -365,6 +365,8 @@
   function routeLink(vm) {
     if (!vm.day || !Trip.links.route) return null;
     const both = me() === "both";
+    // split hour on a shared phone: each person's row has its own Navigate; one route would be someone else's
+    if (both && (vm.also || []).length) return null;
     const list = ordered(vm.day).filter((s) =>
       forPerson(s, me()) && (!both || !s.who || s === vm.stop) && !Trip.store.isDone(s.id));
     const i = list.indexOf(vm.stop);
@@ -420,7 +422,7 @@
       h("div", { class: "now-loc" }, icon ? ico(icon) : null,
         text ? h("span", { class: "now-loc__text" }, text) : null, button || null);
 
-    if (status === "watching" && has) return row("location", "Distances from your location");
+    if (status === "watching" && has) return null;   // "360 m away" already says it's live
     if (status === "watching") return row("location", "Finding your location…");
     if (status === "denied") {
       return row("location-off",

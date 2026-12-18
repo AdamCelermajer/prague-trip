@@ -223,12 +223,21 @@
   /** the Google Maps text for a stop: its name + address query (resolves the real venue) */
   const placeText = (stop) => (stop.home ? DATA.home.maps : stop.maps) || null;
 
+  /** more than 1.5 km from the phone's live position (unknown position: false) */
+  const FAR_M = 1500;
+  const farFromHere = (stop) => {
+    const p = Trip.state && Trip.state.position;
+    return !!(p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Trip.geo.distance(p, Trip.point(stop)) > FAR_M);
+  };
+
   Trip.links = {
     /** Google Maps directions from the current location.
         walk -> walking, tram -> transit, taxi -> driving. Destination = the venue query (shows its name),
         falling back to the coordinates. */
     navigate(stop) {
-      const mode = TRAVEL[stop.mode] || "walking";
+      let mode = TRAVEL[stop.mode] || "walking";
+      // a "walk" stop assumes you come from the stop before; if you're far away (skipped a stop), don't send a 4 km walk
+      if (mode === "walking" && farFromHere(stop)) mode = "transit";
       const dest = placeText(stop) || ll(Trip.point(stop));
       return `${GM}/dir/?api=1&destination=${encodeURIComponent(dest)}&travelmode=${mode}`;
     },
@@ -256,37 +265,45 @@
     */
     routeBlocks(stops, opts) {
       const o = opts || {};
-      const list = [];
+      // stops at the same place (< 60 m, e.g. ping pong then wellness) share one point; the block still lists both
+      const groups = [];
       for (const s of stops || []) {
-        const prev = list[list.length - 1];
-        if (prev && Trip.geo.distance(Trip.point(prev), Trip.point(s)) < 60) continue;
-        list.push(s);
+        const g = groups[groups.length - 1];
+        if (g && Trip.geo.distance(Trip.point(g.at), Trip.point(s)) < 60) {
+          g.stops.push(s);
+          if (g.at.optional && !s.optional) g.at = s;   // aim for the stop you'll surely go to
+          continue;
+        }
+        groups.push({ at: s, mode: s.mode || "walk", stops: [s] });
       }
+      // starting from the phone's location but far from the first stop: ride there, don't walk
+      if (!o.from && groups[0] && groups[0].mode === "walk" && farFromHere(groups[0].at)) groups[0].mode = "tram";
       const dir = (origin, chunk, mode) => {
-        const dest = chunk[chunk.length - 1];
+        const dest = chunk[chunk.length - 1].at;
         const destText = placeText(dest) || ll(Trip.point(dest));
         let url = `${GM}/dir/?api=1`;
         if (origin) url += `&origin=${encodeURIComponent(ll(origin.lat != null ? origin : Trip.point(origin)))}`;
         url += `&destination=${encodeURIComponent(destText)}`;
-        const way = chunk.slice(0, -1).map((s) => ll(Trip.point(s))).join("|");
+        const way = chunk.slice(0, -1).map((g) => ll(Trip.point(g.at))).join("|");
         if (way) url += `&waypoints=${encodeURIComponent(way)}`;
         return `${url}&travelmode=${mode}`;
       };
+      const flat = (chunk) => chunk.flatMap((g) => g.stops);
       const blocks = [];
       let origin = o.from || null;
       let i = 0;
-      while (i < list.length) {
-        const s = list[i];
-        if (s.mode && s.mode !== "walk") {
-          const mode = TRAVEL[s.mode] || "transit";
-          blocks.push({ url: dir(origin, [s], mode), mode, stops: [s] });
-          origin = s; i++;
+      while (i < groups.length) {
+        const g = groups[i];
+        if (g.mode !== "walk") {
+          const mode = TRAVEL[g.mode] || "transit";
+          blocks.push({ url: dir(origin, [g], mode), mode, stops: flat([g]) });
+          origin = g.at; i++;
           continue;
         }
-        const chunk = [s]; i++;
-        while (i < list.length && chunk.length < 4 && !(list[i].mode && list[i].mode !== "walk")) chunk.push(list[i++]);
-        blocks.push({ url: dir(origin, chunk, "walking"), mode: "walking", stops: chunk });
-        origin = chunk[chunk.length - 1];
+        const chunk = [g]; i++;
+        while (i < groups.length && chunk.length < 4 && groups[i].mode === "walk") chunk.push(groups[i++]);
+        blocks.push({ url: dir(origin, chunk, "walking"), mode: "walking", stops: flat(chunk) });
+        origin = chunk[chunk.length - 1].at;
       }
       return blocks;
     },
